@@ -7,6 +7,7 @@
   const AI_THEMES_STORAGE = 'hobby_archive_ai_themes_v1';
   const AI_DAILY_STORAGE = 'hobby_archive_ai_daily_v1';
   const AI_PINNED_STORAGE = 'hobby_archive_ai_pinned_v1';
+  const TICKET_ART_STORAGE = 'hobby_archive_ticket_art_v1';
 
   const CATEGORIES = [
     { id: 'all', label: '전체' },
@@ -548,6 +549,9 @@
     },
     celebratedChallenges: new Set(),
     currentCertChallenge: null,
+    currentCertSerial: 1,
+    ticketFlipped: false,
+    isGeneratingTicketArt: false,
     statsSubtab: 'awards',
     statsPeriod: 'all',
     category: 'all',
@@ -976,7 +980,7 @@
     return evaluated;
   }
 
-  /* ===== ORIGINAL TICKET CANVAS RENDERER ===== */
+  /* ===== ORIGINAL TICKET 3D CANVAS & AI ILLUSTRATION RENDERER ===== */
   function drawTicketPath(ctx, x, y, w, h, r, notchY, notchR) {
     ctx.beginPath();
     ctx.moveTo(x + r, y);
@@ -1005,175 +1009,534 @@
     return out + '…';
   }
 
-  function openCertModal(challenge, serialNo) {
-    state.currentCertChallenge = challenge;
-    const canvas = document.getElementById('certCanvas');
+  function getTicketArtCache() {
+    try {
+      const raw = localStorage.getItem(TICKET_ART_STORAGE);
+      if (raw) return JSON.parse(raw) || {};
+    } catch (e) {}
+    return {};
+  }
+
+  function saveTicketArtToCache(challengeId, dataUrl) {
+    try {
+      const cache = getTicketArtCache();
+      cache[challengeId] = dataUrl;
+      const keys = Object.keys(cache);
+      if (keys.length > 15) {
+        delete cache[keys[0]];
+      }
+      localStorage.setItem(TICKET_ART_STORAGE, JSON.stringify(cache));
+    } catch (e) {}
+  }
+
+  function compressImageDataUrl(srcDataUrl, maxW, maxH, quality) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => {
+        const off = document.createElement('canvas');
+        const ratio = Math.min(maxW / img.width, maxH / img.height, 1);
+        off.width = Math.max(1, Math.round(img.width * ratio));
+        off.height = Math.max(1, Math.round(img.height * ratio));
+        const octx = off.getContext('2d');
+        octx.drawImage(img, 0, 0, off.width, off.height);
+        resolve({ img, dataUrl: off.toDataURL('image/jpeg', quality || 0.82) });
+      };
+      img.onerror = reject;
+      img.src = srcDataUrl;
+    });
+  }
+
+  function getTicketThemeStyle(challenge) {
+    const hay = `${challenge.title || ''} ${challenge.badge || ''} ${(challenge.slots || []).map(s => s.title).join(' ')}`.toLowerCase();
+    if (/듄|사막|빌뇌브|아라키스/.test(hay)) {
+      return { kind: 'desert', stubTop: '#3B2312', stubBottom: '#1F1209', gold: '#F3D98B', sub: '#E5C76B' };
+    }
+    if (/봉준호|기생충|살인의|설국열차|봉테일/.test(hay)) {
+      return { kind: 'noir', stubTop: '#161D24', stubBottom: '#0B0F14', gold: '#E8D5A3', sub: '#94A3B8' };
+    }
+    if (/사이버|네온|블레이드|공각/.test(hay)) {
+      return { kind: 'cyberpunk', stubTop: '#1B1130', stubBottom: '#0C071A', gold: '#F3D98B', sub: '#C4B5FD' };
+    }
+    if (/우주|화성|마션|외계|헤일메리|인터스텔라|앤디|sf/.test(hay)) {
+      return { kind: 'space', stubTop: '#111B33', stubBottom: '#080D1A', gold: '#F3D98B', sub: '#93C5FD' };
+    }
+    if (/젤다|발더스|엘든|오픈월드|판타지|왕국/.test(hay)) {
+      return { kind: 'fantasy', stubTop: '#162825', stubBottom: '#0A1413', gold: '#F3D98B', sub: '#A7F3D0' };
+    }
+    return { kind: 'cinema', stubTop: '#161E31', stubBottom: '#0B101D', gold: '#F3D98B', sub: '#CBD5E1' };
+  }
+
+  function drawFallbackArtwork(ctx, x, y, w, h, kind) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x, y, w, h);
+    ctx.clip();
+
+    if (kind === 'desert') {
+      const sky = ctx.createLinearGradient(x, y, x, y + h);
+      sky.addColorStop(0, '#5E3417');
+      sky.addColorStop(0.38, '#C97B36');
+      sky.addColorStop(0.68, '#F2C078');
+      sky.addColorStop(1, '#3B2312');
+      ctx.fillStyle = sky;
+      ctx.fillRect(x, y, w, h);
+
+      ctx.fillStyle = 'rgba(255, 244, 214, 0.35)';
+      ctx.beginPath();
+      ctx.arc(x + w * 0.28, y + h * 0.26, 86, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255, 236, 195, 0.52)';
+      ctx.beginPath();
+      ctx.arc(x + w * 0.72, y + h * 0.29, 34, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#B86A28';
+      ctx.beginPath();
+      ctx.moveTo(x, y + h * 0.62);
+      ctx.quadraticCurveTo(x + w * 0.35, y + h * 0.48, x + w * 0.72, y + h * 0.6);
+      ctx.quadraticCurveTo(x + w * 0.88, y + h * 0.65, x + w, y + h * 0.58);
+      ctx.lineTo(x + w, y + h);
+      ctx.lineTo(x, y + h);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#7A4016';
+      ctx.beginPath();
+      ctx.moveTo(x, y + h * 0.76);
+      ctx.quadraticCurveTo(x + w * 0.42, y + h * 0.64, x + w, y + h * 0.78);
+      ctx.lineTo(x + w, y + h);
+      ctx.lineTo(x, y + h);
+      ctx.closePath();
+      ctx.fill();
+
+      const px = x + w * 0.46;
+      const py = y + h * 0.67;
+      ctx.fillStyle = '#1E1108';
+      ctx.beginPath();
+      ctx.arc(px, py - 34, 8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(px - 10, py - 24);
+      ctx.lineTo(px + 10, py - 24);
+      ctx.lineTo(px + 20, py + 18);
+      ctx.lineTo(px - 28, py + 16);
+      ctx.closePath();
+      ctx.fill();
+    } else if (kind === 'noir') {
+      const bg = ctx.createLinearGradient(x, y, x, y + h);
+      bg.addColorStop(0, '#2B3A42');
+      bg.addColorStop(0.5, '#4A5D66');
+      bg.addColorStop(0.75, '#1D2930');
+      bg.addColorStop(1, '#0F151A');
+      ctx.fillStyle = bg;
+      ctx.fillRect(x, y, w, h);
+
+      ctx.fillStyle = 'rgba(15, 23, 30, 0.55)';
+      ctx.fillRect(x + 28, y + h * 0.16, w * 0.42, h * 0.34);
+      ctx.fillStyle = 'rgba(255, 226, 150, 0.28)';
+      ctx.fillRect(x + 48, y + h * 0.24, w * 0.24, 18);
+
+      ctx.strokeStyle = 'rgba(226, 232, 240, 0.22)';
+      ctx.lineWidth = 4;
+      for (let i = 0; i < 8; i++) {
+        ctx.beginPath();
+        ctx.moveTo(x + 20 + i * 28, y + h * 0.46 + i * 14);
+        ctx.lineTo(x + 120 + i * 28, y + h * 0.46 + i * 14);
+        ctx.stroke();
+      }
+
+      const beam = ctx.createRadialGradient(x + w * 0.44, y + h * 0.78, 8, x + w * 0.44, y + h * 0.78, 170);
+      beam.addColorStop(0, 'rgba(226, 242, 255, 0.72)');
+      beam.addColorStop(0.45, 'rgba(148, 185, 210, 0.22)');
+      beam.addColorStop(1, 'rgba(15, 23, 30, 0)');
+      ctx.fillStyle = beam;
+      ctx.fillRect(x, y + h * 0.55, w, h * 0.45);
+    } else if (kind === 'cyberpunk') {
+      const bg = ctx.createLinearGradient(x, y, x, y + h);
+      bg.addColorStop(0, '#0D0624');
+      bg.addColorStop(0.48, '#2C1154');
+      bg.addColorStop(0.8, '#0D2A4A');
+      bg.addColorStop(1, '#120A24');
+      ctx.fillStyle = bg;
+      ctx.fillRect(x, y, w, h);
+
+      const g1 = ctx.createRadialGradient(x + w * 0.28, y + h * 0.42, 10, x + w * 0.28, y + h * 0.42, 180);
+      g1.addColorStop(0, 'rgba(236, 72, 153, 0.58)');
+      g1.addColorStop(1, 'rgba(236, 72, 153, 0)');
+      ctx.fillStyle = g1;
+      ctx.fillRect(x, y, w, h);
+
+      const g2 = ctx.createRadialGradient(x + w * 0.76, y + h * 0.54, 10, x + w * 0.76, y + h * 0.54, 180);
+      g2.addColorStop(0, 'rgba(34, 211, 238, 0.55)');
+      g2.addColorStop(1, 'rgba(34, 211, 238, 0)');
+      ctx.fillStyle = g2;
+      ctx.fillRect(x, y, w, h);
+
+      ctx.fillStyle = '#090617';
+      const towers = [[20, 0.44, 66], [96, 0.34, 78], [186, 0.5, 62], [260, 0.28, 92], [364, 0.42, 74], [450, 0.36, 86], [540, 0.48, 70]];
+      towers.forEach(([tx, ty, tw]) => {
+        ctx.fillRect(x + tx, y + h * ty, tw, h * (1 - ty));
+      });
+    } else if (kind === 'space') {
+      const bg = ctx.createLinearGradient(x, y, x + w, y + h);
+      bg.addColorStop(0, '#040814');
+      bg.addColorStop(0.5, '#0F224A');
+      bg.addColorStop(1, '#1B1438');
+      ctx.fillStyle = bg;
+      ctx.fillRect(x, y, w, h);
+
+      const neb = ctx.createRadialGradient(x + w * 0.62, y + h * 0.46, 20, x + w * 0.62, y + h * 0.46, 240);
+      neb.addColorStop(0, 'rgba(99, 179, 237, 0.52)');
+      neb.addColorStop(0.5, 'rgba(139, 92, 246, 0.26)');
+      neb.addColorStop(1, 'rgba(4, 8, 20, 0)');
+      ctx.fillStyle = neb;
+      ctx.fillRect(x, y, w, h);
+
+      const px = x + w * 0.52;
+      const py = y + h * 0.48;
+      const pGrad = ctx.createRadialGradient(px - 32, py - 32, 12, px, py, 94);
+      pGrad.addColorStop(0, '#FDE68A');
+      pGrad.addColorStop(0.5, '#D97706');
+      pGrad.addColorStop(1, '#1E1B4B');
+      ctx.fillStyle = pGrad;
+      ctx.beginPath();
+      ctx.arc(px, py, 86, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.rotate(-0.32);
+      ctx.strokeStyle = 'rgba(253, 230, 138, 0.58)';
+      ctx.lineWidth = 7;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 152, 30, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+      for (let i = 0; i < 42; i++) {
+        const sx = x + ((i * 137) % w);
+        const sy = y + ((i * 89) % (h * 0.85));
+        ctx.beginPath();
+        ctx.arc(sx, sy, (i % 3 === 0 ? 2 : 1.1), 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (kind === 'fantasy') {
+      const bg = ctx.createLinearGradient(x, y, x, y + h);
+      bg.addColorStop(0, '#0D2926');
+      bg.addColorStop(0.45, '#1F5C52');
+      bg.addColorStop(0.75, '#D6B16A');
+      bg.addColorStop(1, '#0F1F1D');
+      ctx.fillStyle = bg;
+      ctx.fillRect(x, y, w, h);
+
+      const sun = ctx.createRadialGradient(x + w * 0.5, y + h * 0.42, 10, x + w * 0.5, y + h * 0.42, 160);
+      sun.addColorStop(0, 'rgba(254, 243, 199, 0.85)');
+      sun.addColorStop(0.5, 'rgba(245, 194, 107, 0.28)');
+      sun.addColorStop(1, 'rgba(15, 31, 29, 0)');
+      ctx.fillStyle = sun;
+      ctx.fillRect(x, y, w, h);
+
+      ctx.fillStyle = '#153631';
+      ctx.beginPath();
+      ctx.moveTo(x, y + h * 0.72);
+      ctx.lineTo(x + w * 0.25, y + h * 0.46);
+      ctx.lineTo(x + w * 0.5, y + h * 0.62);
+      ctx.lineTo(x + w * 0.78, y + h * 0.42);
+      ctx.lineTo(x + w, y + h * 0.68);
+      ctx.lineTo(x + w, y + h);
+      ctx.lineTo(x, y + h);
+      ctx.closePath();
+      ctx.fill();
+    } else {
+      const bg = ctx.createLinearGradient(x, y, x + w, y + h);
+      bg.addColorStop(0, '#10192D');
+      bg.addColorStop(0.5, '#243456');
+      bg.addColorStop(1, '#0C1220');
+      ctx.fillStyle = bg;
+      ctx.fillRect(x, y, w, h);
+
+      const spot = ctx.createRadialGradient(x + w * 0.5, y + h * 0.42, 14, x + w * 0.5, y + h * 0.42, 230);
+      spot.addColorStop(0, 'rgba(243, 217, 139, 0.42)');
+      spot.addColorStop(1, 'rgba(243, 217, 139, 0)');
+      ctx.fillStyle = spot;
+      ctx.fillRect(x, y, w, h);
+    }
+
+    ctx.restore();
+  }
+
+  function renderTicketFront(challenge, serialNo, artImg) {
+    const canvas = document.getElementById('certCanvasFront');
+    if (!canvas) return;
     const ctx = canvas.getContext('2d');
-    const w = canvas.width;   // 640
-    const h = canvas.height;  // 1120
-    const pad = 20;
+    const w = canvas.width;
+    const h = canvas.height;
+    const pad = 16;
     const tw = w - pad * 2;
     const th = h - pad * 2;
-    const notchY = pad + Math.round(th * 0.74);
+    const notchY = pad + Math.round(th * 0.735);
     const notchR = 24;
+    const themeStyle = getTicketThemeStyle(challenge);
 
     ctx.clearRect(0, 0, w, h);
 
-    // Clip to Original Ticket silhouette with side notches
     ctx.save();
     drawTicketPath(ctx, pad, pad, tw, th, 26, notchY, notchR);
     ctx.clip();
 
-    // Deep Midnight-Navy / Obsidian Collector Paper Gradient
-    const bgGrad = ctx.createLinearGradient(pad, pad, w - pad, h - pad);
-    bgGrad.addColorStop(0, '#0B1120');
-    bgGrad.addColorStop(0.45, '#131C31');
-    bgGrad.addColorStop(1, '#090D16');
-    ctx.fillStyle = bgGrad;
+    const stubGrad = ctx.createLinearGradient(pad, pad, pad, pad + th);
+    stubGrad.addColorStop(0, themeStyle.stubTop);
+    stubGrad.addColorStop(1, themeStyle.stubBottom);
+    ctx.fillStyle = stubGrad;
     ctx.fillRect(pad, pad, tw, th);
 
-    // Subtle Radial Gold Spotlight behind emblem
-    const radGrad = ctx.createRadialGradient(w / 2, 300, 12, w / 2, 300, 260);
-    radGrad.addColorStop(0, 'rgba(212, 175, 55, 0.24)');
-    radGrad.addColorStop(0.55, 'rgba(212, 175, 55, 0.06)');
-    radGrad.addColorStop(1, 'rgba(212, 175, 55, 0)');
-    ctx.fillStyle = radGrad;
-    ctx.fillRect(pad, pad, tw, th);
+    const artH = notchY - pad + 18;
+    if (artImg) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(pad, pad, tw, artH);
+      ctx.clip();
+      const imgRatio = artImg.width / artImg.height;
+      const boxRatio = tw / artH;
+      let dw, dh, dx, dy;
+      if (imgRatio > boxRatio) {
+        dh = artH;
+        dw = dh * imgRatio;
+        dx = pad + (tw - dw) / 2;
+        dy = pad;
+      } else {
+        dw = tw;
+        dh = dw / imgRatio;
+        dx = pad;
+        dy = pad + (artH - dh) / 2;
+      }
+      ctx.drawImage(artImg, dx, dy, dw, dh);
+      ctx.restore();
+    } else {
+      drawFallbackArtwork(ctx, pad, pad, tw, artH, themeStyle.kind);
+    }
 
-    // Fine Champagne-Gold Double Border (Upper section)
-    ctx.strokeStyle = 'rgba(212, 175, 55, 0.72)';
+    const topScrim = ctx.createLinearGradient(0, pad, 0, pad + 175);
+    topScrim.addColorStop(0, 'rgba(8, 10, 16, 0.78)');
+    topScrim.addColorStop(0.65, 'rgba(8, 10, 16, 0.34)');
+    topScrim.addColorStop(1, 'rgba(8, 10, 16, 0)');
+    ctx.fillStyle = topScrim;
+    ctx.fillRect(pad, pad, tw, 175);
+
+    const blendScrim = ctx.createLinearGradient(0, notchY - 110, 0, notchY + 26);
+    blendScrim.addColorStop(0, 'rgba(15, 12, 10, 0)');
+    blendScrim.addColorStop(0.65, themeStyle.stubTop);
+    blendScrim.addColorStop(1, themeStyle.stubTop);
+    ctx.fillStyle = blendScrim;
+    ctx.fillRect(pad, notchY - 110, tw, 140);
+
+    ctx.strokeStyle = 'rgba(243, 217, 139, 0.62)';
     ctx.lineWidth = 2;
-    ctx.strokeRect(pad + 18, pad + 18, tw - 36, notchY - pad - 34);
-    ctx.strokeStyle = 'rgba(212, 175, 55, 0.28)';
+    ctx.strokeRect(pad + 18, pad + 18, tw - 36, th - 36);
+    ctx.strokeStyle = 'rgba(243, 217, 139, 0.24)';
     ctx.lineWidth = 1;
-    ctx.strokeRect(pad + 25, pad + 25, tw - 50, notchY - pad - 48);
+    ctx.strokeRect(pad + 26, pad + 26, tw - 52, th - 52);
 
-    // Top Header: ORIGINAL TICKET + Serial Number
     const serialText = `NO. ${String(serialNo || 1).padStart(3, '0')}`;
-    ctx.fillStyle = '#E5C76B';
-    ctx.font = '700 17px -apple-system, BlinkMacSystemFont, sans-serif';
     ctx.textAlign = 'left';
-    ctx.fillText('O R I G I N A L   T I C K E T', pad + 42, pad + 62);
-    ctx.textAlign = 'right';
-    ctx.fillStyle = '#94A3B8';
-    ctx.fillText(serialText, w - pad - 42, pad + 62);
+    ctx.fillStyle = '#F8E7B9';
+    ctx.font = '800 20px -apple-system, BlinkMacSystemFont, sans-serif';
+    ctx.fillText('ORIGINAL TICKET', pad + 40, pad + 62);
 
-    // Subtle Divider Line
-    ctx.strokeStyle = 'rgba(212, 175, 55, 0.35)';
-    ctx.lineWidth = 1;
+    ctx.fillStyle = 'rgba(248, 231, 185, 0.78)';
+    ctx.font = '600 13px -apple-system, BlinkMacSystemFont, sans-serif';
+    ctx.fillText('HOBBY ARCHIVE · COLLECTOR EDITION', pad + 40, pad + 86);
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#F8E7B9';
+    ctx.font = '700 20px -apple-system, BlinkMacSystemFont, sans-serif';
+    ctx.fillText(serialText, w - pad - 40, pad + 62);
+
+    ctx.save();
+    ctx.setLineDash([7, 7]);
+    ctx.strokeStyle = 'rgba(243, 217, 139, 0.42)';
+    ctx.lineWidth = 1.6;
     ctx.beginPath();
-    ctx.moveTo(pad + 42, pad + 78);
-    ctx.lineTo(w - pad - 42, pad + 78);
+    ctx.moveTo(pad + notchR + 14, notchY);
+    ctx.lineTo(w - pad - notchR - 14, notchY);
     ctx.stroke();
+    ctx.restore();
 
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#94A3B8';
-    ctx.font = '600 13px -apple-system, BlinkMacSystemFont, sans-serif';
-    ctx.fillText('HOBBY ARCHIVE · COLLECTOR EDITION', w / 2, pad + 106);
+    ctx.fillStyle = themeStyle.gold;
+    ctx.font = '900 36px -apple-system, BlinkMacSystemFont, "Noto Sans KR", sans-serif';
+    ctx.fillText(truncateCanvasText(ctx, `[${challenge.badge}]`, tw - 84), w / 2, notchY + 84);
 
-    // Centerpiece: Metallic Gold Emblem Ring
-    const cy = 280;
-    ctx.beginPath();
-    ctx.arc(w / 2, cy, 74, 0, Math.PI * 2);
-    const ringGrad = ctx.createLinearGradient(w / 2 - 74, cy - 74, w / 2 + 74, cy + 74);
-    ringGrad.addColorStop(0, '#F3D98B');
-    ringGrad.addColorStop(0.5, '#C59B27');
-    ringGrad.addColorStop(1, '#F3D98B');
-    ctx.strokeStyle = ringGrad;
-    ctx.lineWidth = 3.5;
-    ctx.stroke();
+    ctx.fillStyle = '#F1F5F9';
+    ctx.font = '600 22px -apple-system, BlinkMacSystemFont, "Noto Sans KR", sans-serif';
+    ctx.fillText(truncateCanvasText(ctx, challenge.title, tw - 88), w / 2, notchY + 126);
 
-    ctx.beginPath();
-    ctx.arc(w / 2, cy, 64, 0, Math.PI * 2);
-    ctx.strokeStyle = 'rgba(229, 199, 107, 0.35)';
-    ctx.lineWidth = 1.2;
-    ctx.stroke();
+    ctx.fillStyle = 'rgba(248, 231, 185, 0.78)';
+    ctx.font = '600 17px -apple-system, BlinkMacSystemFont, sans-serif';
+    ctx.fillText(challenge.completedDate || '2026.12.31', w / 2, notchY + 162);
 
-    ctx.beginPath();
-    ctx.arc(w / 2, cy, 56, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(212, 175, 55, 0.1)';
-    ctx.fill();
-
-    // Emoji / Emblem Icon
-    ctx.fillStyle = '#FFFFFF';
-    ctx.font = '50px sans-serif';
-    ctx.fillText(challenge.emoji || '🏆', w / 2, cy + 17);
-
-    // Badge Title & Challenge Title
-    ctx.fillStyle = '#F3D98B';
-    ctx.font = '800 34px -apple-system, BlinkMacSystemFont, "Noto Sans KR", sans-serif';
-    ctx.fillText(truncateCanvasText(ctx, `[${challenge.badge}]`, tw - 96), w / 2, 412);
-
-    ctx.fillStyle = '#CBD5E1';
-    ctx.font = '600 21px -apple-system, BlinkMacSystemFont, "Noto Sans KR", sans-serif';
-    ctx.fillText(truncateCanvasText(ctx, challenge.title, tw - 96), w / 2, 452);
-
-    // Horizontal Metadata Strip (AVG SCORE | BEST PICK | COMPLETED)
-    const stripY = 490;
-    const stripH = 82;
-    const stripX = pad + 42;
-    const stripW = tw - 84;
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.04)';
-    ctx.fillRect(stripX, stripY, stripW, stripH);
-    ctx.strokeStyle = 'rgba(212, 175, 55, 0.32)';
+    const footerY = pad + th - 64;
+    ctx.strokeStyle = 'rgba(243, 217, 139, 0.34)';
     ctx.lineWidth = 1;
-    ctx.strokeRect(stripX, stripY, stripW, stripH);
-
-    const colW = stripW / 3;
     ctx.beginPath();
-    ctx.moveTo(stripX + colW, stripY + 14);
-    ctx.lineTo(stripX + colW, stripY + stripH - 14);
-    ctx.moveTo(stripX + colW * 2, stripY + 14);
-    ctx.lineTo(stripX + colW * 2, stripY + stripH - 14);
+    ctx.moveTo(pad + 46, footerY - 24);
+    ctx.lineTo(w - pad - 46, footerY - 24);
+    ctx.stroke();
+
+    ctx.fillStyle = themeStyle.sub;
+    ctx.font = '700 15px -apple-system, BlinkMacSystemFont, sans-serif';
+    ctx.fillText('★  ADMIT ONE · ALL CLEAR  ★', w / 2, footerY + 2);
+
+    ctx.fillStyle = themeStyle.gold;
+    ctx.font = '700 16px sans-serif';
+    ctx.fillText('✦', pad + 54, footerY + 2);
+    ctx.fillText('✦', w - pad - 54, footerY + 2);
+
+    ctx.restore();
+
+    drawTicketPath(ctx, pad, pad, tw, th, 26, notchY, notchR);
+    ctx.strokeStyle = 'rgba(243, 217, 139, 0.68)';
+    ctx.lineWidth = 2.4;
+    ctx.stroke();
+  }
+
+  function renderTicketBack(challenge, serialNo) {
+    const canvas = document.getElementById('certCanvasBack');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width;
+    const h = canvas.height;
+    const pad = 16;
+    const tw = w - pad * 2;
+    const th = h - pad * 2;
+    const notchY = pad + Math.round(th * 0.735);
+    const notchR = 24;
+
+    ctx.clearRect(0, 0, w, h);
+
+    ctx.save();
+    drawTicketPath(ctx, pad, pad, tw, th, 26, notchY, notchR);
+    ctx.clip();
+
+    const paperGrad = ctx.createLinearGradient(pad, pad, pad, pad + th);
+    paperGrad.addColorStop(0, '#FBF5E6');
+    paperGrad.addColorStop(0.55, '#F6ECD6');
+    paperGrad.addColorStop(1, '#EFE2C6');
+    ctx.fillStyle = paperGrad;
+    ctx.fillRect(pad, pad, tw, th);
+
+    ctx.strokeStyle = 'rgba(174, 138, 76, 0.52)';
+    ctx.lineWidth = 1.8;
+    ctx.strokeRect(pad + 20, pad + 20, tw - 40, notchY - pad - 34);
+    ctx.strokeRect(pad + 20, notchY + 18, tw - 40, pad + th - notchY - 38);
+
+    const innerX = pad + 44;
+    const innerW = tw - 88;
+    const serialText = `ORIGINAL TICKET · NO. ${String(serialNo || 1).padStart(3, '0')}`;
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#2B2118';
+    ctx.font = '900 22px -apple-system, BlinkMacSystemFont, sans-serif';
+    ctx.fillText('HOBBY ARCHIVE CINEMA · ADMIT ONE', w / 2, pad + 78);
+
+    ctx.fillStyle = '#7C684E';
+    ctx.font = '700 16px -apple-system, BlinkMacSystemFont, sans-serif';
+    ctx.fillText(serialText, w / 2, pad + 112);
+
+    ctx.strokeStyle = 'rgba(166, 134, 84, 0.45)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(innerX, pad + 142);
+    ctx.lineTo(innerX + innerW, pad + 142);
+    ctx.stroke();
+
+    const stripY = pad + 158;
+    const stripH = 114;
+    const colW = innerW / 3;
+
+    ctx.beginPath();
+    ctx.moveTo(innerX + colW, stripY + 12);
+    ctx.lineTo(innerX + colW, stripY + stripH - 12);
+    ctx.moveTo(innerX + colW * 2, stripY + 12);
+    ctx.lineTo(innerX + colW * 2, stripY + stripH - 12);
     ctx.stroke();
 
     const metaCols = [
-      { lbl: 'AVG SCORE', val: `${challenge.avgScore || 0}점` },
-      { lbl: 'BEST PICK', val: truncateCanvasText(ctx, challenge.topTitle || '-', colW - 14) },
-      { lbl: 'COMPLETED', val: challenge.completedDate || '2026.12.31' }
+      { lbl: 'AVG', val: `${challenge.avgScore || 0}점` },
+      { lbl: 'BEST', val: truncateCanvasText(ctx, challenge.topTitle || '-', colW - 14) },
+      { lbl: 'DATE', val: challenge.completedDate || '2026.12.31' }
     ];
     metaCols.forEach((m, idx) => {
-      const cx = stripX + colW * idx + colW / 2;
-      ctx.fillStyle = '#94A3B8';
-      ctx.font = '700 11px -apple-system, BlinkMacSystemFont, sans-serif';
-      ctx.fillText(m.lbl, cx, stripY + 30);
-      ctx.fillStyle = '#F8FAFC';
-      ctx.font = '800 17px -apple-system, BlinkMacSystemFont, "Noto Sans KR", sans-serif';
-      ctx.fillText(m.val, cx, stripY + 58);
+      const cx = innerX + colW * idx + colW / 2;
+      ctx.fillStyle = '#7C684E';
+      ctx.font = '700 15px -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.fillText(m.lbl, cx, stripY + 38);
+      ctx.fillStyle = '#231A12';
+      ctx.font = '800 22px -apple-system, BlinkMacSystemFont, "Noto Sans KR", sans-serif';
+      ctx.fillText(m.val, cx, stripY + 80);
     });
 
-    // Collected Works Credits List
-    ctx.fillStyle = '#E5C76B';
-    ctx.font = '700 12px -apple-system, BlinkMacSystemFont, sans-serif';
-    ctx.textAlign = 'left';
-    ctx.fillText('COLLECTED FILMOGRAPHY', stripX, 616);
+    ctx.beginPath();
+    ctx.moveTo(innerX, stripY + stripH + 14);
+    ctx.lineTo(innerX + innerW, stripY + stripH + 14);
+    ctx.stroke();
 
-    const listStartY = 650;
-    challenge.slots.slice(0, 4).forEach((s, i) => {
-      const rowY = listStartY + i * 38;
+    const filmTitleY = stripY + stripH + 66;
+    ctx.fillStyle = '#3B2E22';
+    ctx.font = '800 18px -apple-system, BlinkMacSystemFont, sans-serif';
+    ctx.fillText('COLLECTED FILMOGRAPHY', w / 2, filmTitleY);
+
+    const listStartY = filmTitleY + 52;
+    const slots = (challenge.slots || []).slice(0, 5);
+    const rowStep = slots.length > 4 ? 44 : 52;
+    slots.forEach((s, i) => {
+      const rowY = listStartY + i * rowStep;
       const num = String(i + 1).padStart(2, '0');
       const sc = s.record ? calcScore(s.record) : 0;
       const scText = sc > 0 ? `${sc}점` : 'CLEAR';
 
-      ctx.textAlign = 'left';
-      ctx.fillStyle = '#D4AF37';
-      ctx.font = '700 16px monospace';
-      ctx.fillText(`${num}.`, stripX, rowY);
+      ctx.fillStyle = '#B8893A';
+      ctx.beginPath();
+      ctx.arc(innerX + 12, rowY - 6, 4.5, 0, Math.PI * 2);
+      ctx.fill();
 
-      ctx.fillStyle = '#F1F5F9';
-      ctx.font = '600 18px -apple-system, BlinkMacSystemFont, "Noto Sans KR", sans-serif';
-      ctx.fillText(truncateCanvasText(ctx, s.title, stripW - 125), stripX + 36, rowY);
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#2B2118';
+      ctx.font = '700 21px -apple-system, BlinkMacSystemFont, "Noto Sans KR", sans-serif';
+      const lineText = `${num}. ${s.title}`;
+      ctx.fillText(truncateCanvasText(ctx, lineText, innerW - 120), innerX + 28, rowY);
 
       ctx.textAlign = 'right';
-      ctx.fillStyle = '#F3D98B';
-      ctx.font = '700 16px -apple-system, BlinkMacSystemFont, sans-serif';
-      ctx.fillText(scText, stripX + stripW, rowY);
+      ctx.fillStyle = '#6E5738';
+      ctx.font = '800 21px -apple-system, BlinkMacSystemFont, "Noto Sans KR", sans-serif';
+      ctx.fillText(`— ${scText}`, innerX + innerW, rowY);
     });
 
-    // Perforated Tear Line across notches
+    const quoteRecord = (challenge.slots || [])
+      .map(s => s.record)
+      .filter(r => r && r.quote)
+      .sort((a, b) => calcScore(b) - calcScore(a))[0];
+
+    const quoteY = notchY - 64;
+    ctx.strokeStyle = 'rgba(166, 134, 84, 0.35)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(innerX + 24, quoteY - 40);
+    ctx.lineTo(innerX + innerW - 24, quoteY - 40);
+    ctx.stroke();
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#5C4A36';
+    ctx.font = 'italic 600 17px -apple-system, BlinkMacSystemFont, "Noto Sans KR", sans-serif';
+    const quoteStr = quoteRecord
+      ? `“${quoteRecord.quote}” — ${quoteRecord.title}`
+      : `“${challenge.title} 완주 달성”`;
+    ctx.fillText(truncateCanvasText(ctx, quoteStr, innerW - 10), w / 2, quoteY);
+
     ctx.save();
     ctx.setLineDash([8, 8]);
-    ctx.strokeStyle = 'rgba(212, 175, 55, 0.45)';
+    ctx.strokeStyle = 'rgba(145, 114, 68, 0.58)';
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(pad + notchR + 10, notchY);
@@ -1181,43 +1544,129 @@
     ctx.stroke();
     ctx.restore();
 
-    // Bottom Stub: Vector Barcode + ADMIT ONE
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#E5C76B';
-    ctx.font = '700 14px -apple-system, BlinkMacSystemFont, sans-serif';
-    ctx.fillText('A D M I T   O N E   ·   A L L   C L E A R', w / 2, notchY + 52);
+    ctx.fillStyle = '#6E5738';
+    ctx.font = '700 16px -apple-system, BlinkMacSystemFont, sans-serif';
+    ctx.fillText('ADMIT ONE · ALL CLEAR', w / 2, notchY + 62);
 
-    // Crisp Vector Barcode
-    const bcX = pad + 72;
-    const bcY = notchY + 78;
-    const bcW = tw - 144;
-    const bcH = 88;
+    ctx.fillStyle = '#B8893A';
+    ctx.font = '700 16px sans-serif';
+    ctx.fillText('✦', innerX + 18, notchY + 62);
+    ctx.fillText('✦', innerX + innerW - 18, notchY + 62);
+
+    const bcX = pad + 82;
+    const bcY = notchY + 86;
+    const bcW = tw - 164;
+    const bcH = 92;
     const pattern = [4, 2, 6, 3, 2, 5, 2, 3, 7, 2, 4, 2, 5, 3, 2, 6, 2, 4, 3, 5, 2, 2, 6, 3, 4, 2, 5, 2, 3, 6, 2, 4, 3, 5, 2, 4];
     const totalUnits = pattern.reduce((a, b) => a + b, 0);
     let curX = bcX;
     pattern.forEach((u, idx) => {
       const barW = (u / totalUnits) * bcW;
       if (idx % 2 === 0) {
-        ctx.fillStyle = 'rgba(248, 250, 252, 0.88)';
-        ctx.fillRect(curX, bcY, Math.max(1.5, barW - 1), bcH);
+        ctx.fillStyle = '#2B2118';
+        ctx.fillRect(curX, bcY, Math.max(1.8, barW - 1), bcH);
       }
       curX += barW;
     });
 
-    ctx.fillStyle = '#64748B';
-    ctx.font = '600 12px monospace';
-    ctx.fillText(`HOBBY-ARCHIVE-${String(serialNo || 1).padStart(4, '0')}-CERTIFIED`, w / 2, bcY + bcH + 30);
+    ctx.fillStyle = '#7C684E';
+    ctx.font = '700 14px monospace';
+    ctx.fillText(`HOBBY-ARCHIVE-${String(serialNo || 1).padStart(4, '0')}-CERTIFIED`, w / 2, bcY + bcH + 34);
 
     ctx.restore();
 
-    // Outer subtle gold rim along the notched ticket path
     drawTicketPath(ctx, pad, pad, tw, th, 26, notchY, notchR);
-    ctx.strokeStyle = 'rgba(212, 175, 55, 0.65)';
-    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = 'rgba(186, 152, 92, 0.72)';
+    ctx.lineWidth = 2.4;
     ctx.stroke();
+  }
+
+  async function generateTicketIllustration(challenge, serialNo) {
+    const apiKey = getGeminiApiKey();
+    if (!apiKey || state.isGeneratingTicketArt) return;
+
+    const cache = getTicketArtCache();
+    if (cache[challenge.id]) return;
+
+    state.isGeneratingTicketArt = true;
+    const loadingEl = document.getElementById('ticketArtLoading');
+    if (loadingEl) loadingEl.classList.remove('hidden');
+
+    const workTitles = (challenge.slots || []).map(s => s.title).join(', ');
+    const prompt = `Create a stunning, atmospheric vertical collector's movie ticket cover illustration inspired by "${challenge.title}" (${challenge.badge}), featuring iconic moods and visual symbolism from: ${workTitles}. Painterly cinematic concept art, dramatic volumetric lighting, rich warm gold and deep shadow tones, museum-grade film poster aesthetic. Strictly NO text, NO words, NO letters, NO numbers, NO borders, NO watermarks.`;
+
+    try {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent?key=${encodeURIComponent(apiKey)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: {
+            responseModalities: ['IMAGE']
+          }
+        })
+      });
+
+      if (!res.ok) throw new Error(`이미지 생성 API 오류 (${res.status})`);
+      const json = await res.json();
+      const parts = json?.candidates?.[0]?.content?.parts || [];
+      const imgPart = parts.find(p => p.inlineData?.data || p.inline_data?.data);
+      const inline = imgPart ? (imgPart.inlineData || imgPart.inline_data) : null;
+      if (!inline || !inline.data) throw new Error('이미지 응답이 비어 있습니다.');
+
+      const mime = inline.mimeType || inline.mime_type || 'image/png';
+      const rawDataUrl = `data:${mime};base64,${inline.data}`;
+      const { img, dataUrl } = await compressImageDataUrl(rawDataUrl, 520, 720, 0.82);
+
+      saveTicketArtToCache(challenge.id, dataUrl);
+      if (state.currentCertChallenge && state.currentCertChallenge.id === challenge.id) {
+        renderTicketFront(challenge, serialNo, img);
+      }
+      showToast('🎨 AI 오리지널 티켓 일러스트가 완성되었습니다!');
+    } catch (err) {
+      console.error(err);
+    } finally {
+      state.isGeneratingTicketArt = false;
+      if (loadingEl) loadingEl.classList.add('hidden');
+    }
+  }
+
+  function setTicketFlipped(isFlipped) {
+    state.ticketFlipped = !!isFlipped;
+    const card = document.getElementById('ticketFlipCard');
+    const lbl = document.getElementById('ticketFaceLabel');
+    if (card) card.classList.toggle('flipped', state.ticketFlipped);
+    if (lbl) lbl.textContent = state.ticketFlipped ? 'BACK (뒷면)' : 'FRONT (앞면)';
+  }
+
+  function openCertModal(challenge, serialNo) {
+    state.currentCertChallenge = challenge;
+    state.currentCertSerial = serialNo || 1;
+    setTicketFlipped(false);
+
+    const hasKey = !!getGeminiApiKey();
+    const loadingEl = document.getElementById('ticketArtLoading');
+    if (loadingEl) loadingEl.classList.add('hidden');
+
+    renderTicketBack(challenge, state.currentCertSerial);
+
+    const cache = getTicketArtCache();
+    const cachedUrl = cache[challenge.id];
+    if (cachedUrl) {
+      const img = new Image();
+      img.onload = () => renderTicketFront(challenge, state.currentCertSerial, img);
+      img.onerror = () => renderTicketFront(challenge, state.currentCertSerial, null);
+      img.src = cachedUrl;
+    } else {
+      renderTicketFront(challenge, state.currentCertSerial, null);
+      if (hasKey) {
+        generateTicketIllustration(challenge, state.currentCertSerial);
+      }
+    }
 
     openModal('certModal');
   }
+
 
   /* ===== RENDER STATS ===== */
   function renderStats() {
@@ -2816,13 +3265,8 @@ ${JSON.stringify(summaryRecords)}`;
       renderTasteBoard();
       showToast('위시리스트 담기완료');
     });
-    document.getElementById('downloadCertBtn').addEventListener('click', () => {
-      if (!state.currentCertChallenge) return;
-      const link = document.createElement('a');
-      link.download = `${state.currentCertChallenge.id}-original-ticket.png`;
-      link.href = document.getElementById('certCanvas').toDataURL('image/png');
-      link.click();
-      showToast('🎫 오리지널 티켓 이미지가 저장되었습니다.');
+    document.getElementById('ticketFlipScene').addEventListener('click', () => {
+      setTicketFlipped(!state.ticketFlipped);
     });
 
     document.getElementById('themeGrid').addEventListener('click', e => {
