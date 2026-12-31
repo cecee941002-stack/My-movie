@@ -1,2981 +1,520 @@
-(function () {
-  'use strict';
-
-  const STORAGE_KEY = 'hobby_archive_final_v1';
-  const THEME_KEY = 'hobby_archive_theme_v1';
-  const GEMINI_KEY_STORAGE = 'hobby_archive_gemini_key_v1';
-  const AI_THEMES_STORAGE = 'hobby_archive_ai_themes_v1';
-  const AI_DAILY_STORAGE = 'hobby_archive_ai_daily_v1';
-  const AI_PINNED_STORAGE = 'hobby_archive_ai_pinned_v1';
-
-  const CATEGORIES = [
-    { id: 'all', label: '전체' },
-    { id: 'movie', label: '🎬 영화' },
-    { id: 'drama', label: '📺 드라마' },
-    { id: 'game', label: '🎮 게임' },
-    { id: 'book', label: '📚 책' }
-  ];
-
-  const SENTIMENTS = [
-    { id: 'masterpiece', label: '👑 인생작', cls: 'sent-masterpiece' },
-    { id: 'immersive', label: '🔥 몰입감', cls: 'sent-immersive' },
-    { id: 'killing', label: '🍿 킬링타임', cls: 'sent-killing' },
-    { id: 'mixed', label: '⚖️ 호불호', cls: 'sent-mixed' },
-    { id: 'avoid', label: '💀 지뢰작', cls: 'sent-avoid' }
-  ];
-
-  const THEATERS = ['CGV', '롯데시네마', '메가박스'];
-  const OTTS = ['넷플릭스', '디즈니+', '티빙', '쿠팡플레이', '웨이브'];
-  const GAME_PLATFORMS = ['Steam', 'PS5', 'Switch', 'Xbox', 'PC', '모바일'];
-  const BOOK_PLATFORMS = ['종이책', '밀리의 서재', '리디북스', '예스24', '교보문고'];
-  const PALETTES = {
-    movie: [['#7C2D12', '#1C1917'], ['#881337', '#1E1B4B'], ['#1E3A8A', '#0F172A']],
-    drama: [['#064E3B', '#0F172A'], ['#312E81', '#111827']],
-    game: [['#0F766E', '#1E3A8A'], ['#4C1D95', '#111827']],
-    book: [['#1D4ED8', '#0F172A'], ['#9A3412', '#1C1917']]
-  };
-
-  const FALLBACK_OFFICIAL_SERIES = [
-    {
-      id: 'bong-class-trilogy',
-      emoji: '🎬',
-      title: '봉준호 대표작 컬렉션',
-      category: '영화',
-      badge: '봉테일 마스터',
-      items: [
-        { title: '기생충', year: '2019' },
-        { title: '살인의 추억', year: '2003' },
-        { title: '설국열차', year: '2013' }
-      ]
-    },
-    {
-      id: 'villeneuve-sf',
-      emoji: '🛸',
-      title: '드니 빌뇌브 SF 연대기',
-      category: '영화',
-      badge: '사막과 네온의 거장',
-      items: [
-        { title: '컨택트', year: '2016' },
-        { title: '블레이드 러너 2049', year: '2017' },
-        { title: '듄: 파트 2', year: '2024' }
-      ]
-    },
-    {
-      id: 'andy-weir-trilogy',
-      emoji: '🚀',
-      title: '앤디 위어 하드 SF 3부작',
-      category: '책',
-      badge: '과학 생존 마스터',
-      items: [
-        { title: '마션', year: '2011' },
-        { title: '아르테미스', year: '2017' },
-        { title: '프로젝트 헤일메리', year: '2021' }
-      ]
-    },
-    {
-      id: 'openworld-master',
-      emoji: '🎮',
-      title: '오픈월드 게임 마스터',
-      category: '게임',
-      badge: '오픈월드 정복자',
-      items: [
-        { title: '발더스 게이트 3', year: '2023' },
-        { title: '젤다의 전설: 왕국의 눈물', year: '2023' },
-        { title: '엘든 링', year: '2022' }
-      ]
-    }
-  ];
-
-  const FALLBACK_HIDDEN_CHALLENGES = [
-    {
-      id: 'hidden-34-untranslatable',
-      emoji: '👽',
-      title: '외계 문명 · 우주 조우',
-      category: '히든',
-      badge: '미지 접촉 탐험가',
-      items: [
-        { title: '컨택트', year: '2016' },
-        { title: '마션', year: '2011' },
-        { title: '인터스텔라', year: '2014' }
-      ]
-    },
-    {
-      id: 'hidden-47-cyberpunk',
-      emoji: '🌃',
-      title: '사이버펑크 비 오는 밤거리',
-      category: '히든',
-      badge: '네온 레인 탐험가',
-      items: [
-        { title: '블레이드 러너 2049', year: '2017' },
-        { title: '공각기동대', year: '1995' },
-        { title: '사이버펑크 엣지러너', year: '2022' }
-      ]
-    }
-  ];
-
-  const SAMPLE_RECORDS = [
-    {
-      id: 'r1', category: 'movie', status: 'done', title: '오펜하이머', creator: '크리스토퍼 놀란',
-      date: '2026-12-20', venue: 'CGV', myRating: 4.9, rt: 93, meta: 90, aladin: null,
-      sentiment: 'masterpiece', ost: true, series: false, perk: true, filmAdapt: false,
-      ostTitle: 'Can You Hear The Music', ostUrl: 'https://youtu.be/4JZ-o3iAJv4',
-      review: '거대한 폭발음보다 무서웠던 한 과학자의 침묵과 내면.',
-      quote: '나는 이제 죽음이요, 세상의 파괴자가 되었도다.',
-      memo: '아이맥스 사운드가 압도적이었다. 후반부 청문회 교차 편집이 백미.',
-      progress: 0, total: 0, theme: ''
-    },
-    {
-      id: 'r2', category: 'movie', status: 'wish', title: '듄: 파트 2', creator: '드니 빌뇌브',
-      date: '2026-12-28', venue: '메가박스', myRating: 0, rt: 92, meta: 79, aladin: null,
-      sentiment: '', ost: false, series: true, perk: false, filmAdapt: false,
-      ostTitle: '', ostUrl: '',
-      review: '돌비 시네마 재개봉 때 꼭 사운드로 경험하고 싶은 작품.',
-      quote: '두려움은 정신을 죽인다.',
-      memo: '1편 복습 후 관람 예정.',
-      progress: 0, total: 0, theme: ''
-    },
-    {
-      id: 'r3', category: 'movie', status: 'done', title: '스파이더맨: 어크로스 더 유니버스', creator: '조아킴 도스 산토스',
-      date: '2026-08-14', venue: 'CGV', myRating: 4.8, rt: 95, meta: 86, aladin: null,
-      sentiment: 'immersive', ost: true, series: true, perk: true, filmAdapt: false,
-      ostTitle: 'Am I Dreaming', ostUrl: 'https://youtu.be/P00HMxdsVZI',
-      review: '애니메이션 연출의 한계를 매 프레임 갈아치운 미친 비주얼.',
-      quote: '누구나 가면을 쓸 수 있어.',
-      memo: '메트로 부민 OST 앨범 통째로 플레이리스트에 추가.',
-      progress: 0, total: 0, theme: ''
-    },
-    {
-      id: 'r4', category: 'movie', status: 'done', title: '컨택트', creator: '드니 빌뇌브',
-      date: '2026-11-15', venue: '넷플릭스', myRating: 4.7, rt: 94, meta: 81, aladin: null,
-      sentiment: 'masterpiece', ost: true, series: false, perk: false, filmAdapt: false,
-      ostTitle: 'On The Nature Of Daylight', ostUrl: 'https://youtu.be/rVN1B-tUpgs',
-      review: '언어가 시간을 바꾸는 순간 찾아오는 묵직한 SF의 여운.',
-      quote: '삶의 시작과 끝을 다 알아도 나는 이 길을 택할 거야.',
-      memo: '원작 소설 네 인생의 이야기도 함께 읽어볼 것.',
-      progress: 0, total: 0, theme: ''
-    },
-    {
-      id: 'r4b', category: 'movie', status: 'done', title: '블레이드 러너 2049', creator: '드니 빌뇌브',
-      date: '2026-06-12', venue: 'CGV', myRating: 4.5, rt: 88, meta: 81, aladin: null,
-      sentiment: 'masterpiece', ost: true, series: true, perk: false, filmAdapt: false,
-      ostTitle: '2049', ostUrl: 'https://youtu.be/2L5b8A3q6-E',
-      review: '비 내리는 네온 디스토피아 속에서 인간다움을 묻는 압도적 미학.',
-      quote: '가장 인간적인 일은 누군가를 위해 죽는 거야.',
-      memo: '로저 디킨스의 촬영과 사운드 디자인이 완벽하게 어우러진 SF 걸작.',
-      progress: 0, total: 0, theme: ''
-    },
-    {
-      id: 'r5', category: 'movie', status: 'done', title: '기생충', creator: '봉준호',
-      date: '2026-06-22', venue: 'CGV', myRating: 5.0, rt: 99, meta: 96, aladin: null,
-      sentiment: 'masterpiece', ost: false, series: false, perk: true, filmAdapt: false,
-      ostTitle: '', ostUrl: '',
-      review: '계단과 냄새로 계급을 그려낸 완벽한 블랙 코미디 스릴러.',
-      quote: '아들아, 너는 계획이 다 있구나.',
-      memo: '디테일 하나하나가 전부 복선이라 N회차할수록 새롭다.',
-      progress: 0, total: 0, theme: ''
-    },
-    {
-      id: 'r5b', category: 'movie', status: 'done', title: '살인의 추억', creator: '봉준호',
-      date: '2025-11-08', venue: '넷플릭스', myRating: 4.9, rt: 95, meta: 82, aladin: null,
-      sentiment: 'masterpiece', ost: false, series: false, perk: false, filmAdapt: false,
-      ostTitle: '', ostUrl: '',
-      review: '안개 낀 논두렁과 형사의 마지막 시선이 남기는 깊은 잔상.',
-      quote: '밥은 먹고 다니냐.',
-      memo: '시대의 공기를 고스란히 담아낸 한국 영화사의 걸작.',
-      progress: 0, total: 0, theme: ''
-    },
-    {
-      id: 'r5c', category: 'movie', status: 'done', title: '설국열차', creator: '봉준호',
-      date: '2025-04-19', venue: '넷플릭스', myRating: 4.5, rt: 94, meta: 84, aladin: null,
-      sentiment: 'immersive', ost: false, series: false, perk: false, filmAdapt: false,
-      ostTitle: '', ostUrl: '',
-      review: '질주하는 기차 칸마다 압축된 계급 사회의 날카로운 우화.',
-      quote: '우리는 모두 제자리를 지켜야 한다.',
-      memo: '엔진 칸을 향해 전진할 때마다 바뀌는 공간 미술이 인상적이다.',
-      progress: 0, total: 0, theme: ''
-    },
-    {
-      id: 'r6', category: 'drama', status: 'in_progress', title: '세브란스: 단절', creator: '벤 스틸러',
-      date: '2026-12-10', venue: '디즈니+', myRating: 4.6, rt: 97, meta: 86, aladin: null,
-      sentiment: 'immersive', ost: false, series: true, perk: false, filmAdapt: false,
-      ostTitle: '', ostUrl: '',
-      review: '기억이 분리된 직장인이라는 설정을 극한까지 밀어붙인 미스터리.',
-      quote: '모든 일은 동등하게 중요합니다.',
-      memo: '6화 엔딩에서 소름. 시즌2도 바로 이어서 볼 예정.',
-      progress: 6, total: 10, theme: ''
-    },
-    {
-      id: 'r7', category: 'book', status: 'in_progress', title: '프로젝트 헤일메리', creator: '앤디 위어',
-      date: '2026-12-18', venue: '종이책', myRating: 4.8, rt: null, meta: null, aladin: 9.6,
-      sentiment: 'immersive', ost: false, series: false, perk: false, filmAdapt: true,
-      ostTitle: '', ostUrl: '',
-      review: '과학 문제 해결의 쾌감과 예상치 못한 우정이 폭발하는 하드 SF.',
-      quote: '기뻐, 기뻐, 기뻐! 록키와 함께라면.',
-      memo: '340p 돌파! 라이언 고슬링 주연 영화화도 기대 중.',
-      progress: 340, total: 612, theme: ''
-    },
-    {
-      id: 'r8', category: 'book', status: 'done', title: '마션', creator: '앤디 위어',
-      date: '2026-05-20', venue: '밀리의 서재', myRating: 4.5, rt: null, meta: null, aladin: 9.4,
-      sentiment: 'killing', ost: false, series: false, perk: false, filmAdapt: true,
-      ostTitle: '', ostUrl: '',
-      review: '화성에 홀로 남아 감자를 키우는 유쾌한 생존 일지.',
-      quote: '결국 방법은 하나다. 과학으로 끝장을 보는 수밖에.',
-      memo: '위트 있는 문체 덕분에 500페이지가 순식간에 읽혔다.',
-      progress: 512, total: 512, theme: ''
-    },
-    {
-      id: 'r8b', category: 'book', status: 'done', title: '아르테미스', creator: '앤디 위어',
-      date: '2026-03-08', venue: '리디북스', myRating: 4.3, rt: null, meta: null, aladin: 8.8,
-      sentiment: 'killing', ost: false, series: false, perk: false, filmAdapt: false,
-      ostTitle: '', ostUrl: '',
-      review: '달의 첫 번째 도시에서 벌어지는 속도감 넘치는 SF 범죄 활극.',
-      quote: '달에서는 중력만 가벼운 게 아니야.',
-      memo: '저중력 환경 물리 법칙을 활용한 액션 묘사가 돋보인다.',
-      progress: 384, total: 384, theme: ''
-    },
-    {
-      id: 'r9', category: 'game', status: 'done', title: '발더스 게이트 3', creator: '라리안 스튜디오',
-      date: '2026-09-10', venue: 'Steam', myRating: 4.9, rt: null, meta: 96, aladin: null,
-      sentiment: 'masterpiece', ost: true, series: true, perk: false, filmAdapt: false,
-      ostTitle: 'Down By The River', ostUrl: 'https://youtu.be/z1N8m5n3v8Y',
-      review: '상상하는 모든 선택이 이야기가 되는 RPG의 새로운 정점.',
-      quote: '운명의 주사위는 이미 던져졌다.',
-      memo: '1회차 120시간 클리어. 다음엔 다크 어지 루트 도전.',
-      progress: 0, total: 0, theme: ''
-    },
-    {
-      id: 'r10', category: 'game', status: 'done', title: '젤다의 전설: 왕국의 눈물', creator: '닌텐도',
-      date: '2026-04-18', venue: 'Switch', myRating: 4.9, rt: null, meta: 96, aladin: null,
-      sentiment: 'masterpiece', ost: true, series: true, perk: false, filmAdapt: false,
-      ostTitle: 'Main Theme (Tears of the Kingdom)', ostUrl: 'https://youtu.be/f4s1h2YetNY',
-      review: '하늘과 지저를 잇는 자유로운 발명과 모험의 기적.',
-      quote: '당신의 손이 다시 세계를 이어줄 거예요.',
-      memo: '조나우 기어 조립만으로도 수십 시간 순삭.',
-      progress: 0, total: 0, theme: ''
-    }
-  ];
-
-  const FALLBACK_AI_THEMES = [
-    {
-      id: 't_hard_sf',
-      emoji: '🚀',
-      title: '우주 · 하드 SF 탐험',
-      description: '과학적 고증과 미지의 우주, 시간의 상대성을 정면으로 다루는 하드 SF 서사에 깊은 몰입감을 느끼시는 취향입니다.',
-      keywords: ['우주', '화성', '외계', '과학', 'sf', '헤일메리', '마션', '컨택트', '듄', '인터스텔라', '삼체'],
-      recommendations: [
-        { cat: 'game', title: '아우터 와일즈', creator: '모비우스 디지털', match: 98, ott: 'Steam', meta: 85, review: '22분 타임루프 속에서 태양계 고대 문명의 비밀을 푸는 우주 탐험 명작.' },
-        { cat: 'drama', title: '포 올 맨카인드', creator: '로널드 D. 무어', match: 95, ott: 'Apple TV+', rt: 92, meta: 81, review: '인류의 달 착륙 이후 우주 경쟁이 멈추지 않았던 대체역사 하드 SF.' },
-        { cat: 'movie', title: '인터스텔라', creator: '크리스토퍼 놀란', match: 99, ott: '쿠팡플레이', rt: 73, meta: 74, review: '상대성 이론과 블랙홀을 압도적 시네마로 구현한 우주 대서사.' },
-        { cat: 'book', title: '삼체', creator: '류츠신', match: 96, ott: '종이책', aladin: 9.2, review: '문명 간 생존 법칙과 차원 물리학을 다룬 스케일 최강의 하드 SF.' }
-      ]
-    },
-    {
-      id: 't_mystery_suspense',
-      emoji: '🧩',
-      title: '치밀한 미스터리 · 서스펜스',
-      description: '복선이 촘촘히 맞물리고 인물의 심리와 진실이 서서히 드러나는 고밀도 서스펜스를 선호하시는 패턴이 보입니다.',
-      keywords: ['기생충', '단절', '세브란스', '미스터리', '스릴러', '살인', '추리', '복선', '청문회', '오펜하이머'],
-      recommendations: [
-        { cat: 'game', title: '디스코 엘리시움', creator: 'ZA/UM', match: 97, ott: 'Steam', meta: 97, review: '기억을 잃은 형사의 내면과 도시의 음모를 파헤치는 추리 RPG.' },
-        { cat: 'drama', title: '다크', creator: '바란 보 오다르', match: 96, ott: '넷플릭스', rt: 95, meta: 82, review: '33년 주기로 얽힌 네 가족의 비밀을 치밀하게 회수하는 미스터리 걸작.' },
-        { cat: 'movie', title: '나이브스 아웃', creator: '라이언 존슨', match: 94, ott: '넷플릭스', rt: 97, meta: 82, review: '고전 추리극의 쾌감을 현대적 위트로 비튼 완벽한 미스터리.' },
-        { cat: 'book', title: '용의자 X의 헌신', creator: '히가시노 게이고', match: 95, ott: '밀리의 서재', aladin: 9.5, review: '완벽해 보이는 알리바이 뒤에 숨겨진 충격적이고 먹먹한 진실.' }
-      ]
-    },
-    {
-      id: 't_worldbuilding_fantasy',
-      emoji: '🗺️',
-      title: '방대한 세계관 · 판타지 모험',
-      description: '거대한 지도와 고유한 규칙, 자유로운 선택이 살아 숨 쉬는 세계관 속 모험을 즐기시는 취향입니다.',
-      keywords: ['젤다', '발더스', 'rpg', '세계관', '판타지', '모험', '왕국', '엘든', '반지'],
-      recommendations: [
-        { cat: 'game', title: '엘든 링', creator: '프롬소프트웨어', match: 98, ott: 'Steam', meta: 96, review: '미지의 땅을 자유롭게 탐색하며 신화를 써 내려가는 오픈월드 대작.' },
-        { cat: 'drama', title: '아케인', creator: '포티셰 프로덕션', match: 97, ott: '넷플릭스', rt: 100, meta: 88, review: '필트오버와 자운의 대립을 압도적 서사와 작화로 빚어낸 판타지.' },
-        { cat: 'movie', title: '반지의 제왕: 왕의 귀환', creator: '피터 잭슨', match: 99, ott: '쿠팡플레이', rt: 94, meta: 94, review: '하이 판타지 세계관 영화화의 영원한 기준점.' },
-        { cat: 'book', title: '눈물을 마시는 새', creator: '이영도', match: 96, ott: '종이책', aladin: 9.7, review: '독창적인 네 종족과 철학적 서사가 빛나는 한국 판타지의 정점.' }
-      ]
-    },
-    {
-      id: 't_visual_artwork',
-      emoji: '🎨',
-      title: '감각적 비주얼 · 아트워크',
-      description: '매 프레임이 화보처럼 설계된 미장센과 실험적인 색채·애니메이션 연출에 높은 점수를 주셨습니다.',
-      keywords: ['스파이더맨', '유니버스', '애니', '비주얼', '프레임', '아트', '블레이드', '네온', '미학'],
-      recommendations: [
-        { cat: 'game', title: '하데스', creator: '슈퍼자이언트 게임즈', match: 96, ott: 'Switch', meta: 93, review: '강렬한 일러스트와 속도감 넘치는 액션이 어우러진 로그라이크.' },
-        { cat: 'drama', title: '러브, 데스 + 로봇', creator: '팀 밀러', match: 94, ott: '넷플릭스', rt: 86, meta: 78, review: '전 세계 최정상 스튜디오들이 선보이는 실험적 비주얼 앤솔로지.' },
-        { cat: 'movie', title: '스파이더맨: 뉴 유니버스', creator: '밥 퍼시케티', match: 98, ott: '넷플릭스', rt: 97, meta: 87, review: '코믹북 질감을 스크린 위에 살아 숨 쉬게 만든 혁신적 애니메이션.' },
-        { cat: 'book', title: '보이지 않는 도시들', creator: '이탈로 칼비노', match: 92, ott: '종이책', aladin: 9.1, review: '마르코 폴로가 들려주는 환상 속 도시들의 시적인 풍경화.' }
-      ]
-    },
-    {
-      id: 't_class_satire',
-      emoji: '🪜',
-      title: '날카로운 계급 · 사회 우화',
-      description: '일상의 공간과 시스템 속에 숨은 계급 구조와 인간 본성을 예리하게 파헤치는 블랙 코미디·우화에 끌리시네요.',
-      keywords: ['기생충', '설국열차', '단절', '세브란스', '계급', '우화', '블랙', '풍자'],
-      recommendations: [
-        { cat: 'game', title: '페이퍼즈 플리즈', creator: '루카스 포프', match: 94, ott: 'Steam', meta: 85, review: '국경 검문소 심사관이 되어 체제와 양심 사이에서 선택하는 명작.' },
-        { cat: 'drama', title: '석세션', creator: '제시 암스트롱', match: 97, ott: '쿠팡플레이', rt: 95, meta: 89, review: '거대 미디어 제국 후계 자리를 둘러싼 최상류층의 냉혹한 블랙 코미디.' },
-        { cat: 'movie', title: '슬픔의 삼각형', creator: '루벤 외스틀룬드', match: 93, ott: '티빙', rt: 72, meta: 63, review: '호화 크루즈와 무인도에서 뒤집히는 권력과 계급의 신랄한 풍자.' },
-        { cat: 'book', title: '동물농장', creator: '조지 오웰', match: 95, ott: '밀리의 서재', aladin: 9.4, review: '권력의 변질과 계급의 탄생을 가장 명쾌하게 그려낸 고전 우화.' }
-      ]
-    },
-    {
-      id: 't_neon_cyberpunk',
-      emoji: '🌃',
-      title: '네온 디스토피아 · 기술과 인간',
-      description: '고도로 발달한 기술 문명 속에서 오히려 외로워진 인간의 정체성과 기억을 묻는 사이버펑크 감성입니다.',
-      keywords: ['블레이드', '2049', '사이버', '네온', '디스토피아', '인공지능', '기억', '단절'],
-      recommendations: [
-        { cat: 'game', title: '사이버펑크 2077: 팬텀 리버티', creator: 'CD 프로젝트 레드', match: 97, ott: 'Steam', meta: 89, review: '네온 빛 나이트 시티에서 펼치는 첩보 스릴러와 인간성 탐구.' },
-        { cat: 'drama', title: '블랙 미러', creator: '찰리 브루커', match: 95, ott: '넷플릭스', rt: 83, meta: 76, review: '근미래 기술이 인간의 욕망과 만났을 때 벌어지는 서늘한 우화.' },
-        { cat: 'movie', title: '그녀 (Her)', creator: '스파이크 존즈', match: 96, ott: '웨이브', rt: 95, meta: 91, review: 'AI 운영체제와의 사랑을 통해 고독과 관계의 본질을 묻는 멜로 SF.' },
-        { cat: 'book', title: '안드로이드는 전기양의 꿈을 꾸는가?', creator: '필립 K. 딕', match: 94, ott: '종이책', aladin: 9.1, review: '블레이드 러너의 원작으로 인간다움의 기준을 파고드는 SF 고전.' }
-      ]
-    },
-    {
-      id: 't_genius_obsession',
-      emoji: '🔥',
-      title: '천재의 고뇌 · 집념의 기록',
-      description: '하나의 목표에 모든 것을 걸고 돌파해 내는 인물의 광기와 고독, 실존적 무게감을 다룬 작품들을 좋아하십니다.',
-      keywords: ['오펜하이머', '살인의', '마션', '헤일메리', '과학자', '집념', '실화'],
-      recommendations: [
-        { cat: 'game', title: '커벌 스페이스 프로그램', creator: '스쿼드', match: 92, ott: 'Steam', meta: 88, review: '수많은 시행착오 끝에 로켓 궤도를 완성하는 공학적 집념의 쾌감.' },
-        { cat: 'drama', title: '체르노빌', creator: '크레이그 메이진', match: 98, ott: '티빙', rt: 95, meta: 82, review: '거대한 재난 앞에서 진실을 규명하려는 과학자들의 묵직한 사투.' },
-        { cat: 'movie', title: '위플래쉬', creator: '데이미언 셔젤', match: 97, ott: '넷플릭스', rt: 94, meta: 89, review: '완벽을 향한 광기와 집념이 충돌하는 숨 막히는 심리 드라마.' },
-        { cat: 'book', title: '파인만 씨, 농담도 잘하시네!', creator: '리처드 파인만', match: 93, ott: '종이책', aladin: 9.5, review: '천재 물리학자의 호기심과 유쾌한 문제 해결 정신이 담긴 자서전.' }
-      ]
-    },
-    {
-      id: 't_sound_ost',
-      emoji: '🎧',
-      title: '귀호강 사운드 · 압도적 OST',
-      description: '음악과 음향 연출이 서사의 절반 이상을 완성하며 여운을 오래 남기는 작품들에 특히 높은 애정을 보이십니다.',
-      keywords: ['음악', 'ost', '사운드', '아이맥스', '돌비', '유니버스', '오펜하이머', '젤다'],
-      recommendations: [
-        { cat: 'game', title: '니어: 오토마타', creator: '플래티넘게임즈', match: 96, ott: 'Steam', meta: 88, review: '폐허의 세계관과 몽환적인 보컬 OST가 완벽히 하나가 되는 액션 RPG.' },
-        { cat: 'drama', title: '더 베어', creator: '크리스토퍼 스토러', match: 94, ott: '디즈니+', rt: 96, meta: 88, review: '주방의 소음과 감각적인 선곡이 심장 박동을 끌어올리는 드라마.' },
-        { cat: 'movie', title: '베이비 드라이버', creator: '에드가 라이트', match: 95, ott: '넷플릭스', rt: 92, meta: 86, review: '총성과 엔진 소리까지 음악의 비트에 맞춘 스타일리시 액션.' },
-        { cat: 'book', title: '상실의 시대', creator: '무라카미 하루키', match: 91, ott: '종이책', aladin: 9.0, review: '비틀즈의 선율처럼 청춘의 고독과 여운이 흐르는 스테디셀러.' }
-      ]
-    },
-    {
-      id: 't_survival_problem',
-      emoji: '🧭',
-      title: '극한 생존 · 두뇌 돌파극',
-      description: '절체절명의 위기 상황에서도 논리와 창의력, 지식으로 활로를 뚫어내는 카타르시스를 즐기시는 취향입니다.',
-      keywords: ['마션', '헤일메리', '생존', '설국열차', '문제', '해결', '달'],
-      recommendations: [
-        { cat: 'game', title: '서브노티카', creator: '언노운 월즈', match: 96, ott: 'Steam', meta: 87, review: '미지의 외계 바다에 불시착해 자원을 탐사하고 탈출선을 짓는 생존극.' },
-        { cat: 'drama', title: '사일로', creator: '그레이엄 요스트', match: 94, ott: 'Apple TV+', rt: 88, meta: 75, review: '지하 144층 폐쇄 도시의 금기를 깨고 바깥세상의 진실을 찾는 생존 미스터리.' },
-        { cat: 'movie', title: '그래비티', creator: '알폰소 쿠아론', match: 97, ott: '쿠팡플레이', rt: 96, meta: 96, review: '무중력 우주 한가운데 홀로 남겨진 90분간의 숨 막히는 귀환 사투.' },
-        { cat: 'book', title: '월드워 Z', creator: '맥스 브룩스', match: 92, ott: '밀리의 서재', aladin: 9.3, review: '인류 멸망 위기 속 각국의 생존 전략을 다큐멘터리처럼 엮은 걸작.' }
-      ]
-    },
-    {
-      id: 't_human_connection',
-      emoji: '🌌',
-      title: '경계를 넘는 소통 · 깊은 여운',
-      description: '종족과 언어, 시공간을 초월해 서로를 이해하게 되는 순간의 뭉클한 휴머니즘을 소중히 여기시네요.',
-      keywords: ['컨택트', '헤일메리', '언어', '우정', '관계', '기억'],
-      recommendations: [
-        { cat: 'game', title: '저니 (Journey)', creator: '댓게임컴퍼니', match: 95, ott: 'PS5', meta: 92, review: '말 한마디 없이 광활한 사막을 함께 건너며 교감하는 예술적 모험.' },
-        { cat: 'drama', title: '나의 아저씨', creator: '김원석', match: 98, ott: '티빙', rt: 95, meta: 88, review: '삶의 무게를 견디는 인물들이 서로의 구원이 되어주는 인생 드라마.' },
-        { cat: 'movie', title: '패스트 라이브즈', creator: '셀린 송', match: 95, ott: '넷플릭스', rt: 95, meta: 94, review: '시간과 바다를 건너 다시 마주한 인연의 여운을 섬세하게 그린 작품.' },
-        { cat: 'book', title: '네 인생의 이야기', creator: '테드 창', match: 97, ott: '종이책', aladin: 9.5, review: '영화 컨택트의 원작을 포함한 사유 깊고 서정적인 하드 SF 단편집.' }
-      ]
-    },
-    {
-      id: 't_choice_branching',
-      emoji: '🎲',
-      title: '나만의 선택 · 분기형 서사',
-      description: '정해진 길 대신 플레이어와 관객의 해석·선택에 따라 결과가 달라지는 입체적 서사를 선호하십니다.',
-      keywords: ['발더스', '젤다', '선택', '자유', 'rpg', '단절'],
-      recommendations: [
-        { cat: 'game', title: '디트로이트: 비컴 휴먼', creator: '퀀틱 드림', match: 96, ott: 'Steam', meta: 78, review: '매 순간의 선택이 안드로이드와 인류의 운명을 가르는 인터랙티브 드라마.' },
-        { cat: 'drama', title: '웨스트월드', creator: '조너선 놀란', match: 93, ott: '쿠팡플레이', rt: 80, meta: 74, review: '자유의지를 자각한 AI 호스트들의 반란을 다룬 철학적 SF 스릴러.' },
-        { cat: 'movie', title: '에브리씽 에브리웨어 올 앳 원스', creator: '다니엘스', match: 97, ott: '티빙', rt: 94, meta: 81, review: '수만 갈래 다중우주의 선택지 속에서 다정함의 의미를 찾아내는 걸작.' },
-        { cat: 'book', title: '미드나잇 라이브러리', creator: '매트 헤이그', match: 92, ott: '밀리의 서재', aladin: 9.1, review: '후회했던 다른 선택의 삶들을 직접 살아보며 현재를 긍정하는 소설.' }
-      ]
-    },
-    {
-      id: 't_korean_masterpiece',
-      emoji: '🎬',
-      title: '한국 스토리텔링의 정점',
-      description: '한국적 정서와 디테일한 연출, 사회적 통찰이 결합된 웰메이드 K-콘텐츠에 높은 신뢰를 가지고 계십니다.',
-      keywords: ['기생충', '살인의', '설국열차', '봉준호'],
-      recommendations: [
-        { cat: 'game', title: '산나비', creator: '원더포션', match: 96, ott: 'Steam', meta: 86, review: '조선 사이버펑크 세계관과 뜨거운 부성애 서사가 빛나는 국산 인디 명작.' },
-        { cat: 'drama', title: '시그널', creator: '김원석', match: 98, ott: '티빙', rt: 95, meta: 85, review: '과거와 현재를 잇는 무전기로 미제 사건을 추적하는 한국 장르물의 전설.' },
-        { cat: 'movie', title: '헤어질 결심', creator: '박찬욱', match: 97, ott: '넷플릭스', rt: 94, meta: 88, review: '미결과 사랑의 경계를 우아하고 매혹적인 미장센으로 빚어낸 멜로 수사극.' },
-        { cat: 'book', title: '소년이 온다', creator: '한강', match: 98, ott: '종이책', aladin: 9.8, review: '역사의 비극과 인간의 존엄을 시적이고 강렬한 문장으로 새긴 걸작.' }
-      ]
-    }
-  ];
-
-  const CREATOR_KNOWLEDGE = {
-    '드니 빌뇌브': {
-      role: '영화감독 · 각본가',
-      origin: '캐나다 · 1967년생',
-      genre: '하드 SF · 미스터리',
-      photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/6f/Denis_Villeneuve_Cannes_2018.jpg/440px-Denis_Villeneuve_Cannes_2018.jpg',
-      bio: '압도적인 공간감의 미장센과 절제된 대사, 묵직한 사운드스케이프로 관객을 세계관 깊숙이 몰입시키는 현대 SF 영화의 대표적 거장입니다.',
-      trivia: [
-        '10대 시절 프랭크 허버트의 소설 《듄》을 읽고 직접 콘티를 그렸으며, 40년 뒤 실제 영화 감독으로 꿈을 이뤘습니다.',
-        '〈컨택트〉 속 외계 문명 헵타포드의 원형 문자 100여 종을 실제로 해독 가능한 시각 언어 체계로 설계했습니다.',
-        '과도한 설명 대사보다 인물의 침묵과 풍경의 압도감으로 감정을 전달하는 연출을 가장 선호합니다.',
-        '〈듄: 파트 2〉의 모래벌레 라이딩 장면 한 시퀀스를 완성하는 데만 무려 44일의 촬영 기간을 투입했습니다.',
-        '리들리 스콧 감독의 〈블레이드 러너〉를 자신의 영화 인생을 바꾼 가장 결정적인 작품으로 꼽습니다.'
-      ],
-      works: [
-        {
-          title: '듄: 파트 2',
-          year: '2024',
-          reviews: [
-            { text: '사막 행성 아라키스의 신화적 대서사', by: 'AI' },
-            { text: '이토록 거대하고 압도적인 스펙터클의 세계화', by: '이동진' },
-            { text: '장엄하고 육중한 모래폭풍의 신화', by: '박평식' }
-          ],
-          rt: 92, meta: 79, ldj: 4.5, pps: 3.5
-        },
-        {
-          title: '컨택트',
-          year: '2016',
-          reviews: [
-            { text: '언어와 시간 인식을 다룬 감성 하드 SF', by: 'AI' },
-            { text: 'SF의 외피로 도달한 가장 깊고 먹먹한 시간의 서정시', by: '이동진' },
-            { text: '언어와 시간의 경계를 사유하는 품격', by: '박평식' }
-          ],
-          rt: 94, meta: 81, ldj: 4.5, pps: 4.0
-        },
-        {
-          title: '블레이드 러너 2049',
-          year: '2017',
-          reviews: [
-            { text: '사이버펑크 미학의 정점을 보여준 속편', by: 'AI' },
-            { text: '전작의 그림자 위에서 독자적 황홀경을 세운 속편의 모범', by: '이동진' },
-            { text: '장엄한 폐허 속에서 피어난 서늘한 고독', by: '박평식' }
-          ],
-          rt: 88, meta: 81, ldj: 4.0, pps: 3.5
-        }
-      ]
-    },
-    '앤디 위어': {
-      role: 'SF 소설가',
-      origin: '미국 · 1972년생',
-      genre: '하드 SF · 과학 생존기',
-      photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/23/Andy_Weir_2017.jpg/440px-Andy_Weir_2017.jpg',
-      bio: '철저한 물리·천문학 고증에 특유의 유쾌한 유머와 문제 해결의 쾌감을 결합해 전 세계 독자를 사로잡은 현대 하드 SF 소설가입니다.',
-      trivia: [
-        '원래 블리자드 엔터테인먼트 등에서 일하던 컴퓨터 프로그래머였으며, 《마션》을 개인 블로그에 무료 연재하다 출간 제의를 받았습니다.',
-        '《마션》의 화성 궤도 역학을 정확히 계산하기 위해 직접 궤도 시뮬레이션 소프트웨어를 코딩해 검증했습니다.',
-        '비행 공포증이 심해 리들리 스콧 감독의 〈마션〉 세트장 방문 제안을 정중히 거절했던 일화가 유명합니다.',
-        '아버지가 입자물리학자, 어머니가 전기공학자여서 어린 시절부터 집안에 물리학 서적이 가득했다고 합니다.',
-        '《프로젝트 헤일메리》의 외계인 로키의 화음 언어는 실제 음계 비율을 계산해 설정했습니다.'
-      ],
-      works: [
-        { title: '프로젝트 헤일메리', year: '2021', reviews: [{ text: '우주 한복판에서 피어난 종족 초월 우정', by: 'AI' }] },
-        {
-          title: '마션',
-          year: '2011',
-          reviews: [
-            { text: '화성 조난을 유쾌하게 돌파하는 과학 생존기', by: 'AI' },
-            { text: '낙천적 지성과 유머로 화성의 고독을 돌파하는 에너지', by: '이동진' },
-            { text: '경쾌하고 단단한 과학 생존기', by: '박평식' }
-          ],
-          rt: 91, meta: 80, ldj: 3.5, pps: 3.0
-        },
-        { title: '아르테미스', year: '2017', reviews: [{ text: '달 기지 도시를 배경으로 한 범죄 스릴러', by: 'AI' }] }
-      ]
-    },
-    '봉준호': {
-      role: '영화감독 · 각본가',
-      origin: '대한민국 · 1969년생',
-      genre: '블랙 코미디 · 스릴러',
-      photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/f/fb/Bong_Joon-ho_2017.jpg/440px-Bong_Joon-ho_2017.jpg',
-      bio: '일상적인 공간과 사회적 계급의 균열을 예리한 풍자와 장르적 긴장감으로 포착해 전 세계 영화사의 새 이정표를 세운 거장 감독입니다.',
-      trivia: [
-        '별명 "봉테일"답게 촬영 전 모든 장면을 만화처럼 직접 콘티로 그려 현장에서 그대로 구현하는 것으로 유명합니다.',
-        '〈기생충〉 아카데미 4관왕 수상 소감에서 "오늘 밤은 술을 마실 준비가 되어 있다"고 말해 전 세계 생중계에 웃음을 안겼습니다.',
-        '연세대학교 사회학과 재학 시절 학보사에 만평을 연재했을 만큼 그림 실력이 뛰어납니다.',
-        '〈괴물〉의 한강 괴수 디자인을 구상할 때 고등학교 시절 한강 다리 위에서 보았던 정체불명의 물체 기억에서 영감을 얻었습니다.',
-        '마틴 스코세이지 감독에게 보낸 헌정 편지로 아카데미 시상식에서 기립박수를 이끌어냈습니다.'
-      ],
-      works: [
-        {
-          title: '기생충',
-          year: '2019',
-          reviews: [
-            { text: '칸 황금종려상 · 아카데미 작품상 수상작', by: 'AI' },
-            { text: '상승과 하강으로 빚어낸 계급 우화의 걸작', by: '이동진' },
-            { text: '우아하고도 서늘한 계급 우화', by: '박평식' }
-          ],
-          rt: 99, meta: 96, ldj: 4.5, pps: 4.0
-        },
-        {
-          title: '살인의 추억',
-          year: '2003',
-          reviews: [
-            { text: '한국 범죄 스릴러의 기념비적 걸작', by: 'AI' },
-            { text: '한국 영화가 도달한 리얼리즘 스릴러의 정점', by: '이동진' },
-            { text: '기억의 심연을 파고드는 집요한 시선', by: '박평식' }
-          ],
-          rt: 95, meta: 82, ldj: 5.0, pps: 4.5
-        },
-        {
-          title: '설국열차',
-          year: '2013',
-          reviews: [
-            { text: '열차 칸으로 압축한 계급 우화 SF', by: 'AI' },
-            { text: '질주하는 열차 안에 압축한 강렬한 디스토피아 우화', by: '이동진' },
-            { text: '직진하는 계급 투쟁의 거친 활력', by: '박평식' }
-          ],
-          rt: 94, meta: 84, ldj: 4.0, pps: 3.5
-        }
-      ]
-    }
-  };
-
-  const state = {
-    records: [],
-    tab: 'home',
-    tasteSubtab: 'stampbook',
-    challengeCatalog: {
-      official: FALLBACK_OFFICIAL_SERIES,
-      hidden: FALLBACK_HIDDEN_CHALLENGES
-    },
-    celebratedChallenges: new Set(),
-    currentCertChallenge: null,
-    statsSubtab: 'awards',
-    statsPeriod: 'all',
-    category: 'all',
-    status: 'all',
-    search: '',
-    sort: 'latest',
-    year: 'all',
-    sentiment: 'all',
-    extraFilters: { ost: false, filmAdapt: false, series: false, perk: false },
-    flippedIds: new Set(),
-    editingId: null,
-    memoId: null,
-    pageId: null,
-    ostActiveId: null,
-    ostIsPlaying: false,
-    ostExpanded: false,
-    settingsSelected: new Set(),
-    deleteConfirmId: null,
-    form: {
-      category: 'movie',
-      venue: 'CGV',
-      sentiment: '',
-      ost: false,
-      series: false,
-      perk: false,
-      filmAdapt: false
-    },
-    tempFilter: null,
-    aiThemePool: [],
-    displayedAiThemes: [],
-    pinnedThemes: [],
-    isAnalyzingAi: false,
-    activeThemeDetail: null,
-    themeModalTab: 'recorded'
-  };
-
-  /* ===== HELPERS ===== */
-  function classifyTheme(rec) {
-    const text = `${rec.title || ''} ${rec.creator || ''} ${rec.review || ''} ${rec.memo || ''}`.toLowerCase();
-    if (/우주|화성|외계|과학|sf|헤일메리|마션|컨택트|듄|인터스텔라|삼체/.test(text)) return '🚀 우주 · 하드 SF 탐험';
-    if (/스파이더맨|유니버스|애니|비주얼|프레임|아트|아케인/.test(text)) return '🎨 감각적 비주얼 · 아트워크';
-    if (/젤다|발더스|rpg|세계관|판타지|모험|왕국|엘든/.test(text)) return '🗺️ 방대한 세계관 · 판타지 모험';
-    if (/기생충|단절|세브란스|미스터리|스릴러|살인|추리|복선|청문회|오펜하이머/.test(text)) return '🧩 치밀한 미스터리 · 서스펜스';
-    if (rec.category === 'book') return '📚 지적 자극 · 독서 노트';
-    if (rec.category === 'game') return '🎮 몰입형 게임 아카이브';
-    return '✨ 취향 저격 시네마';
-  }
-
-  function calcScore(rec) {
-    if (!rec) return 0;
-    const my = Number(rec.myRating) || 0;
-    if (rec.category === 'book') {
-      const al = Number(rec.aladin) || 0;
-      if (my > 0 && al > 0) return Math.round((my / 5 * 100) * 0.7 + (al * 10) * 0.3);
-      if (my > 0) return Math.round(my / 5 * 100);
-      if (al > 0) return Math.round(al * 10);
-      return 0;
-    }
-    const vals = [];
-    if (my > 0) vals.push((my / 5) * 100);
-    if (rec.rt !== null && rec.rt !== '' && !isNaN(Number(rec.rt))) vals.push(Number(rec.rt));
-    if (rec.meta !== null && rec.meta !== '' && !isNaN(Number(rec.meta))) vals.push(Number(rec.meta));
-    if (!vals.length) return 0;
-    return Math.round(vals.reduce((a, b) => a + b, 0) / vals.length);
-  }
-
-  function getPalette(rec) {
-    const list = PALETTES[rec && rec.category] || PALETTES.movie;
-    const str = (rec && rec.title) ? String(rec.title) : 'default';
-    let hash = 0;
-    for (let i = 0; i < str.length; i++) hash = (hash * 31 + str.charCodeAt(i)) % 997;
-    return list[hash % list.length];
-  }
-
-  function getStatusLabel(rec) {
-    if (rec.status === 'wish') return '예정';
-    if (rec.status === 'done') return '완료';
-    if (rec.status === 'drop') return '하차';
-    if (rec.category === 'book') return '읽는중';
-    if (rec.category === 'game') return '플레이중';
-    return '시청중';
-  }
-
-  function getDateSub(rec) {
-    if (rec.status === 'wish') return '위시리스트';
-    const d = (rec.date || '2026-12-31').replace(/-/g, '.');
-    if (rec.status === 'in_progress') return `${d} 시작`;
-    if (rec.status === 'done') return `${d} 완료`;
-    return `${d} 하차`;
-  }
-
-  function extractYtId(url) {
-    if (!url) return null;
-    const m = String(url).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([A-Za-z0-9_-]{11})/);
-    return m ? m[1] : null;
-  }
-
-  function showToast(msg) {
-    const el = document.getElementById('toast');
-    if (!el) return;
-    el.textContent = msg;
-    el.classList.add('show');
-    clearTimeout(showToast._t);
-    showToast._t = setTimeout(() => el.classList.remove('show'), 2200);
-  }
-
-  function saveRecords() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.records));
-    } catch (e) {
-      showToast('저장 공간이 부족합니다.');
-    }
-  }
-
-  function loadRecords() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed) && parsed.length) {
-          state.records = parsed.map(r => ({ ...r, theme: r.theme || classifyTheme(r) }));
-          return;
-        }
-      }
-    } catch (e) {}
-    state.records = SAMPLE_RECORDS.map(r => ({ ...r, theme: classifyTheme(r) }));
-    saveRecords();
-  }
-
-  function escapeHtml(str) {
-    return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-  }
-
-  function openModal(id) {
-    const el = document.getElementById(id);
-    if (el) el.classList.remove('hidden');
-  }
-
-  function closeModal(id) {
-    const el = document.getElementById(id);
-    if (el) el.classList.add('hidden');
-  }
-
-  /* ===== THEME ===== */
-  function applyTheme(isDark) {
-    document.body.classList.toggle('dark', isDark);
-    try { localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light'); } catch (e) {}
-    document.getElementById('themeToggleBtn').innerHTML = isDark
-      ? `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>`
-      : `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>`;
-  }
-
-  /* ===== FILTERING & HOME ===== */
-  function getFilteredRecords(ignoreStatus) {
-    const q = state.search.trim().toLowerCase();
-    const list = state.records.filter(r => {
-      if (state.category !== 'all' && r.category !== state.category) return false;
-      if (!ignoreStatus && state.status !== 'all' && r.status !== state.status) return false;
-      if (state.year !== 'all' && !(r.date || '').startsWith(state.year)) return false;
-      if (state.sentiment !== 'all' && r.sentiment !== state.sentiment) return false;
-      if (state.extraFilters.ost && !r.ost) return false;
-      if (state.extraFilters.filmAdapt && !r.filmAdapt) return false;
-      if (state.extraFilters.series && !r.series) return false;
-      if (state.extraFilters.perk && !(r.category === 'movie' && r.perk)) return false;
-      if (q) {
-        const hay = `${r.title} ${r.creator} ${r.review} ${r.quote} ${r.venue} ${r.theme}`.toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
-      return true;
-    });
-
-    list.sort((a, b) => {
-      if (state.sort === 'score') return calcScore(b) - calcScore(a);
-      if (state.sort === 'myRating') return (b.myRating || 0) - (a.myRating || 0);
-      if (state.sort === 'title') return (a.title || '').localeCompare(b.title || '', 'ko');
-      return (b.date || '').localeCompare(a.date || '');
-    });
-    return list;
-  }
-
-  function renderHome() {
-    document.getElementById('catRow').innerHTML = CATEGORIES.map(c =>
-      `<button type="button" class="cat-pill ${state.category === c.id ? 'active' : ''}" data-cat="${c.id}">${c.label}</button>`
-    ).join('');
-
-    const baseList = getFilteredRecords(true);
-    const counts = { all: baseList.length, done: 0, in_progress: 0, wish: 0, drop: 0 };
-    baseList.forEach(r => { if (counts[r.status] !== undefined) counts[r.status]++; });
-    const statusTabs = [
-      { id: 'all', label: '전체' },
-      { id: 'done', label: '완료' },
-      { id: 'in_progress', label: '진행중' },
-      { id: 'wish', label: '예정' },
-      { id: 'drop', label: '하차' }
-    ];
-    document.getElementById('statusBar').innerHTML = statusTabs.map(s =>
-      `<button type="button" class="status-tab ${state.status === s.id ? 'active' : ''}" data-st="${s.id}">${s.label}<span>${counts[s.id]}</span></button>`
-    ).join('');
-
-    const hasFlt = state.sort !== 'latest' || state.year !== 'all' || state.sentiment !== 'all' ||
-      state.extraFilters.ost || state.extraFilters.filmAdapt || state.extraFilters.series || state.extraFilters.perk;
-    document.getElementById('openFilterBtn').classList.toggle('has-filter', hasFlt);
-
-    const list = getFilteredRecords(false);
-    const grid = document.getElementById('cardGrid');
-    if (!list.length) {
-      grid.innerHTML = `<div class="empty-state">조건에 맞는 기록이 없습니다.<br />상단 <b>+ 기록하기</b>로 새 작품을 추가해 보세요.</div>`;
-      return;
-    }
-
-    grid.innerHTML = list.map(r => {
-      const [c1, c2] = getPalette(r);
-      const score = calcScore(r);
-      const scoreCls = score >= 80 ? '' : (score >= 60 ? 'mid' : 'low');
-      const sent = SENTIMENTS.find(s => s.id === r.sentiment);
-      const isFlipped = state.flippedIds.has(r.id);
-      const isPlayingThis = state.ostActiveId === r.id && state.ostIsPlaying;
-
-      let miniIcons = '';
-      if (r.category === 'book') {
-        if (r.filmAdapt) miniIcons += `<span class="mini-circle-btn" title="영화화">🎬</span>`;
-      } else {
-        if (r.ost) miniIcons += `<button type="button" class="mini-circle-btn ${isPlayingThis ? 'ost-playing' : ''}" data-action="ost" data-id="${r.id}" title="대표 OST 재생">🎧</button>`;
-      }
-      if (r.series) miniIcons += `<span class="mini-circle-btn" title="시리즈">🔗</span>`;
-
-      let actionBtn = '';
-      let progressBarHtml = '';
-      if (r.status === 'wish') {
-        actionBtn = `<button type="button" class="front-action-btn btn-start" data-action="start" data-id="${r.id}">▶ 시작</button>`;
-      } else if (r.status === 'in_progress' && r.category === 'drama') {
-        const total = Math.max(1, Number(r.total) || 10);
-        const cur = Math.min(total, Number(r.progress) || 1);
-        const pct = Math.round((cur / total) * 100);
-        actionBtn = `<button type="button" class="front-action-btn btn-progress" data-action="incDrama" data-id="${r.id}">${cur}/${total}화</button>`;
-        progressBarHtml = `<div class="progress-track"><div class="progress-fill" style="width:${pct}%;"></div></div>`;
-      } else if (r.status === 'in_progress' && r.category === 'book') {
-        const total = Math.max(1, Number(r.total) || 300);
-        const cur = Math.min(total, Number(r.progress) || 0);
-        const pct = Math.round((cur / total) * 100);
-        actionBtn = `<button type="button" class="front-action-btn btn-progress" data-action="editBookPage" data-id="${r.id}">${cur}/${total}p ✎</button>`;
-        progressBarHtml = `<div class="progress-track"><div class="progress-fill" style="width:${pct}%;"></div></div>`;
-      } else if (r.status === 'done' && r.category === 'movie') {
-        actionBtn = `<button type="button" class="front-action-btn ${r.perk ? 'btn-perk-on' : 'btn-perk-off'}" data-action="perk" data-id="${r.id}">🖼️ 특전</button>`;
-      }
-
-      const myChip = r.myRating > 0 ? `★ ${Number(r.myRating).toFixed(1)}` : '★ 미평가';
-      let scoreChips = `<span class="score-chip chip-my">${myChip}</span>`;
-      if (r.category === 'movie' || r.category === 'drama') {
-        if (r.rt !== null && r.rt !== '') scoreChips += `<span class="score-chip chip-rt">🍅 ${r.rt}%</span>`;
-        if (r.meta !== null && r.meta !== '') scoreChips += `<span class="score-chip chip-meta">메타 ${r.meta}</span>`;
-      } else if (r.category === 'game') {
-        if (r.meta !== null && r.meta !== '') scoreChips += `<span class="score-chip chip-meta">메타 ${r.meta}</span>`;
-      } else if (r.category === 'book') {
-        if (r.aladin !== null && r.aladin !== '') scoreChips += `<span class="score-chip chip-aladin">📘 알라딘 ${Number(r.aladin).toFixed(1)}</span>`;
-      }
-
-      let backTags = '';
-      if (r.category === 'book') {
-        if (r.filmAdapt) backTags += `<span class="back-tag-pill">🎬 영화화</span>`;
-      } else {
-        if (r.ost) backTags += `<button type="button" class="back-tag-pill" data-action="ost" data-id="${r.id}">🎧 귀호강</button>`;
-      }
-      if (r.series) backTags += `<span class="back-tag-pill">🔗 시리즈</span>`;
-
-      return `
-        <div class="flip-scene" data-flip-id="${r.id}">
-          <div class="flip-card ${isFlipped ? 'flipped' : ''}">
-            <div class="card-face card-front" style="background:linear-gradient(145deg, ${c1}, ${c2});">
-              <div class="poster-bg-art">
-                <svg width="100%" height="100%" viewBox="0 0 180 280" preserveAspectRatio="none">
-                  <circle cx="135" cy="95" r="56" fill="none" stroke="#fff" stroke-width="1.5" />
-                  <circle cx="135" cy="95" r="28" fill="rgba(255,255,255,0.12)" />
-                  <rect x="18" y="88" width="52" height="72" rx="10" fill="none" stroke="#fff" stroke-width="1.2" />
-                </svg>
-              </div>
-              <div class="poster-overlay"></div>
-              <div class="front-top">
-                <div class="front-top-left">
-                  <div class="front-row-1">
-                    <button type="button" class="status-pill-btn" data-action="cycleStatus" data-id="${r.id}">${getStatusLabel(r)}</button>
-                    ${sent ? `<span class="sentiment-sticker ${sent.cls}">${sent.label}</span>` : ''}
-                  </div>
-                  ${miniIcons ? `<div class="front-row-2">${miniIcons}</div>` : ''}
-                </div>
-                <div class="score-box ${scoreCls}">${score || '-'}</div>
-              </div>
-              <div class="front-bottom">
-                <div class="front-title">${escapeHtml(r.title)}</div>
-                <div class="front-bottom-row">
-                  <span class="front-sub">${getDateSub(r)}</span>
-                  ${actionBtn}
-                </div>
-              </div>
-              ${progressBarHtml}
-            </div>
-            <div class="card-face card-back">
-              <div class="back-title">${escapeHtml(r.title)}</div>
-              <div class="back-sub">${escapeHtml(r.venue || r.creator || '-')}</div>
-              <div class="back-scores">${scoreChips}</div>
-              <div class="back-review-block">${escapeHtml(r.review || '등록된 한 줄 평이 없습니다.')}</div>
-              ${r.quote ? `<div class="back-quote">“${escapeHtml(r.quote)}”</div>` : ''}
-              <div class="back-footer">
-                <div class="back-tags">${backTags}</div>
-                <button type="button" class="detail-memo-btn" data-action="openMemo" data-id="${r.id}">상세 메모</button>
-              </div>
-            </div>
-          </div>
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>취미 아카이브</title>
+  <link rel="stylesheet" href="./style.css?v=6" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- TOP STICKY HEADER -->
+    <header class="top-header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="4" rx="1"></rect>
+            <path d="M5 8v11a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8"></path>
+            <line x1="10" y1="13" x2="14" y2="13"></line>
+          </svg>
         </div>
-      `;
-    }).join('');
-  }
-
-  /* ===== CHALLENGE STAMPBOOK ENGINE ===== */
-  function normalizeTitleKey(str) {
-    return String(str || '').toLowerCase().replace(/[^a-z0-9가-힣]/g, '');
-  }
-
-  function normalizeChallengeItem(raw) {
-    if (typeof raw === 'string') return { title: raw, year: '' };
-    return { title: (raw && raw.title) || '', year: raw && raw.year ? String(raw.year) : '' };
-  }
-
-  async function loadExternalChallengeCatalog() {
-    try {
-      const res = await fetch('./series.json', { cache: 'no-store' });
-      if (res.ok) {
-        const data = await res.json();
-        if (Array.isArray(data) && data.length) state.challengeCatalog.official = data;
-      }
-    } catch (e) {}
-    try {
-      const res = await fetch('./hidden_challenges.json', { cache: 'no-store' });
-      if (res.ok) {
-        const data = await res.json();
-        if (Array.isArray(data) && data.length) state.challengeCatalog.hidden = data;
-      }
-    } catch (e) {}
-    evaluateStampbookChallenges(false);
-    if (state.tab === 'taste' || (state.tab === 'stats' && state.statsSubtab === 'trophies')) {
-      renderAll();
-    }
-  }
-
-  function evaluateStampbookChallenges(celebrateNew) {
-    const recordByKey = new Map();
-    const statusRank = st => (st === 'done' ? 3 : st === 'in_progress' ? 2 : st === 'wish' ? 1 : 0);
-    state.records.forEach(r => {
-      const key = normalizeTitleKey(r.title);
-      if (!key) return;
-      const prev = recordByKey.get(key);
-      if (!prev || statusRank(r.status) > statusRank(prev.status)) {
-        recordByKey.set(key, r);
-      }
-    });
-
-    const rawList = [
-      ...state.challengeCatalog.official.map(c => ({ ...c, isHidden: false })),
-      ...state.challengeCatalog.hidden.map(c => ({ ...c, isHidden: true }))
-    ];
-
-    const evaluated = rawList.map(ch => {
-      const items = (ch.items || []).map(normalizeChallengeItem);
-      const slots = items.map(it => {
-        const matched = recordByKey.get(normalizeTitleKey(it.title)) || null;
-        return {
-          title: it.title,
-          year: it.year,
-          record: matched,
-          collected: !!matched && matched.status === 'done',
-          isWish: !!matched && matched.status === 'wish',
-          isInProgress: !!matched && matched.status === 'in_progress'
-        };
-      });
-      const collectedCount = slots.filter(s => s.collected).length;
-      const totalCount = slots.length;
-      const remaining = Math.max(0, totalCount - collectedCount);
-      const pct = totalCount > 0 ? Math.round((collectedCount / totalCount) * 100) : 0;
-      const isComplete = totalCount > 0 && remaining === 0;
-      const badge = ch.badge || (ch.isHidden ? `${ch.title} 탐험가` : `${ch.title} 마스터`);
-      const collectedRecords = slots.filter(s => s.collected && s.record).map(s => s.record);
-      const scores = collectedRecords.map(r => calcScore(r)).filter(v => v > 0);
-      const avgScore = scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : 0;
-      const topRecord = [...collectedRecords].sort((a, b) => calcScore(b) - calcScore(a))[0] || null;
-      const latestDate = collectedRecords
-        .map(r => r.date || '')
-        .filter(Boolean)
-        .sort((a, b) => b.localeCompare(a))[0] || new Date().toISOString().slice(0, 10);
-
-      return {
-        id: ch.id,
-        emoji: ch.emoji || (ch.isHidden ? '🗝️' : '🎬'),
-        title: ch.title,
-        category: ch.category || (ch.isHidden ? '히든' : '영화'),
-        isHidden: ch.isHidden,
-        badge,
-        slots,
-        collectedCount,
-        totalCount,
-        remaining,
-        pct,
-        isComplete,
-        avgScore,
-        topTitle: topRecord ? topRecord.title : '-',
-        completedDate: latestDate.replace(/-/g, '.')
-      };
-    });
-
-    let newlyCompleted = null;
-    const completedAll = evaluated.filter(e => e.isComplete);
-    evaluated.forEach(ev => {
-      if (ev.isComplete && !state.celebratedChallenges.has(ev.id)) {
-        state.celebratedChallenges.add(ev.id);
-        if (celebrateNew && !newlyCompleted) {
-          newlyCompleted = ev;
-        }
-      }
-    });
-
-    if (newlyCompleted) {
-      const serialIdx = completedAll.findIndex(c => c.id === newlyCompleted.id) + 1;
-      showToast(`🎉 [${newlyCompleted.badge}] 완주! 오리지널 티켓이 발급되었습니다.`);
-      openCertModal(newlyCompleted, serialIdx || 1);
-    }
-
-    return evaluated;
-  }
-
-  /* ===== ORIGINAL TICKET CANVAS RENDERER ===== */
-  function drawTicketPath(ctx, x, y, w, h, r, notchY, notchR) {
-    ctx.beginPath();
-    ctx.moveTo(x + r, y);
-    ctx.lineTo(x + w - r, y);
-    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-    ctx.lineTo(x + w, notchY - notchR);
-    ctx.arc(x + w, notchY, notchR, -Math.PI / 2, Math.PI / 2, true);
-    ctx.lineTo(x + w, y + h - r);
-    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-    ctx.lineTo(x + r, y + h);
-    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-    ctx.lineTo(x, notchY + notchR);
-    ctx.arc(x, notchY, notchR, Math.PI / 2, -Math.PI / 2, true);
-    ctx.lineTo(x, y + r);
-    ctx.quadraticCurveTo(x, y, x + r, y);
-    ctx.closePath();
-  }
-
-  function truncateCanvasText(ctx, text, maxW) {
-    const str = String(text || '');
-    if (ctx.measureText(str).width <= maxW) return str;
-    let out = str;
-    while (out.length > 1 && ctx.measureText(out + '…').width > maxW) {
-      out = out.slice(0, -1);
-    }
-    return out + '…';
-  }
-
-  function openCertModal(challenge, serialNo) {
-    state.currentCertChallenge = challenge;
-    const canvas = document.getElementById('certCanvas');
-    const ctx = canvas.getContext('2d');
-    const w = canvas.width;   // 640
-    const h = canvas.height;  // 1120
-    const pad = 20;
-    const tw = w - pad * 2;
-    const th = h - pad * 2;
-    const notchY = pad + Math.round(th * 0.74);
-    const notchR = 24;
-
-    ctx.clearRect(0, 0, w, h);
-
-    // Clip to Original Ticket silhouette with side notches
-    ctx.save();
-    drawTicketPath(ctx, pad, pad, tw, th, 26, notchY, notchR);
-    ctx.clip();
-
-    // Deep Midnight-Navy / Obsidian Collector Paper Gradient
-    const bgGrad = ctx.createLinearGradient(pad, pad, w - pad, h - pad);
-    bgGrad.addColorStop(0, '#0B1120');
-    bgGrad.addColorStop(0.45, '#131C31');
-    bgGrad.addColorStop(1, '#090D16');
-    ctx.fillStyle = bgGrad;
-    ctx.fillRect(pad, pad, tw, th);
-
-    // Subtle Radial Gold Spotlight behind emblem
-    const radGrad = ctx.createRadialGradient(w / 2, 300, 12, w / 2, 300, 260);
-    radGrad.addColorStop(0, 'rgba(212, 175, 55, 0.24)');
-    radGrad.addColorStop(0.55, 'rgba(212, 175, 55, 0.06)');
-    radGrad.addColorStop(1, 'rgba(212, 175, 55, 0)');
-    ctx.fillStyle = radGrad;
-    ctx.fillRect(pad, pad, tw, th);
-
-    // Fine Champagne-Gold Double Border (Upper section)
-    ctx.strokeStyle = 'rgba(212, 175, 55, 0.72)';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(pad + 18, pad + 18, tw - 36, notchY - pad - 34);
-    ctx.strokeStyle = 'rgba(212, 175, 55, 0.28)';
-    ctx.lineWidth = 1;
-    ctx.strokeRect(pad + 25, pad + 25, tw - 50, notchY - pad - 48);
-
-    // Top Header: ORIGINAL TICKET + Serial Number
-    const serialText = `NO. ${String(serialNo || 1).padStart(3, '0')}`;
-    ctx.fillStyle = '#E5C76B';
-    ctx.font = '700 17px -apple-system, BlinkMacSystemFont, sans-serif';
-    ctx.textAlign = 'left';
-    ctx.fillText('O R I G I N A L   T I C K E T', pad + 42, pad + 62);
-    ctx.textAlign = 'right';
-    ctx.fillStyle = '#94A3B8';
-    ctx.fillText(serialText, w - pad - 42, pad + 62);
-
-    // Subtle Divider Line
-    ctx.strokeStyle = 'rgba(212, 175, 55, 0.35)';
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(pad + 42, pad + 78);
-    ctx.lineTo(w - pad - 42, pad + 78);
-    ctx.stroke();
-
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#94A3B8';
-    ctx.font = '600 13px -apple-system, BlinkMacSystemFont, sans-serif';
-    ctx.fillText('HOBBY ARCHIVE · COLLECTOR EDITION', w / 2, pad + 106);
-
-    // Centerpiece: Metallic Gold Emblem Ring
-    const cy = 280;
-    ctx.beginPath();
-    ctx.arc(w / 2, cy, 74, 0, Math.PI * 2);
-    const ringGrad = ctx.createLinearGradient(w / 2 - 74, cy - 74, w / 2 + 74, cy + 74);
-    ringGrad.addColorStop(0, '#F3D98B');
-    ringGrad.addColorStop(0.5, '#C59B27');
-    ringGrad.addColorStop(1, '#F3D98B');
-    ctx.strokeStyle = ringGrad;
-    ctx.lineWidth = 3.5;
-    ctx.stroke();
-
-    ctx.beginPath();
-    ctx.arc(w / 2, cy, 64, 0, Math.PI * 2);
-    ctx.strokeStyle = 'rgba(229, 199, 107, 0.35)';
-    ctx.lineWidth = 1.2;
-    ctx.stroke();
-
-    ctx.beginPath();
-    ctx.arc(w / 2, cy, 56, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(212, 175, 55, 0.1)';
-    ctx.fill();
-
-    // Emoji / Emblem Icon
-    ctx.fillStyle = '#FFFFFF';
-    ctx.font = '50px sans-serif';
-    ctx.fillText(challenge.emoji || '🏆', w / 2, cy + 17);
-
-    // Badge Title & Challenge Title
-    ctx.fillStyle = '#F3D98B';
-    ctx.font = '800 34px -apple-system, BlinkMacSystemFont, "Noto Sans KR", sans-serif';
-    ctx.fillText(truncateCanvasText(ctx, `[${challenge.badge}]`, tw - 96), w / 2, 412);
-
-    ctx.fillStyle = '#CBD5E1';
-    ctx.font = '600 21px -apple-system, BlinkMacSystemFont, "Noto Sans KR", sans-serif';
-    ctx.fillText(truncateCanvasText(ctx, challenge.title, tw - 96), w / 2, 452);
-
-    // Horizontal Metadata Strip (AVG SCORE | BEST PICK | COMPLETED)
-    const stripY = 490;
-    const stripH = 82;
-    const stripX = pad + 42;
-    const stripW = tw - 84;
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.04)';
-    ctx.fillRect(stripX, stripY, stripW, stripH);
-    ctx.strokeStyle = 'rgba(212, 175, 55, 0.32)';
-    ctx.lineWidth = 1;
-    ctx.strokeRect(stripX, stripY, stripW, stripH);
-
-    const colW = stripW / 3;
-    ctx.beginPath();
-    ctx.moveTo(stripX + colW, stripY + 14);
-    ctx.lineTo(stripX + colW, stripY + stripH - 14);
-    ctx.moveTo(stripX + colW * 2, stripY + 14);
-    ctx.lineTo(stripX + colW * 2, stripY + stripH - 14);
-    ctx.stroke();
-
-    const metaCols = [
-      { lbl: 'AVG SCORE', val: `${challenge.avgScore || 0}점` },
-      { lbl: 'BEST PICK', val: truncateCanvasText(ctx, challenge.topTitle || '-', colW - 14) },
-      { lbl: 'COMPLETED', val: challenge.completedDate || '2026.12.31' }
-    ];
-    metaCols.forEach((m, idx) => {
-      const cx = stripX + colW * idx + colW / 2;
-      ctx.fillStyle = '#94A3B8';
-      ctx.font = '700 11px -apple-system, BlinkMacSystemFont, sans-serif';
-      ctx.fillText(m.lbl, cx, stripY + 30);
-      ctx.fillStyle = '#F8FAFC';
-      ctx.font = '800 17px -apple-system, BlinkMacSystemFont, "Noto Sans KR", sans-serif';
-      ctx.fillText(m.val, cx, stripY + 58);
-    });
-
-    // Collected Works Credits List
-    ctx.fillStyle = '#E5C76B';
-    ctx.font = '700 12px -apple-system, BlinkMacSystemFont, sans-serif';
-    ctx.textAlign = 'left';
-    ctx.fillText('COLLECTED FILMOGRAPHY', stripX, 616);
-
-    const listStartY = 650;
-    challenge.slots.slice(0, 4).forEach((s, i) => {
-      const rowY = listStartY + i * 38;
-      const num = String(i + 1).padStart(2, '0');
-      const sc = s.record ? calcScore(s.record) : 0;
-      const scText = sc > 0 ? `${sc}점` : 'CLEAR';
-
-      ctx.textAlign = 'left';
-      ctx.fillStyle = '#D4AF37';
-      ctx.font = '700 16px monospace';
-      ctx.fillText(`${num}.`, stripX, rowY);
-
-      ctx.fillStyle = '#F1F5F9';
-      ctx.font = '600 18px -apple-system, BlinkMacSystemFont, "Noto Sans KR", sans-serif';
-      ctx.fillText(truncateCanvasText(ctx, s.title, stripW - 125), stripX + 36, rowY);
-
-      ctx.textAlign = 'right';
-      ctx.fillStyle = '#F3D98B';
-      ctx.font = '700 16px -apple-system, BlinkMacSystemFont, sans-serif';
-      ctx.fillText(scText, stripX + stripW, rowY);
-    });
-
-    // Perforated Tear Line across notches
-    ctx.save();
-    ctx.setLineDash([8, 8]);
-    ctx.strokeStyle = 'rgba(212, 175, 55, 0.45)';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(pad + notchR + 10, notchY);
-    ctx.lineTo(w - pad - notchR - 10, notchY);
-    ctx.stroke();
-    ctx.restore();
-
-    // Bottom Stub: Vector Barcode + ADMIT ONE
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#E5C76B';
-    ctx.font = '700 14px -apple-system, BlinkMacSystemFont, sans-serif';
-    ctx.fillText('A D M I T   O N E   ·   A L L   C L E A R', w / 2, notchY + 52);
-
-    // Crisp Vector Barcode
-    const bcX = pad + 72;
-    const bcY = notchY + 78;
-    const bcW = tw - 144;
-    const bcH = 88;
-    const pattern = [4, 2, 6, 3, 2, 5, 2, 3, 7, 2, 4, 2, 5, 3, 2, 6, 2, 4, 3, 5, 2, 2, 6, 3, 4, 2, 5, 2, 3, 6, 2, 4, 3, 5, 2, 4];
-    const totalUnits = pattern.reduce((a, b) => a + b, 0);
-    let curX = bcX;
-    pattern.forEach((u, idx) => {
-      const barW = (u / totalUnits) * bcW;
-      if (idx % 2 === 0) {
-        ctx.fillStyle = 'rgba(248, 250, 252, 0.88)';
-        ctx.fillRect(curX, bcY, Math.max(1.5, barW - 1), bcH);
-      }
-      curX += barW;
-    });
-
-    ctx.fillStyle = '#64748B';
-    ctx.font = '600 12px monospace';
-    ctx.fillText(`HOBBY-ARCHIVE-${String(serialNo || 1).padStart(4, '0')}-CERTIFIED`, w / 2, bcY + bcH + 30);
-
-    ctx.restore();
-
-    // Outer subtle gold rim along the notched ticket path
-    drawTicketPath(ctx, pad, pad, tw, th, 26, notchY, notchR);
-    ctx.strokeStyle = 'rgba(212, 175, 55, 0.65)';
-    ctx.lineWidth = 2.5;
-    ctx.stroke();
-
-    openModal('certModal');
-  }
-
-  /* ===== RENDER STATS ===== */
-  function renderStats() {
-    const container = document.getElementById('statsContent');
-    document.querySelectorAll('.subtab-btn').forEach(b => {
-      b.classList.toggle('active', b.dataset.subtab === state.statsSubtab);
-    });
-
-    if (state.statsSubtab === 'awards') {
-      const years = Array.from(new Set(
-        state.records.map(r => (r.date || '').slice(0, 4)).filter(y => /^\d{4}$/.test(y))
-      )).sort((a, b) => b.localeCompare(a));
-
-      if (state.statsPeriod !== 'all' && !years.includes(state.statsPeriod)) {
-        state.statsPeriod = 'all';
-      }
-
-      const periodPillsHtml = [
-        `<button type="button" class="period-pill ${state.statsPeriod === 'all' ? 'active' : ''}" data-period="all">✨ 올타임</button>`,
-        ...years.map(y => `<button type="button" class="period-pill ${state.statsPeriod === y ? 'active' : ''}" data-period="${y}">${y}년</button>`)
-      ].join('');
-
-      const scoped = state.statsPeriod === 'all'
-        ? state.records
-        : state.records.filter(r => (r.date || '').startsWith(state.statsPeriod));
-
-      const cats = [
-        { id: 'movie', label: '🎬 영화 대상' },
-        { id: 'drama', label: '📺 드라마 대상' },
-        { id: 'game', label: '🎮 게임 대상' },
-        { id: 'book', label: '📚 책 대상' }
-      ];
-
-      const plaquesHtml = cats.map(c => {
-        const best = scoped
-          .filter(r => r.category === c.id && calcScore(r) > 0)
-          .sort((a, b) => calcScore(b) - calcScore(a))[0];
-
-        if (!best) {
-          return `
-            <div class="award-plaque">
-              <div class="mini-poster-thumb" style="background:rgba(255,255,255,0.08);"></div>
-              <div class="award-info">
-                <div class="award-cat">${c.label}</div>
-                <div class="award-title" style="color:#94A3B8;">수상작 없음</div>
-                <div class="award-score">기록을 추가해 보세요</div>
-              </div>
-            </div>
-          `;
-        }
-
-        const [c1, c2] = getPalette(best);
-        return `
-          <div class="award-plaque">
-            <div class="mini-poster-thumb" style="background:linear-gradient(155deg, ${c1}, ${c2});">
-              <div class="mini-poster-text">${escapeHtml(best.title)}</div>
-            </div>
-            <div class="award-info">
-              <div class="award-cat">${c.label}</div>
-              <div class="award-title">${escapeHtml(best.title)}</div>
-              <div class="award-score">${calcScore(best)}점 · ${escapeHtml(best.creator || '')}</div>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      const isAllTime = state.statsPeriod === 'all';
-      const monthsHtml = Array.from({ length: 12 }, (_, idx) => {
-        const m = idx + 1;
-        const mm = String(m).padStart(2, '0');
-        const monthBest = scoped
-          .filter(r => r.category !== 'game' && (r.date || '').slice(5, 7) === mm)
-          .sort((a, b) => calcScore(b) - calcScore(a))[0];
-
-        if (!monthBest) {
-          return `
-            <div class="month-slot">
-              <span class="month-label">${m}월</span>
-              <div class="month-poster-card">+</div>
-            </div>
-          `;
-        }
-
-        const [c1, c2] = getPalette(monthBest);
-        const yr = (monthBest.date || '').slice(0, 4);
-        const sc = calcScore(monthBest);
-        return `
-          <div class="month-slot">
-            <span class="month-label">${m}월</span>
-            <div class="month-poster-card filled" style="background:linear-gradient(155deg, ${c1}, ${c2});">
-              ${isAllTime && yr ? `<span class="month-year-badge">${yr}년</span>` : ''}
-              <span class="month-poster-name">${escapeHtml(monthBest.title)}</span>
-              <span class="month-poster-score">${sc > 0 ? sc + '점' : ''}</span>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      const monthHeading = isAllTime ? '📅 올타임 월별 포스터' : `📅 ${state.statsPeriod} 월별 포스터`;
-
-      container.innerHTML = `
-        <div class="period-bar">${periodPillsHtml}</div>
-        <div class="awards-showcase">
-          <div class="awards-header">🏆 MY AWARDS</div>
-          <div class="award-grid">${plaquesHtml}</div>
-        </div>
-        <div class="section-card">
-          <div class="section-title">
-            <span>${monthHeading}</span>
-            <span style="font-size:11px;font-weight:700;color:var(--text-muted);">게임 제외</span>
-          </div>
-          <div class="month-grid">${monthsHtml}</div>
-        </div>
-      `;
-    } else if (state.statsSubtab === 'creators') {
-      const map = {};
-      state.records.forEach(r => {
-        if (!['movie', 'drama', 'book'].includes(r.category)) return;
-        const name = (r.creator || '').trim();
-        if (!name) return;
-        if (!map[name]) map[name] = [];
-        map[name].push(r);
-      });
-
-      const list = Object.entries(map)
-        .filter(([, works]) => works.length >= 3)
-        .map(([name, works]) => {
-          const rated = works.map(calcScore).filter(v => v > 0);
-          const avg = rated.length ? Math.round(rated.reduce((a, b) => a + b, 0) / rated.length) : 0;
-          const topWorks = [...works].sort((a, b) => calcScore(b) - calcScore(a)).slice(0, 3);
-          return { name, works, topWorks, avg };
-        })
-        .sort((a, b) => b.works.length - a.works.length || b.avg - a.avg);
-
-      const bannerHtml = `
-        <div class="creator-criteria-note">
-          <span>ℹ️</span>
-          <span>영화 · 드라마 · 책 분야 <b>3작품 이상</b> 기록한 크리에이터가 자동 집계됩니다</span>
-        </div>
-      `;
-
-      if (!list.length) {
-        container.innerHTML = bannerHtml + `<div class="empty-state">아직 3작품 이상 기록된 영화·드라마·책 크리에이터가 없습니다.</div>`;
-        return;
-      }
-
-      container.innerHTML = bannerHtml + list.map(item => {
-        const roleLabel = item.works[0].category === 'book' ? '작가' : '감독';
-        const chipsHtml = item.topWorks.map(w => {
-          const [c1, c2] = getPalette(w);
-          const sc = calcScore(w);
-          return `
-            <div class="film-chip">
-              <div class="film-chip-thumb" style="background:linear-gradient(155deg, ${c1}, ${c2});"></div>
-              <div class="film-chip-info">
-                <div class="film-chip-title">${escapeHtml(w.title)}</div>
-                <div class="film-chip-score">${sc > 0 ? sc + '점' : '미평가'}</div>
-              </div>
-            </div>
-          `;
-        }).join('');
-
-        return `
-          <div class="creator-card" data-creator="${escapeHtml(item.name)}">
-            <div class="creator-top">
-              <div class="creator-avatar">
-                <span style="font-size:17px;">${item.works[0].category === 'book' ? '✍️' : '🎬'}</span>
-                <span class="creator-role-pill">${roleLabel}</span>
-              </div>
-              <div class="creator-head-main">
-                <div class="creator-name-row">
-                  <span class="creator-name">${escapeHtml(item.name)}</span>
-                  <span class="creator-stat-pill">평균 ${item.avg}점 · ${item.works.length}작품 ›</span>
-                </div>
-                <div class="creator-bar-track">
-                  <div class="creator-bar-fill" style="width:${Math.min(100, item.avg)}%;"></div>
-                </div>
-              </div>
-            </div>
-            <div class="creator-works-row">${chipsHtml}</div>
-          </div>
-        `;
-      }).join('');
-    } else {
-      // Sleek, compact Trophy Room header + 2-column badge grid
-      const completedChallenges = evaluateStampbookChallenges(false).filter(c => c.isComplete);
-      const headerHtml = `
-        <div class="trophy-header-bar">
-          <div class="trophy-header-left">
-            <span>🏆</span>
-            <span>획득한 트로피 ${completedChallenges.length}개</span>
-          </div>
-          <span class="trophy-header-hint">터치 시 티켓 발급</span>
-        </div>
-      `;
-      if (!completedChallenges.length) {
-        container.innerHTML = headerHtml + `<div class="empty-state">아직 획득한 트로피가 없습니다.<br />취향보드의 스탬프북 챌린지를 완주해 보세요!</div>`;
-        return;
-      }
-      container.innerHTML = headerHtml + `<div class="trophy-grid">` + completedChallenges.map((c, idx) => `
-        <button type="button" class="trophy-card" data-trophy-cert="${escapeHtml(c.id)}" data-trophy-serial="${idx + 1}">
-          <div class="trophy-card-top">
-            <span class="trophy-emoji">${c.emoji}</span>
-            <span class="trophy-date-pill">${escapeHtml(c.completedDate)}</span>
-          </div>
-          <div class="trophy-badge-title">🏅 [${escapeHtml(c.badge)}]</div>
-          <div class="trophy-series-name">${escapeHtml(c.title)}</div>
-          <div class="trophy-meta-row">
-            <span>평균 ${c.avgScore}점</span>
-            <span style="color:var(--accent);">티켓 보기 ›</span>
-          </div>
+        <span class="brand-title">취미 아카이브</span>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="openSettingsBtn" class="icon-btn" aria-label="설정">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
         </button>
-      `).join('') + `</div>`;
-    }
-  }
+        <button type="button" id="themeToggleBtn" class="icon-btn" aria-label="테마 전환"></button>
+        <button type="button" id="openAddBtn" class="add-pill-btn">+ 기록하기</button>
+      </div>
+    </header>
 
-  /* ===== CREATOR PROFILE DOSSIER ===== */
-  function buildCreatorPortraitHtml(name, info) {
-    const monogram = escapeHtml((name || '?').replace(/\s+/g, '').slice(0, 2));
-    if (info.photo) {
-      return `
-        <div class="dossier-portrait">
-          <img src="${escapeHtml(info.photo)}" alt="${escapeHtml(name)}" loading="lazy"
-               onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
-          <div class="dossier-portrait-fallback" style="display:none;">${monogram}</div>
-        </div>
-      `;
-    }
-    return `<div class="dossier-portrait"><div class="dossier-portrait-fallback">${monogram}</div></div>`;
-  }
-
-  function openCreatorDossier(name) {
-    const myWorks = state.records.filter(r => (r.creator || '').trim() === name);
-    const rated = myWorks.map(calcScore).filter(v => v > 0);
-    const avg = rated.length ? Math.round(rated.reduce((a, b) => a + b, 0) / rated.length) : 0;
-    const catMap = { movie: '영화', drama: '드라마', game: '게임', book: '책' };
-
-    const info = CREATOR_KNOWLEDGE[name] || {
-      role: myWorks[0]?.category === 'book' ? '작가' : '감독 · 크리에이터',
-      origin: '아카이브 등록 크리에이터',
-      genre: catMap[myWorks[0]?.category] || '드라마 · 픽션',
-      bio: `내 취미 아카이브에 총 ${myWorks.length}편의 작품이 기록된 주요 크리에이터입니다.`,
-      trivia: [`내 아카이브에서 평균 ${avg}점을 기록하며 꾸준한 작품 완성도를 보여주고 있습니다.`],
-      works: myWorks.slice(0, 3).map(w => ({
-        title: w.title,
-        year: (w.date || '2026').slice(0, 4),
-        reviews: [{ text: w.review || '내 아카이브에 기록된 작품', by: 'AI' }],
-        rt: w.rt,
-        meta: w.meta
-      }))
-    };
-
-    const now = new Date();
-    const dayIndex = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
-    const nameSeed = Array.from(name).reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
-    const triviaPool = Array.isArray(info.trivia) && info.trivia.length ? info.trivia : [info.bio];
-    const dailyTrivia = triviaPool[(dayIndex + nameSeed) % triviaPool.length];
-
-    const worksListHtml = info.works.map((w, wIdx) => {
-      const pills = [];
-      if (w.rt) pills.push(`<span class="critic-pill cp-rt">🍅 ${w.rt}%</span>`);
-      if (w.meta) pills.push(`<span class="critic-pill cp-meta">M ${w.meta}</span>`);
-      if (w.ldj) pills.push(`<span class="critic-pill cp-ldj">이동진 ★${Number(w.ldj).toFixed(1)}</span>`);
-      if (w.pps) pills.push(`<span class="critic-pill cp-pps">박평식 ★${Number(w.pps).toFixed(1)}</span>`);
-
-      const reviewPool = (w.reviews && w.reviews.length) ? w.reviews : [{ text: '내 아카이브에 기록된 주요 작품', by: 'AI' }];
-      const pickedReview = reviewPool[(dayIndex + nameSeed + wIdx * 7) % reviewPool.length];
-      const criticSuffix = (pickedReview.by === '박평식' || pickedReview.by === '이동진')
-        ? `<span style="font-size: calc(1em - 2px); color: inherit;"> - ${escapeHtml(pickedReview.by)}</span>`
-        : '';
-
-      return `
-        <div class="dossier-work-item">
-          <div style="min-width:0;flex:1;">
-            <div style="font-size:13px;font-weight:800;">${escapeHtml(w.title)}</div>
-            <div style="font-size:11.5px;color:var(--text-muted);margin-top:3px;line-height:1.45;">${escapeHtml(pickedReview.text)}${criticSuffix}</div>
-            ${pills.length ? `<div class="critic-pill-row">${pills.join('')}</div>` : ''}
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+      <!-- TAB 1: HOME -->
+      <section id="viewHome">
+        <div id="catRow" class="cat-row"></div>
+        <div id="statusBar" class="status-bar"></div>
+        <div class="search-row">
+          <div class="search-box">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--text-muted);flex-shrink:0;">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="text" id="searchInput" placeholder="제목, 감독·작가, #태그 검색..." />
           </div>
-          <span style="padding:3px 8px;border-radius:999px;background:var(--bg-card);font-size:11px;font-weight:800;color:var(--accent);flex-shrink:0;">${escapeHtml(w.year)}</span>
-        </div>
-      `;
-    }).join('');
-
-    const myChipsHtml = myWorks.map(w => {
-      const sc = calcScore(w);
-      return `<span style="padding:5px 10px;border-radius:999px;background:var(--bg-card);font-size:11.5px;font-weight:800;">${escapeHtml(w.title)} · ${sc > 0 ? sc : '-'}점</span>`;
-    }).join('');
-
-    document.getElementById('creatorModalBody').innerHTML = `
-      <div class="dossier-hero">
-        ${buildCreatorPortraitHtml(name, info)}
-        <div class="dossier-meta">
-          <span class="dossier-role-tag">${escapeHtml(info.role)}</span>
-          <div class="dossier-name">${escapeHtml(name)}</div>
-          <div class="dossier-sub">${escapeHtml(info.origin)}</div>
-        </div>
-      </div>
-      <div class="dossier-stats">
-        <div class="dossier-stat-box"><div class="dossier-stat-val">${avg}점</div><div class="dossier-stat-lbl">내 평균 평점</div></div>
-        <div class="dossier-stat-box"><div class="dossier-stat-val">${myWorks.length}편</div><div class="dossier-stat-lbl">아카이브 수</div></div>
-        <div class="dossier-stat-box"><div class="dossier-stat-val" style="font-size:12px;line-height:1.3;">${escapeHtml(info.genre)}</div><div class="dossier-stat-lbl">대표 장르</div></div>
-      </div>
-      <div class="dossier-box">
-        <div class="dossier-box-title">개요</div>
-        <div style="font-size:12.5px;line-height:1.55;color:var(--text-main);">${escapeHtml(info.bio)}</div>
-      </div>
-      <div class="trivia-box">
-        <div class="trivia-box-head">💡 오늘의 여담</div>
-        <div style="font-size:12px;line-height:1.5;color:var(--text-main);">${escapeHtml(dailyTrivia)}</div>
-      </div>
-      <div class="dossier-box">
-        <div class="dossier-box-title">🏆 주요 대표작 & 필모그래피</div>
-        ${worksListHtml}
-      </div>
-      <div class="dossier-box" style="margin-bottom:0;">
-        <div class="dossier-box-title">📚 내 아카이브 기록</div>
-        <div style="display:flex;flex-wrap:wrap;gap:6px;">${myChipsHtml}</div>
-      </div>
-    `;
-    openModal('creatorModal');
-  }
-
-  /* ===== DAILY AUTO-ROTATION & PINNED UNIVERSE ENGINE ===== */
-  function getLocalTodayKey() {
-    const now = new Date();
-    const y = now.getFullYear();
-    const m = String(now.getMonth() + 1).padStart(2, '0');
-    const d = String(now.getDate()).padStart(2, '0');
-    return `${y}-${m}-${d}`;
-  }
-
-  function getGeminiApiKey() {
-    try { return (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim(); } catch (e) { return ''; }
-  }
-
-  function updateAiEngineBadge() {
-    const hasKey = !!getGeminiApiKey();
-    const badge = document.getElementById('aiEngineBadge');
-    if (badge) {
-      badge.textContent = hasKey ? 'Gemini AI · 매일 갱신' : '매일 자동 갱신';
-      badge.classList.toggle('live', hasKey);
-    }
-    const statusEl = document.getElementById('geminiKeyStatus');
-    if (statusEl) {
-      statusEl.textContent = hasKey ? '✓ 연결됨' : '미설정';
-      statusEl.style.color = hasKey ? '#059669' : 'var(--text-muted)';
-    }
-  }
-
-  function matchRecordsForTheme(themeObj) {
-    const titleSet = new Set((themeObj.matchedTitles || []).map(t => normalizeTitleKey(t)));
-    const kws = (themeObj.keywords || []).map(k => String(k).toLowerCase());
-    return state.records.filter(r => {
-      if (titleSet.size && titleSet.has(normalizeTitleKey(r.title))) return true;
-      if (kws.length) {
-        const hay = `${r.title || ''} ${r.creator || ''} ${r.review || ''} ${r.memo || ''}`.toLowerCase();
-        return kws.some(k => k && hay.includes(k));
-      }
-      return false;
-    });
-  }
-
-  function enforceOnePerCategory(recs) {
-    const cats = ['game', 'drama', 'movie', 'book'];
-    const defaults = {
-      game: { cat: 'game', title: '아우터 와일즈', creator: '모비우스 디지털', match: 94, ott: 'Steam', meta: 85, review: '탐험의 본질적 즐거움을 담은 인디 명작.' },
-      drama: { cat: 'drama', title: '세브란스: 단절', creator: '벤 스틸러', match: 95, ott: 'Apple TV+', rt: 97, meta: 86, review: '기발한 설정과 서스펜스가 돋보이는 화제작.' },
-      movie: { cat: 'movie', title: '컨택트', creator: '드니 빌뇌브', match: 96, ott: '넷플릭스', rt: 94, meta: 81, review: '깊은 여운을 남기는 웰메이드 시네마.' },
-      book: { cat: 'book', title: '네 인생의 이야기', creator: '테드 창', match: 95, ott: '종이책', aladin: 9.5, review: '사유의 지평을 넓혀주는 대표 작품집.' }
-    };
-    const arr = Array.isArray(recs) ? recs : [];
-    return cats.map(c => {
-      const found = arr.find(item => item && item.cat === c && item.title);
-      if (found) {
-        return {
-          cat: c,
-          title: String(found.title),
-          creator: String(found.creator || ''),
-          match: Number(found.match) || 95,
-          ott: String(found.ott || (c === 'game' ? 'Steam' : c === 'book' ? '종이책' : '넷플릭스')),
-          rt: found.rt ?? null,
-          meta: found.meta ?? null,
-          aladin: found.aladin ?? null,
-          review: String(found.review || 'AI가 엄선한 이 테마의 대표 추천작입니다.')
-        };
-      }
-      return defaults[c];
-    });
-  }
-
-  function loadPinnedThemes() {
-    try {
-      const raw = localStorage.getItem(AI_PINNED_STORAGE);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) {
-          state.pinnedThemes = parsed.slice(0, 5).map(t => ({
-            ...t,
-            recommendations: enforceOnePerCategory(t.recommendations)
-          }));
-          return;
-        }
-      }
-    } catch (e) {}
-    state.pinnedThemes = [];
-  }
-
-  function savePinnedThemes() {
-    try {
-      localStorage.setItem(AI_PINNED_STORAGE, JSON.stringify(state.pinnedThemes.slice(0, 5)));
-    } catch (e) {}
-  }
-
-  function isThemePinned(themeId) {
-    return state.pinnedThemes.some(p => p.id === themeId);
-  }
-
-  function togglePinTheme(themeId) {
-    const idx = state.pinnedThemes.findIndex(p => p.id === themeId);
-    if (idx >= 0) {
-      state.pinnedThemes.splice(idx, 1);
-      savePinnedThemes();
-      showToast('📌 고정이 해제되었습니다. 내일 새 유니버스로 바뀝니다.');
-    } else {
-      if (state.pinnedThemes.length >= 5) {
-        showToast('최대 5개까지 고정할 수 있습니다.');
-        return;
-      }
-      const target = state.displayedAiThemes.find(t => t.id === themeId)
-        || state.aiThemePool.find(t => t.id === themeId);
-      if (!target) return;
-      state.pinnedThemes.push({
-        ...target,
-        recommendations: enforceOnePerCategory(target.recommendations)
-      });
-      savePinnedThemes();
-      showToast('📌 유니버스가 고정되었습니다. 내일도 유지됩니다!');
-    }
-    if (state.activeThemeDetail && state.activeThemeDetail.id === themeId) {
-      renderThemeDetailModal();
-    }
-    if (state.tab === 'taste') renderTasteBoard();
-  }
-
-  function saveDailyThemesState(dateKey, themes, geminiDate) {
-    try {
-      localStorage.setItem(AI_DAILY_STORAGE, JSON.stringify({
-        date: dateKey,
-        themes: themes.slice(0, 5),
-        geminiDate: geminiDate || ''
-      }));
-    } catch (e) {}
-  }
-
-  function loadDailyThemesState() {
-    try {
-      const raw = localStorage.getItem(AI_DAILY_STORAGE);
-      if (raw) return JSON.parse(raw);
-    } catch (e) {}
-    return null;
-  }
-
-  function buildDailyFiveThemes(pool, prevThemes) {
-    const pinned = state.pinnedThemes.slice(0, 5);
-    const pinnedIdSet = new Set(pinned.map(p => p.id));
-    const pinnedTitleSet = new Set(pinned.map(p => normalizeTitleKey(p.title)));
-    const prevIdSet = new Set((prevThemes || []).map(p => p.id));
-
-    const candidates = (pool || []).filter(t =>
-      t && !pinnedIdSet.has(t.id) && !pinnedTitleSet.has(normalizeTitleKey(t.title))
-    );
-
-    const shuffle = arr => {
-      const copy = [...arr];
-      for (let i = copy.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [copy[i], copy[j]] = [copy[j], copy[i]];
-      }
-      return copy;
-    };
-
-    const freshMatched = [];
-    const freshOther = [];
-    const repeatPool = [];
-    candidates.forEach(t => {
-      const hasMatch = matchRecordsForTheme(t).length > 0;
-      if (prevIdSet.has(t.id)) {
-        repeatPool.push(t);
-      } else if (hasMatch) {
-        freshMatched.push(t);
-      } else {
-        freshOther.push(t);
-      }
-    });
-
-    const ordered = [...shuffle(freshMatched), ...shuffle(freshOther), ...shuffle(repeatPool)];
-    const needed = Math.max(0, 5 - pinned.length);
-    return [...pinned, ...ordered.slice(0, needed)];
-  }
-
-  function loadAiThemes() {
-    loadPinnedThemes();
-
-    let loadedPool = null;
-    try {
-      const raw = localStorage.getItem(AI_THEMES_STORAGE);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed) && parsed.length) {
-          loadedPool = parsed.map((t, idx) => ({
-            ...t,
-            id: t.id || `ai_theme_${idx}`,
-            recommendations: enforceOnePerCategory(t.recommendations)
-          }));
-        }
-      }
-    } catch (e) {}
-
-    state.aiThemePool = loadedPool || FALLBACK_AI_THEMES.map(t => ({
-      ...t,
-      recommendations: enforceOnePerCategory(t.recommendations)
-    }));
-
-    const today = getLocalTodayKey();
-    const savedDaily = loadDailyThemesState();
-    const hasKey = !!getGeminiApiKey();
-
-    if (savedDaily && savedDaily.date === today && Array.isArray(savedDaily.themes) && savedDaily.themes.length) {
-      state.displayedAiThemes = savedDaily.themes.slice(0, 5).map(t => ({
-        ...t,
-        recommendations: enforceOnePerCategory(t.recommendations)
-      }));
-      if (hasKey && savedDaily.geminiDate !== today && state.pinnedThemes.length < 5) {
-        runDailyGeminiRefresh(today);
-      }
-      return;
-    }
-
-    const prevThemes = savedDaily && Array.isArray(savedDaily.themes) ? savedDaily.themes : [];
-    state.displayedAiThemes = buildDailyFiveThemes(state.aiThemePool, prevThemes);
-    saveDailyThemesState(today, state.displayedAiThemes, savedDaily ? savedDaily.geminiDate : '');
-
-    if (hasKey && state.pinnedThemes.length < 5) {
-      runDailyGeminiRefresh(today);
-    }
-  }
-
-  async function runDailyGeminiRefresh(todayKey) {
-    const apiKey = getGeminiApiKey();
-    if (!apiKey || !state.records.length || state.isAnalyzingAi) return;
-
-    state.isAnalyzingAi = true;
-    if (state.tab === 'taste') renderTasteBoard();
-
-    const summaryRecords = state.records.slice(0, 60).map(r => ({
-      title: r.title,
-      category: r.category,
-      creator: r.creator,
-      status: r.status,
-      myRating: r.myRating,
-      sentiment: r.sentiment,
-      review: r.review
-    }));
-
-    const pinnedTitles = state.pinnedThemes.map(p => p.title);
-
-    const prompt = `당신은 영화·드라마·게임·책 큐레이션 AI입니다.
-아래 사용자의 취미 아카이브 기록을 분석해, 서로 다른 매력의 유니버스(취향 테마) 10개를 생성하세요.
-[규칙]
-1. 각 테마는 반드시 사용자의 기록 중 최소 1개 이상과 연결되어야 하며, matchedTitles 배열에 실제 기록된 작품 제목을 정확히 넣으세요.
-2. 이미 고정된 테마(${JSON.stringify(pinnedTitles)})와 중복되지 않는 새로운 관점의 테마로 구성하세요.
-3. 각 테마의 recommendations 배열에는 AI가 생각할 때 이 취향에 가장 잘 맞는 추천작을 **게임(game) 1개, 드라마(drama) 1개, 영화(movie) 1개, 책(book) 1개** 순서대로 정확히 4개만 넣으세요. (사용자가 이미 기록한 작품은 추천에서 제외)
-4. 모든 텍스트는 자연스러운 한국어로 작성하세요.
-
-[반환 JSON 스키마]
-{
-  "themes": [
-    {
-      "emoji": "🚀",
-      "title": "테마 제목 (15자 이내)",
-      "description": "이 테마를 좋아하는 이유 분석 코멘트 (2문장)",
-      "matchedTitles": ["기록된 작품명1", "기록된 작품명2"],
-      "recommendations": [
-        { "cat": "game", "title": "게임명", "creator": "개발사", "match": 97, "ott": "Steam", "meta": 90, "review": "추천 한줄평" },
-        { "cat": "drama", "title": "드라마명", "creator": "연출/제작", "match": 96, "ott": "넷플릭스", "rt": 95, "meta": 85, "review": "추천 한줄평" },
-        { "cat": "movie", "title": "영화명", "creator": "감독", "match": 98, "ott": "쿠팡플레이", "rt": 94, "meta": 88, "review": "추천 한줄평" },
-        { "cat": "book", "title": "책 제목", "creator": "작가", "match": 95, "ott": "종이책", "aladin": 9.4, "review": "추천 한줄평" }
-      ]
-    }
-  ]
-}
-
-[사용자 기록 데이터]
-${JSON.stringify(summaryRecords)}`;
-
-    try {
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: {
-            responseMimeType: 'application/json',
-            temperature: 0.85
-          }
-        })
-      });
-
-      if (!res.ok) throw new Error(`API 오류 (${res.status})`);
-
-      const json = await res.json();
-      const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-      const parsed = JSON.parse(rawText);
-      const list = Array.isArray(parsed.themes) ? parsed.themes : [];
-      if (!list.length) throw new Error('생성된 테마가 비어 있습니다.');
-
-      state.aiThemePool = list.map((t, idx) => ({
-        id: `gemini_theme_${todayKey}_${idx}`,
-        emoji: t.emoji || '✨',
-        title: String(t.title || `유니버스 ${idx + 1}`),
-        description: String(t.description || '기록된 작품들의 공통된 서사와 분위기를 AI가 분석한 맞춤 유니버스입니다.'),
-        matchedTitles: Array.isArray(t.matchedTitles) ? t.matchedTitles : [],
-        keywords: [],
-        recommendations: enforceOnePerCategory(t.recommendations)
-      }));
-
-      try {
-        localStorage.setItem(AI_THEMES_STORAGE, JSON.stringify(state.aiThemePool));
-      } catch (e) {}
-
-      state.displayedAiThemes = buildDailyFiveThemes(state.aiThemePool, []);
-      saveDailyThemesState(todayKey, state.displayedAiThemes, todayKey);
-      showToast('✨ 오늘의 AI 유니버스 5개가 업데이트되었습니다!');
-    } catch (err) {
-      console.error(err);
-    } finally {
-      state.isAnalyzingAi = false;
-      if (state.tab === 'taste') renderTasteBoard();
-    }
-  }
-
-
-  /* ===== RENDER TASTE BOARD ===== */
-  function renderTasteBoard() {
-    document.querySelectorAll('[data-taste-subtab]').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.tasteSubtab === state.tasteSubtab);
-    });
-
-    document.getElementById('tasteThemesSection').classList.toggle('hidden', state.tasteSubtab !== 'themes');
-    document.getElementById('tasteStampbookSection').classList.toggle('hidden', state.tasteSubtab !== 'stampbook');
-
-    if (state.tasteSubtab === 'themes') {
-      updateAiEngineBadge();
-      const subEl = document.getElementById('tasteSubtitle');
-      if (subEl) {
-        subEl.textContent = state.isAnalyzingAi
-          ? '⏳ 오늘의 유니버스를 Gemini AI가 생성하고 있어요...'
-          : '매일 새로운 유니버스 5개를 추천해요 · 원하는 테마는 📌 고정';
-      }
-
-      if (!state.displayedAiThemes.length) {
-        state.displayedAiThemes = buildDailyFiveThemes(state.aiThemePool, []);
-      }
-
-      const grid = document.getElementById('themeGrid');
-      const themesToShow = state.displayedAiThemes.slice(0, 5);
-      if (!themesToShow.length) {
-        grid.innerHTML = `<div class="empty-state">기록이 쌓이면 AI가 자동으로 취향보드를 구성합니다.</div>`;
-        return;
-      }
-
-      grid.innerHTML = themesToShow.map((t, idx) => {
-        const matched = matchRecordsForTheme(t);
-        const tintCls = `theme-tint-${idx % 6}`;
-        const recs = enforceOnePerCategory(t.recommendations);
-        const pinned = isThemePinned(t.id);
-
-        const posterSources = [
-          ...matched.map(r => ({ title: r.title, category: r.category })),
-          ...recs.map(r => ({ title: r.title, category: r.cat }))
-        ].slice(0, 3);
-
-        const postersHtml = posterSources.map((p, pIdx) => {
-          const [c1, c2] = getPalette(p);
-          return `
-            <div class="fanned-poster-card pos-${pIdx}" style="background:linear-gradient(150deg, ${c1}, ${c2});">
-              <span class="fanned-poster-title">${escapeHtml(p.title)}</span>
-            </div>
-          `;
-        }).join('');
-
-        return `
-          <div role="button" tabindex="0" class="modern-theme-card ${tintCls} ${pinned ? 'pinned' : ''}" data-theme-id="${escapeHtml(t.id)}">
-            <div class="modern-theme-left">
-              <div class="modern-theme-title">${escapeHtml(t.title)} ${t.emoji || '✨'}</div>
-              <div class="modern-theme-meta-row">
-                <span class="modern-theme-pill">${matched.length}개 작품 · 추천 4개</span>
-                <button type="button" class="theme-pin-btn ${pinned ? 'pinned' : ''}" data-pin-theme-id="${escapeHtml(t.id)}" title="${pinned ? '고정 해제' : '이 테마 고정하기'}">${pinned ? '📌 고정됨' : '📌 고정'}</button>
-              </div>
-              <div class="modern-theme-link">AI 추천 작품 보기 →</div>
-            </div>
-            <div class="fanned-posters">${postersHtml}</div>
-          </div>
-        `;
-      }).join('');
-      return;
-    }
-
-    // Stampbook: ONLY challenges with doneCount >= 2 and not yet completed (both official & hidden)
-    const allChallenges = evaluateStampbookChallenges(false);
-    const inProgressList = allChallenges
-      .filter(c => c.collectedCount >= 2 && !c.isComplete)
-      .sort((a, b) => b.pct - a.pct || a.remaining - b.remaining);
-    const completedCount = allChallenges.filter(c => c.isComplete).length;
-
-    document.getElementById('stampSummaryRow').innerHTML = `
-      <span class="stamp-summary-count">진행 중인 챌린지 ${inProgressList.length}개</span>
-      <button type="button" class="stamp-trophy-link" id="goTrophyTabBtn">🏆 획득한 트로피 ${completedCount}개 보기 ›</button>
-    `;
-
-    const listEl = document.getElementById('stampbookList');
-    if (!inProgressList.length) {
-      listEl.innerHTML = `<div class="empty-state">진행 중인 챌린지가 없습니다.<br />작품을 2편 이상 완료로 기록하면 챌린지가 자동으로 공개됩니다!</div>`;
-      return;
-    }
-
-    listEl.innerHTML = inProgressList.map(c => {
-      const footerText = `✨ ${c.remaining}작품 더 수집 시 [${escapeHtml(c.badge)}] 배지 획득!`;
-
-      const slotsHtml = c.slots.map(s => {
-        if (s.collected && s.record) {
-          const [c1, c2] = getPalette(s.record);
-          const sc = calcScore(s.record);
-          const sealLabel = sc > 0 ? `${sc}점<br/>CLEAR` : 'CLEAR';
-          return `
-            <div class="stamp-slot collected" style="background:linear-gradient(145deg, ${c1}, ${c2});">
-              <span class="clear-seal">${sealLabel}</span>
-              <div>
-                <div class="stamp-slot-name">${escapeHtml(s.title)}</div>
-                ${s.year ? `<div style="font-size:9.5px;color:rgba(255,255,255,0.78);margin-top:2px;">(${escapeHtml(s.year)})</div>` : ''}
-              </div>
-            </div>
-          `;
-        }
-
-        // Hidden uncollected slot: anonymized as 🔒 ??? and clickable for unlock toast
-        if (c.isHidden) {
-          return `
-            <button type="button" class="stamp-slot hidden-locked" data-hidden-locked="1" title="관람완료시 해금됩니다">
-              <span style="font-size:17px;">🔒</span>
-              <span style="font-size:12px;font-weight:900;">???</span>
-            </button>
-          `;
-        }
-
-        // Wishlisted official slot: tap again to remove from wishlist and restore locked state
-        if (s.isWish) {
-          return `
-            <button type="button" class="stamp-slot wish-added" data-stamp-unwish-title="${escapeHtml(s.title)}" title="터치하여 위시리스트 취소">
-              <span style="font-size:15px;font-weight:900;">✓</span>
-              <span style="font-size:11px;font-weight:800;line-height:1.3;word-break:keep-all;">위시리스트<br/>담기완료</span>
-            </button>
-          `;
-        }
-
-        // In-progress official slot
-        if (s.isInProgress) {
-          return `
-            <div class="stamp-slot in-progress-slot">
-              <span style="font-size:10.5px;font-weight:800;">▶ 진행 중</span>
-              <span class="stamp-slot-name">${escapeHtml(s.title)}</span>
-            </div>
-          `;
-        }
-
-        // Locked official slot: tap to add to Home wishlist
-        return `
-          <button type="button" class="stamp-slot locked" data-stamp-wish-title="${escapeHtml(s.title)}" data-stamp-wish-cat="${escapeHtml(c.category)}" title="터치하여 위시리스트에 담기">
-            <span style="font-size:16px;">🔒</span>
-            <span class="stamp-slot-name" style="color:var(--text-sub);">${escapeHtml(s.title)}</span>
-            ${s.year ? `<span style="font-size:9.5px;color:var(--text-muted);">(${escapeHtml(s.year)})</span>` : ''}
+          <button type="button" id="openFilterBtn" class="filter-btn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="4" y1="6" x2="20" y2="6"></line>
+              <line x1="7" y1="12" x2="17" y2="12"></line>
+              <line x1="10" y1="18" x2="14" y2="18"></line>
+            </svg>
+            필터
           </button>
-        `;
-      }).join('');
-
-      return `
-        <div class="stamp-card ${c.isHidden ? 'hidden-challenge' : ''}">
-          <div class="stamp-card-head">
-            <div class="stamp-card-title">
-              <span>${c.emoji}</span>
-              <span>${escapeHtml(c.title)}</span>
-              ${c.isHidden ? '<span class="hidden-pill-tag">히든</span>' : ''}
-            </div>
-            <span class="stamp-card-progress">${c.totalCount}개 중 ${c.collectedCount}개 수집 · 달성률 ${c.pct}%</span>
-          </div>
-          <div class="stamp-bar-track">
-            <div class="stamp-bar-fill" style="width:${c.pct}%;"></div>
-          </div>
-          <div class="stamp-slots-grid">${slotsHtml}</div>
-          <div class="stamp-card-footer">
-            <span>${footerText}</span>
-          </div>
         </div>
-      `;
-    }).join('');
-  }
+        <div id="cardGrid" class="card-grid"></div>
+      </section>
 
-  function openRecModal(themeId, initialTab) {
-    const themeObj = state.displayedAiThemes.find(t => t.id === themeId)
-      || state.aiThemePool.find(t => t.id === themeId)
-      || FALLBACK_AI_THEMES[0];
-    if (!themeObj) return;
+      <!-- TAB 2: STATS -->
+      <section id="viewStats" class="hidden">
+        <div class="subtab-bar">
+          <button type="button" class="subtab-btn active" data-subtab="awards">🏆 시상식 · 월별</button>
+          <button type="button" class="subtab-btn" data-subtab="creators">🎬 크리에이터</button>
+          <button type="button" class="subtab-btn" data-subtab="trophies">🏆 트로피</button>
+        </div>
+        <div id="statsContent"></div>
+      </section>
 
-    state.activeThemeDetail = themeObj;
-    const matched = matchRecordsForTheme(themeObj);
-    state.themeModalTab = initialTab || (matched.length ? 'recorded' : 'recommended');
-    renderThemeDetailModal();
-    openModal('recModal');
-  }
+      <!-- TAB 3: TASTE BOARD -->
+      <section id="viewTaste" class="hidden">
+        <div class="taste-subtab-bar">
+          <button type="button" class="taste-subtab-btn" data-taste-subtab="themes">유니버스</button>
+          <button type="button" class="taste-subtab-btn active" data-taste-subtab="stampbook">🏆 챌린지</button>
+        </div>
 
-  function renderThemeDetailModal() {
-    const themeObj = state.activeThemeDetail;
-    if (!themeObj) return;
-
-    const matched = matchRecordsForTheme(themeObj);
-    const recs = enforceOnePerCategory(themeObj.recommendations);
-
-    const pinned = isThemePinned(themeObj.id);
-    document.getElementById('recThemePill').textContent = `유니버스 ${themeObj.emoji || '✨'}`;
-    document.getElementById('recModalTitle').textContent = themeObj.title;
-    document.getElementById('recAiInsight').textContent = themeObj.description || '기록된 작품들의 분위기와 서사를 AI가 분석한 맞춤형 취향 테마입니다.';
-
-    const modalPinBtn = document.getElementById('recModalPinBtn');
-    if (modalPinBtn) {
-      modalPinBtn.textContent = pinned ? '📌 고정됨' : '📌 고정';
-      modalPinBtn.classList.toggle('pinned', pinned);
-    }
-
-    const tabRecBtn = document.getElementById('tabRecordedBtn');
-    const tabRecommBtn = document.getElementById('tabRecommendedBtn');
-    tabRecBtn.textContent = '내 기록한 작품';
-    tabRecommBtn.textContent = 'AI 추천 작품';
-    tabRecBtn.classList.toggle('active', state.themeModalTab === 'recorded');
-    tabRecommBtn.classList.toggle('active', state.themeModalTab === 'recommended');
-
-    const bodyEl = document.getElementById('recModalBody');
-    if (state.themeModalTab === 'recorded') {
-      if (!matched.length) {
-        bodyEl.innerHTML = `<div class="empty-state" style="padding:28px 14px;">이 테마에 연결된 내 기록 작품이 아직 없습니다.<br />우측 <b>AI 추천 작품</b> 탭에서 추천작을 담아보세요!</div>`;
-        return;
-      }
-      bodyEl.innerHTML = `<div class="recorded-mini-grid">` + matched.map(r => {
-        const [c1, c2] = getPalette(r);
-        const sent = SENTIMENTS.find(s => s.id === r.sentiment);
-        const ratingStr = r.myRating > 0 ? `★ ${Number(r.myRating).toFixed(1)}` : `${calcScore(r) || '-'}점`;
-        return `
-          <div class="recorded-mini-card">
-            <div class="recorded-mini-poster" style="background:linear-gradient(150deg, ${c1}, ${c2});">
-              <span>${escapeHtml(r.title)}</span>
-            </div>
+        <div id="tasteThemesSection" class="hidden">
+          <div class="taste-header">
             <div style="min-width:0;flex:1;">
-              <div style="font-size:12.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(r.title)}</div>
-              <div style="font-size:11px;font-weight:800;color:#D97706;margin-top:2px;">${ratingStr}</div>
-              ${sent ? `<span class="sentiment-sticker ${sent.cls}" style="display:inline-block;margin-top:4px;font-size:9.5px;padding:2px 6px;">${sent.label}</span>` : ''}
-              <div style="font-size:10px;color:var(--text-muted);margin-top:3px;">${(r.date || '').replace(/-/g, '.')}</div>
-            </div>
-          </div>
-        `;
-      }).join('') + `</div>`;
-    } else {
-      bodyEl.innerHTML = recs.map((item, idx) => {
-        const exists = state.records.some(r => normalizeTitleKey(r.title) === normalizeTitleKey(item.title));
-        const catLabel = CATEGORIES.find(c => c.id === item.cat)?.label || '';
-        return `
-          <div class="rec-item">
-            <div style="min-width:0;">
-              <div class="rec-badge-row">
-                <span class="rec-ott" style="background:var(--accent-soft);color:var(--accent-text);border:none;">${catLabel}</span>
-                <span class="rec-match">추천도 ${item.match}%</span>
-                <span class="rec-ott">${escapeHtml(item.ott)}</span>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <span style="font-size:16px;font-weight:800;">취향보드</span>
+                <span id="aiEngineBadge" class="ai-engine-badge">기본 AI</span>
               </div>
-              <div style="font-size:14px;font-weight:800;">${escapeHtml(item.title)}</div>
-              <div style="font-size:11px;color:var(--text-sub);margin-top:1px;">${escapeHtml(item.creator || '')}</div>
-              <div style="font-size:11.5px;color:var(--text-muted);margin-top:3px;line-height:1.4;">${escapeHtml(item.review)}</div>
+              <div id="tasteSubtitle" style="font-size:12px;color:var(--text-muted);margin-top:2px;">매일 새로운 유니버스 5개를 추천해요 · 원하는 테마는 📌 고정</div>
             </div>
-            <button type="button" class="rec-add-btn ${exists ? 'added' : ''}" data-rec-idx="${idx}" ${exists ? 'disabled' : ''}>
-              ${exists ? '담김 ✓' : '+ 위시리스트'}
-            </button>
           </div>
-        `;
-      }).join('');
-    }
-  }
-
-  /* ===== OST PLAYER ===== */
-  function playOst(id) {
-    const rec = state.records.find(r => r.id === id);
-    if (!rec) return;
-    if (state.ostActiveId === id) {
-      state.ostIsPlaying = !state.ostIsPlaying;
-    } else {
-      state.ostActiveId = id;
-      state.ostIsPlaying = true;
-    }
-    renderOstPlayer();
-    renderHome();
-  }
-
-  function renderOstPlayer() {
-    const bar = document.getElementById('miniPlayerBar');
-    const rec = state.records.find(r => r.id === state.ostActiveId);
-    if (!rec) {
-      bar.classList.remove('show');
-      closeModal('ostModal');
-      document.getElementById('ostIframe').src = '';
-      return;
-    }
-    const trackName = rec.ostTitle || `${rec.title} OST`;
-    document.getElementById('miniPlayerTitle').textContent = trackName;
-    document.getElementById('miniPlayerSub').textContent = `${rec.title} OST`;
-    document.getElementById('miniToggleBtn').innerHTML = state.ostIsPlaying
-      ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect></svg>`
-      : `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"></polygon></svg>`;
-
-    bar.classList.toggle('show', !state.ostExpanded);
-
-    if (state.ostExpanded) {
-      document.getElementById('ostModalHeader').textContent = `🎧 지금 재생 중 · ${rec.title}`;
-      document.getElementById('ostTrackName').textContent = trackName;
-      document.getElementById('ostTrackSub').textContent = `${rec.creator || ''} · ${rec.title} OST`;
-      const ytId = extractYtId(rec.ostUrl);
-      const videoWrap = document.getElementById('ostVideoWrap');
-      const noLinkBox = document.getElementById('ostNoLinkBox');
-      const iframe = document.getElementById('ostIframe');
-      if (ytId) {
-        videoWrap.classList.remove('hidden');
-        noLinkBox.classList.add('hidden');
-        const targetSrc = `https://www.youtube.com/embed/${ytId}?autoplay=${state.ostIsPlaying ? 1 : 0}&rel=0`;
-        if (iframe.dataset.ytId !== ytId) {
-          iframe.src = targetSrc;
-          iframe.dataset.ytId = ytId;
-        }
-      } else {
-        videoWrap.classList.add('hidden');
-        noLinkBox.classList.remove('hidden');
-        iframe.src = '';
-        iframe.dataset.ytId = '';
-      }
-      openModal('ostModal');
-    } else {
-      closeModal('ostModal');
-    }
-  }
-
-  /* ===== RECORD FORM MODAL ===== */
-  function openRecordModal(editId) {
-    state.editingId = editId || null;
-    const rec = editId ? state.records.find(r => r.id === editId) : null;
-    document.getElementById('recordModalTitle').textContent = rec ? '기록 수정하기' : '새 취미 기록하기';
-
-    state.form.category = rec ? rec.category : (state.category !== 'all' ? state.category : 'movie');
-    state.form.sentiment = rec ? (rec.sentiment || '') : '';
-    state.form.ost = rec ? !!rec.ost : false;
-    state.form.series = rec ? !!rec.series : false;
-    state.form.perk = rec ? !!rec.perk : false;
-    state.form.filmAdapt = rec ? !!rec.filmAdapt : false;
-
-    const knownVenues = [...THEATERS, ...OTTS];
-    if (rec && rec.venue && !knownVenues.includes(rec.venue) && (rec.category === 'movie' || rec.category === 'drama')) {
-      state.form.venue = '__custom__';
-      document.getElementById('fVenueCustom').value = rec.venue;
-    } else {
-      state.form.venue = rec ? (rec.venue || 'CGV') : 'CGV';
-      document.getElementById('fVenueCustom').value = '';
-    }
-
-    document.getElementById('fTitle').value = rec ? rec.title : '';
-    document.getElementById('fCreator').value = rec ? (rec.creator || '') : '';
-    document.getElementById('fDate').value = rec ? (rec.date || '2026-12-31') : '2026-12-31';
-    document.getElementById('fTotal').value = rec && rec.total ? rec.total : (state.form.category === 'drama' ? 10 : 300);
-    document.getElementById('fMyRating').value = rec ? (rec.myRating || 0) : 4.0;
-    document.getElementById('fRt').value = rec && rec.rt !== null ? rec.rt : '';
-    document.getElementById('fMeta').value = rec && rec.meta !== null ? rec.meta : '';
-    document.getElementById('fMetaGame').value = rec && rec.meta !== null ? rec.meta : '';
-    document.getElementById('fAladin').value = rec && rec.aladin !== null ? rec.aladin : '';
-    document.getElementById('fOstTitle').value = rec ? (rec.ostTitle || '') : '';
-    document.getElementById('fOstUrl').value = rec ? (rec.ostUrl || '') : '';
-    document.getElementById('fReview').value = rec ? (rec.review || '') : '';
-    document.getElementById('fQuote').value = rec ? (rec.quote || '') : '';
-    document.getElementById('fMemo').value = rec ? (rec.memo || '') : '';
-    document.getElementById('fQuoteCounter').textContent = `${(rec?.quote || '').length}/34`;
-
-    renderFormUI();
-    openModal('recordModal');
-  }
-
-  function renderFormUI() {
-    const cat = state.form.category;
-
-    document.getElementById('formCatPills').innerHTML = CATEGORIES.filter(c => c.id !== 'all').map(c =>
-      `<button type="button" class="choice-pill ${cat === c.id ? 'active' : ''}" data-fcat="${c.id}">${c.label}</button>`
-    ).join('');
-
-    const totalWrap = document.getElementById('fTotalWrap');
-    if (cat === 'drama' || cat === 'book') {
-      totalWrap.classList.remove('hidden');
-      document.getElementById('fTotalLabel').textContent = cat === 'drama' ? '전체 화수' : '전체 페이지';
-    } else {
-      totalWrap.classList.add('hidden');
-    }
-
-    const venueLabel = document.getElementById('fVenueLabel');
-    if (cat === 'movie' || cat === 'drama') {
-      venueLabel.textContent = '관람처 선택 (영화관 / OTT)';
-      document.getElementById('fVenuePills').innerHTML = `
-        <div class="venue-row">
-          <span class="venue-group-label">영화관</span>
-          ${THEATERS.map(v => `<button type="button" class="choice-pill ${state.form.venue === v ? 'active' : ''}" data-fvenue="${v}">${v}</button>`).join('')}
+          <div id="themeGrid" class="modern-theme-list"></div>
         </div>
-        <div class="venue-row">
-          <span class="venue-group-label ott">OTT</span>
-          ${OTTS.map(v => `<button type="button" class="choice-pill ${state.form.venue === v ? 'active' : ''}" data-fvenue="${v}">${v}</button>`).join('')}
-          <button type="button" class="choice-pill ${state.form.venue === '__custom__' ? 'active' : ''}" data-fvenue="__custom__">+ 직접 입력</button>
+
+        <div id="tasteStampbookSection">
+          <div id="stampSummaryRow" class="stamp-summary-row"></div>
+          <div id="stampbookList"></div>
         </div>
-      `;
-    } else if (cat === 'game') {
-      venueLabel.textContent = '플랫폼 선택';
-      document.getElementById('fVenuePills').innerHTML = `
-        <div class="venue-row">
-          ${GAME_PLATFORMS.map(v => `<button type="button" class="choice-pill ${state.form.venue === v ? 'active' : ''}" data-fvenue="${v}">${v}</button>`).join('')}
-          <button type="button" class="choice-pill ${state.form.venue === '__custom__' ? 'active' : ''}" data-fvenue="__custom__">+ 직접 입력</button>
+      </section>
+    </main>
+
+    <!-- FLOATING MINI MUSIC BAR -->
+    <div id="miniPlayerBar" class="mini-player-bar">
+      <div class="mini-player-accent"></div>
+      <div class="mini-player-inner">
+        <div id="miniPlayerThumb" class="mini-player-thumb" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18V5l12-2v13"></path>
+            <circle cx="6" cy="18" r="3"></circle>
+            <circle cx="18" cy="16" r="3"></circle>
+          </svg>
         </div>
-      `;
-    } else {
-      venueLabel.textContent = '도서 형태 / 플랫폼';
-      document.getElementById('fVenuePills').innerHTML = `
-        <div class="venue-row">
-          ${BOOK_PLATFORMS.map(v => `<button type="button" class="choice-pill ${state.form.venue === v ? 'active' : ''}" data-fvenue="${v}">${v}</button>`).join('')}
-          <button type="button" class="choice-pill ${state.form.venue === '__custom__' ? 'active' : ''}" data-fvenue="__custom__">+ 직접 입력</button>
+        <div id="miniPlayerMeta" class="mini-player-meta">
+          <div id="miniPlayerTitle" class="mini-player-title">OST 제목</div>
+          <div id="miniPlayerSub" class="mini-player-sub">작품명 OST</div>
         </div>
-      `;
-    }
-    document.getElementById('fVenueCustom').classList.toggle('hidden', state.form.venue !== '__custom__');
+        <div class="mini-player-controls">
+          <button type="button" id="miniToggleBtn" class="mini-ctrl-btn" aria-label="재생/일시정지"></button>
+          <button type="button" id="miniCloseBtn" class="mini-ctrl-btn" aria-label="닫기">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
 
-    document.getElementById('fMovieDramaScores').classList.toggle('hidden', !(cat === 'movie' || cat === 'drama'));
-    document.getElementById('fGameScores').classList.toggle('hidden', cat !== 'game');
-    document.getElementById('fBookScores').classList.toggle('hidden', cat !== 'book');
+    <!-- BOTTOM STICKY 3-TAB NAV -->
+    <nav class="bottom-nav">
+      <button type="button" class="nav-item active" data-tab="home">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 10.5L12 3l9 7.5"></path>
+          <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"></path>
+        </svg>
+        홈
+      </button>
+      <button type="button" class="nav-item" data-tab="stats">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="20" x2="18" y2="10"></line>
+          <line x1="12" y1="20" x2="12" y2="4"></line>
+          <line x1="6" y1="20" x2="6" y2="14"></line>
+        </svg>
+        통계
+      </button>
+      <button type="button" class="nav-item" data-tab="taste">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+          <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+          <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+          <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+        </svg>
+        취향보드
+      </button>
+    </nav>
+  </div>
 
-    document.getElementById('fSentimentPills').innerHTML = SENTIMENTS.map(s =>
-      `<button type="button" class="choice-pill ${state.form.sentiment === s.id ? 'active' : ''}" data-fsent="${s.id}">${s.label}</button>`
-    ).join('');
+  <!-- MODAL 1: ADD / EDIT RECORD -->
+  <div id="recordModal" class="modal-backdrop hidden">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <span id="recordModalTitle" class="sheet-title">새 취미 기록하기</span>
+        <button type="button" class="sheet-close" data-close="recordModal">✕</button>
+      </div>
+      <div class="sheet-body">
+        <div>
+          <div class="field-label">분야</div>
+          <div id="formCatPills" class="pill-wrap"></div>
+        </div>
 
-    let extraHtml = '';
-    if (cat === 'book') {
-      extraHtml += `<button type="button" class="choice-pill ${state.form.filmAdapt ? 'active' : ''}" data-fextra="filmAdapt">🎬 영화화</button>`;
-    } else {
-      extraHtml += `<button type="button" class="choice-pill ${state.form.ost ? 'active' : ''}" data-fextra="ost">🎧 귀호강</button>`;
-    }
-    extraHtml += `<button type="button" class="choice-pill ${state.form.series ? 'active' : ''}" data-fextra="series">🔗 시리즈</button>`;
-    if (cat === 'movie') {
-      extraHtml += `<button type="button" class="choice-pill ${state.form.perk ? 'active' : ''}" data-fextra="perk">🖼️ 특전 보유</button>`;
-    }
-    document.getElementById('fExtraPills').innerHTML = extraHtml;
-    document.getElementById('fOstBox').classList.toggle('hidden', !(cat !== 'book' && state.form.ost));
+        <div class="two-col">
+          <div>
+            <div class="field-label">제목 *</div>
+            <input type="text" id="fTitle" class="text-input" placeholder="작품 제목" />
+          </div>
+          <div>
+            <div class="field-label">감독·작가·개발사</div>
+            <input type="text" id="fCreator" class="text-input" placeholder="크리에이터" />
+          </div>
+        </div>
 
-    updateLiveScore();
-  }
+        <div class="two-col">
+          <div>
+            <div class="field-label">날짜</div>
+            <input type="date" id="fDate" class="text-input" />
+          </div>
+          <div id="fTotalWrap" class="hidden">
+            <div id="fTotalLabel" class="field-label">전체 화수</div>
+            <input type="number" id="fTotal" class="text-input" min="1" placeholder="10" />
+          </div>
+        </div>
 
-  function updateLiveScore() {
-    const my = Number(document.getElementById('fMyRating').value) || 0;
-    document.getElementById('fMyRatingVal').textContent = my > 0 ? `★ ${my.toFixed(1)}` : '★ 미평가';
-    const cat = state.form.category;
-    const temp = {
-      category: cat,
-      myRating: my,
-      rt: cat === 'movie' || cat === 'drama' ? document.getElementById('fRt').value : null,
-      meta: cat === 'game' ? document.getElementById('fMetaGame').value : (cat === 'movie' || cat === 'drama' ? document.getElementById('fMeta').value : null),
-      aladin: cat === 'book' ? document.getElementById('fAladin').value : null
-    };
-    document.getElementById('fLiveScore').textContent = calcScore(temp) || '-';
-  }
+        <div id="fVenueSection">
+          <div id="fVenueLabel" class="field-label">관람처 선택 (영화관 / OTT)</div>
+          <div id="fVenuePills" class="venue-rows"></div>
+          <input type="text" id="fVenueCustom" class="text-input hidden" style="margin-top:8px;" placeholder="관람처 직접 입력" />
+        </div>
 
-  function saveRecordFromForm() {
-    const title = document.getElementById('fTitle').value.trim();
-    const review = document.getElementById('fReview').value.trim();
-    if (!title) { showToast('작품 제목을 입력해 주세요.'); return; }
-    if (!review) { showToast('한 줄 평을 입력해 주세요.'); return; }
+        <div class="rating-box">
+          <div class="field-label" style="margin-bottom:0;">
+            <span>내 평점 (0 = 미평가)</span>
+            <span id="fMyRatingVal" style="color:#D97706;font-size:13px;">★ 4.0</span>
+          </div>
+          <input type="range" id="fMyRating" class="range-slider" min="0" max="5" step="0.1" value="4.0" />
 
-    const cat = state.form.category;
-    const existing = state.editingId ? state.records.find(r => r.id === state.editingId) : null;
-    const venue = state.form.venue === '__custom__'
-      ? document.getElementById('fVenueCustom').value.trim()
-      : (state.form.venue || (cat === 'game' ? 'Steam' : cat === 'book' ? '종이책' : 'CGV'));
-
-    const total = (cat === 'drama' || cat === 'book') ? Math.max(1, Number(document.getElementById('fTotal').value) || (cat === 'drama' ? 10 : 300)) : 0;
-    const data = {
-      id: existing ? existing.id : 'r_' + Date.now(),
-      category: cat,
-      status: existing ? existing.status : 'done',
-      title,
-      creator: document.getElementById('fCreator').value.trim(),
-      date: document.getElementById('fDate').value || '2026-12-31',
-      venue,
-      myRating: Number(document.getElementById('fMyRating').value) || 0,
-      rt: (cat === 'movie' || cat === 'drama') && document.getElementById('fRt').value !== '' ? Number(document.getElementById('fRt').value) : null,
-      meta: cat === 'game'
-        ? (document.getElementById('fMetaGame').value !== '' ? Number(document.getElementById('fMetaGame').value) : null)
-        : ((cat === 'movie' || cat === 'drama') && document.getElementById('fMeta').value !== '' ? Number(document.getElementById('fMeta').value) : null),
-      aladin: cat === 'book' && document.getElementById('fAladin').value !== '' ? Number(document.getElementById('fAladin').value) : null,
-      sentiment: state.form.sentiment,
-      ost: cat !== 'book' && state.form.ost,
-      filmAdapt: cat === 'book' && state.form.filmAdapt,
-      series: state.form.series,
-      perk: cat === 'movie' && state.form.perk,
-      ostTitle: cat !== 'book' && state.form.ost ? document.getElementById('fOstTitle').value.trim() : '',
-      ostUrl: cat !== 'book' && state.form.ost ? document.getElementById('fOstUrl').value.trim() : '',
-      review,
-      quote: document.getElementById('fQuote').value.trim().slice(0, 34),
-      memo: document.getElementById('fMemo').value.trim(),
-      progress: existing ? existing.progress : (cat === 'drama' ? 1 : 0),
-      total
-    };
-    data.theme = classifyTheme(data);
-
-    if (existing) {
-      const idx = state.records.findIndex(r => r.id === existing.id);
-      state.records[idx] = data;
-      showToast('기록이 수정되었습니다.');
-    } else {
-      state.records.unshift(data);
-      showToast(`저장 완료! [${data.theme}]에 자동 분류됨`);
-    }
-    saveRecords();
-    closeModal('recordModal');
-    evaluateStampbookChallenges(true);
-    renderAll();
-  }
-
-  /* ===== FILTER MODAL ===== */
-  function openFilterModal() {
-    state.tempFilter = {
-      category: state.category,
-      sort: state.sort,
-      year: state.year,
-      sentiment: state.sentiment,
-      extra: { ...state.extraFilters }
-    };
-    renderFilterModal();
-    openModal('filterModal');
-  }
-
-  function renderFilterModal() {
-    const tf = state.tempFilter;
-    document.getElementById('fltCatPills').innerHTML = CATEGORIES.map(c =>
-      `<button type="button" class="choice-pill ${tf.category === c.id ? 'active' : ''}" data-flt-cat="${c.id}">${c.label}</button>`
-    ).join('');
-
-    const sorts = [
-      { id: 'latest', label: '최신순' },
-      { id: 'score', label: '종합점수순' },
-      { id: 'myRating', label: '내 평점순' },
-      { id: 'title', label: '제목순' }
-    ];
-    document.getElementById('fltSortPills').innerHTML = sorts.map(s =>
-      `<button type="button" class="choice-pill ${tf.sort === s.id ? 'active' : ''}" data-flt-sort="${s.id}">${s.label}</button>`
-    ).join('');
-
-    const years = [{ id: 'all', label: '전체' }, { id: '2026', label: '2026' }, { id: '2025', label: '2025' }];
-    document.getElementById('fltYearPills').innerHTML = years.map(y =>
-      `<button type="button" class="choice-pill ${tf.year === y.id ? 'active' : ''}" data-flt-year="${y.id}">${y.label}</button>`
-    ).join('');
-
-    document.getElementById('fltSentPills').innerHTML = [
-      `<button type="button" class="choice-pill ${tf.sentiment === 'all' ? 'active' : ''}" data-flt-sent="all">전체</button>`,
-      ...SENTIMENTS.map(s => `<button type="button" class="choice-pill ${tf.sentiment === s.id ? 'active' : ''}" data-flt-sent="${s.id}">${s.label}</button>`)
-    ].join('');
-
-    const isBook = tf.category === 'book';
-    document.getElementById('fltExtraPills').innerHTML = `
-      ${isBook
-        ? `<button type="button" class="choice-pill ${tf.extra.filmAdapt ? 'active' : ''}" data-flt-extra="filmAdapt">🎬 영화화</button>`
-        : `<button type="button" class="choice-pill ${tf.extra.ost ? 'active' : ''}" data-flt-extra="ost">🎧 귀호강</button>`
-      }
-      <button type="button" class="choice-pill ${tf.extra.series ? 'active' : ''}" data-flt-extra="series">🔗 시리즈</button>
-      <button type="button" class="choice-pill ${tf.extra.perk ? 'active' : ''}" data-flt-extra="perk">🖼️ 특전 보유</button>
-    `;
-  }
-
-  /* ===== SETTINGS MODAL ===== */
-  function renderSettings() {
-    const bytes = new Blob([localStorage.getItem(STORAGE_KEY) || '']).size;
-    document.getElementById('storageUsageText').textContent = `${(bytes / 1024).toFixed(1)} KB (${state.records.length}개 기록)`;
-
-    const q = document.getElementById('settingsSearch').value.trim().toLowerCase();
-    const cat = document.getElementById('settingsCatFilter').value;
-    const list = state.records.filter(r => {
-      if (cat !== 'all' && r.category !== cat) return false;
-      if (q && !`${r.title} ${r.creator}`.toLowerCase().includes(q)) return false;
-      return true;
-    });
-
-    const el = document.getElementById('settingsList');
-    if (!list.length) {
-      el.innerHTML = `<div style="text-align:center;padding:24px;color:var(--text-muted);font-size:13px;">표시할 콘텐츠가 없습니다.</div>`;
-    } else {
-      el.innerHTML = list.map(r => {
-        const checked = state.settingsSelected.has(r.id);
-        const isConfirm = state.deleteConfirmId === r.id;
-        return `
-          <div class="settings-row">
-            <input type="checkbox" data-sel-id="${r.id}" ${checked ? 'checked' : ''} style="width:17px;height:17px;accent-color:var(--accent);" />
-            <div style="flex:1;min-width:0;">
-              <div style="font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(r.title)}</div>
-              <div style="font-size:11px;color:var(--text-muted);">${escapeHtml(r.creator || '-')} · ${r.date}</div>
+          <div id="fMovieDramaScores" class="two-col">
+            <div>
+              <div class="field-label">🍅 로튼토마토 %</div>
+              <input type="number" id="fRt" class="text-input" min="0" max="100" placeholder="0~100" />
             </div>
-            <button type="button" class="btn-danger ${isConfirm ? 'confirm' : ''}" data-del-id="${r.id}">
-              ${isConfirm ? '삭제 확인' : '삭제'}
-            </button>
+            <div>
+              <div class="field-label">Ⓜ️ 메타크리틱</div>
+              <input type="number" id="fMeta" class="text-input" min="0" max="100" placeholder="0~100" />
+            </div>
           </div>
-        `;
-      }).join('');
-    }
-    document.getElementById('deleteSelectedBtn').textContent = `선택 삭제 (${state.settingsSelected.size})`;
-  }
 
-  function renderAll() {
-    document.getElementById('viewHome').classList.toggle('hidden', state.tab !== 'home');
-    document.getElementById('viewStats').classList.toggle('hidden', state.tab !== 'stats');
-    document.getElementById('viewTaste').classList.toggle('hidden', state.tab !== 'taste');
-    document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.tab === state.tab));
+          <div id="fGameScores" class="hidden">
+            <div class="field-label">Ⓜ️ 메타크리틱</div>
+            <input type="number" id="fMetaGame" class="text-input" min="0" max="100" placeholder="0~100" />
+          </div>
 
-    if (state.tab === 'home') renderHome();
-    if (state.tab === 'stats') renderStats();
-    if (state.tab === 'taste') renderTasteBoard();
-  }
+          <div id="fBookScores" class="hidden">
+            <div class="field-label">📘 알라딘 평점 (0~10)</div>
+            <div style="display:flex;gap:8px;">
+              <input type="number" id="fAladin" class="text-input" min="0" max="10" step="0.1" placeholder="예: 9.4" />
+              <button type="button" id="aladinLookupBtn" class="aladin-btn">🔍 알라딘 평점 조회</button>
+            </div>
+          </div>
 
-  /* ===== EVENT LISTENERS ===== */
-  function bindEvents() {
-    document.getElementById('themeToggleBtn').addEventListener('click', () => {
-      applyTheme(!document.body.classList.contains('dark'));
-    });
-    document.getElementById('openAddBtn').addEventListener('click', () => openRecordModal(null));
-    document.getElementById('openSettingsBtn').addEventListener('click', () => {
-      state.settingsSelected.clear();
-      state.deleteConfirmId = null;
-      const keyInput = document.getElementById('geminiApiKeyInput');
-      if (keyInput) keyInput.value = getGeminiApiKey();
-      updateAiEngineBadge();
-      renderSettings();
-      openModal('settingsModal');
-    });
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;padding-top:4px;border-top:1px solid var(--border);">
+            <span style="color:var(--text-muted);">실시간 예상 점수</span>
+            <span id="fLiveScore" style="color:#10B981;font-size:14px;font-weight:900;">80</span>
+          </div>
+        </div>
 
-    document.querySelectorAll('.nav-item').forEach(btn => {
-      btn.addEventListener('click', () => {
-        state.tab = btn.dataset.tab;
-        renderAll();
-      });
-    });
+        <div>
+          <div class="field-label">감상 평가</div>
+          <div id="fSentimentPills" class="pill-wrap"></div>
+        </div>
 
-    document.getElementById('catRow').addEventListener('click', e => {
-      const btn = e.target.closest('[data-cat]');
-      if (!btn) return;
-      state.category = btn.dataset.cat;
-      renderHome();
-    });
-    document.getElementById('statusBar').addEventListener('click', e => {
-      const btn = e.target.closest('[data-st]');
-      if (!btn) return;
-      state.status = btn.dataset.st;
-      renderHome();
-    });
-    document.getElementById('searchInput').addEventListener('input', e => {
-      state.search = e.target.value;
-      renderHome();
-    });
-    document.getElementById('openFilterBtn').addEventListener('click', openFilterModal);
+        <div>
+          <div class="field-label">추가 태그 (중복 선택)</div>
+          <div id="fExtraPills" class="pill-wrap"></div>
+        </div>
 
-    document.getElementById('cardGrid').addEventListener('click', e => {
-      const actionBtn = e.target.closest('[data-action]');
-      if (actionBtn) {
-        e.stopPropagation();
-        const act = actionBtn.dataset.action;
-        const id = actionBtn.dataset.id;
-        const rec = state.records.find(r => r.id === id);
-        if (!rec) return;
+        <div id="fOstBox" class="ost-input-box hidden">
+          <div class="field-label" style="margin-bottom:0;color:var(--accent-text);">
+            <span>🎵 대표 OST (유튜브 링크 · 선택)</span>
+            <button type="button" id="ostYtSearchBtn" style="font-size:11.5px;font-weight:800;color:var(--accent);">🔍 유튜브 검색</button>
+          </div>
+          <input type="text" id="fOstTitle" class="text-input" placeholder="OST 곡 제목 (예: Can You Hear The Music)" />
+          <input type="url" id="fOstUrl" class="text-input" placeholder="https://youtu.be/... 또는 유튜브 URL" />
+        </div>
 
-        if (act === 'cycleStatus') {
-          const order = ['wish', 'in_progress', 'done', 'drop'];
-          const prev = rec.status;
-          const next = order[(order.indexOf(prev) + 1) % order.length];
-          rec.status = next;
-          if (next === 'in_progress' && (prev === 'done' || prev === 'wish' || prev === 'drop')) {
-            if (rec.category === 'drama') rec.progress = 1;
-            if (rec.category === 'book') rec.progress = 0;
-          }
-          saveRecords();
-          if (next === 'done') evaluateStampbookChallenges(true);
-          renderHome();
-          showToast(`상태 변경: ${getStatusLabel(rec)}`);
-        } else if (act === 'start') {
-          rec.status = 'in_progress';
-          if (rec.category === 'drama') rec.progress = 1;
-          if (rec.category === 'book') rec.progress = 0;
-          saveRecords();
-          renderHome();
-          showToast(`'${rec.title}' 시작!`);
-        } else if (act === 'incDrama') {
-          const total = Math.max(1, Number(rec.total) || 10);
-          rec.progress = Math.min(total, (Number(rec.progress) || 0) + 1);
-          if (rec.progress >= total) {
-            rec.status = 'done';
-            showToast(`🎉 '${rec.title}' 완주 완료!`);
-            evaluateStampbookChallenges(true);
-          } else {
-            showToast(`${rec.progress}/${total}화 시청 완료`);
-          }
-          saveRecords();
-          renderHome();
-        } else if (act === 'editBookPage') {
-          state.pageId = rec.id;
-          document.getElementById('pageModalTitle').textContent = rec.title;
-          document.getElementById('pCurrent').value = rec.progress || 0;
-          document.getElementById('pTotal').value = rec.total || 300;
-          openModal('pageModal');
-        } else if (act === 'perk') {
-          rec.perk = !rec.perk;
-          saveRecords();
-          renderHome();
-          showToast(rec.perk ? '🖼️ 특전 보유로 표시됨' : '특전 보유 해제');
-        } else if (act === 'ost') {
-          playOst(rec.id);
-        } else if (act === 'openMemo') {
-          state.memoId = rec.id;
-          document.getElementById('memoModalTitle').textContent = rec.title;
-          document.getElementById('memoModalSub').textContent = `${rec.creator || ''} · ${rec.venue || ''}`;
-          document.getElementById('memoReviewPreview').textContent = rec.review || '등록된 한 줄 평이 없습니다.';
-          document.getElementById('memoTextarea').value = rec.memo || '';
-          openModal('memoModal');
-        }
-        return;
-      }
+        <div>
+          <div class="field-label">한 줄 평 *</div>
+          <input type="text" id="fReview" class="text-input" placeholder="작품에 대한 솔직한 한 줄 감상" />
+        </div>
 
-      const scene = e.target.closest('[data-flip-id]');
-      if (scene) {
-        const id = scene.dataset.flipId;
-        if (state.flippedIds.has(id)) state.flippedIds.delete(id);
-        else state.flippedIds.add(id);
-        scene.querySelector('.flip-card').classList.toggle('flipped', state.flippedIds.has(id));
-      }
-    });
+        <div>
+          <div class="field-label">
+            <span>인생 대사 (선택)</span>
+            <span id="fQuoteCounter" style="font-size:11px;color:var(--text-muted);">0/34</span>
+          </div>
+          <input type="text" id="fQuote" class="text-input" maxlength="34" placeholder="기억에 남는 대사나 문장 (최대 34자)" />
+        </div>
 
-    document.getElementById('memoSaveBtn').addEventListener('click', () => {
-      const rec = state.records.find(r => r.id === state.memoId);
-      if (rec) {
-        rec.memo = document.getElementById('memoTextarea').value.trim();
-        saveRecords();
-        showToast('상세 메모가 저장되었습니다.');
-      }
-      closeModal('memoModal');
-    });
-    document.getElementById('memoEditFullBtn').addEventListener('click', () => {
-      const id = state.memoId;
-      closeModal('memoModal');
-      openRecordModal(id);
-    });
+        <div>
+          <div class="field-label">상세 메모</div>
+          <textarea id="fMemo" class="textarea-input" placeholder="자유롭게 감상이나 메모를 남겨보세요."></textarea>
+        </div>
+      </div>
+      <div class="sheet-footer">
+        <button type="button" class="btn-secondary" data-close="recordModal">취소</button>
+        <button type="button" id="saveRecordBtn" class="btn-primary">저장하기</button>
+      </div>
+    </div>
+  </div>
 
-    document.getElementById('savePageBtn').addEventListener('click', () => {
-      const rec = state.records.find(r => r.id === state.pageId);
-      if (rec) {
-        const total = Math.max(1, Number(document.getElementById('pTotal').value) || 300);
-        const cur = Math.max(0, Math.min(total, Number(document.getElementById('pCurrent').value) || 0));
-        rec.total = total;
-        rec.progress = cur;
-        if (cur >= total) {
-          rec.status = 'done';
-          showToast(`🎉 '${rec.title}' 완독 완료!`);
-          evaluateStampbookChallenges(true);
-        } else {
-          showToast(`${cur}/${total}p 업데이트 완료`);
-        }
-        saveRecords();
-        renderHome();
-      }
-      closeModal('pageModal');
-    });
+  <!-- MODAL 2: DETAIL MEMO -->
+  <div id="memoModal" class="modal-backdrop center hidden">
+    <div class="sheet">
+      <div class="sheet-header">
+        <div>
+          <div id="memoModalTitle" class="sheet-title">작품명</div>
+          <div id="memoModalSub" style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">메타 정보</div>
+        </div>
+        <button type="button" class="sheet-close" data-close="memoModal">✕</button>
+      </div>
+      <div class="sheet-body">
+        <div id="memoReviewPreview" style="background:var(--bg-review);border:1px solid var(--border-review);padding:10px 12px;border-radius:12px;font-size:12.5px;line-height:1.5;"></div>
+        <div>
+          <div class="field-label">상세 메모 (바로 수정 가능)</div>
+          <textarea id="memoTextarea" class="textarea-input" style="min-height:120px;" placeholder="상세 메모를 입력하세요..."></textarea>
+        </div>
+      </div>
+      <div class="sheet-footer">
+        <button type="button" id="memoEditFullBtn" class="btn-secondary">정보 수정</button>
+        <button type="button" id="memoSaveBtn" class="btn-primary">메모 저장</button>
+      </div>
+    </div>
+  </div>
 
-    document.getElementById('formCatPills').addEventListener('click', e => {
-      const btn = e.target.closest('[data-fcat]');
-      if (!btn) return;
-      state.form.category = btn.dataset.fcat;
-      renderFormUI();
-    });
-    document.getElementById('fVenuePills').addEventListener('click', e => {
-      const btn = e.target.closest('[data-fvenue]');
-      if (!btn) return;
-      state.form.venue = btn.dataset.fvenue;
-      renderFormUI();
-    });
-    document.getElementById('fSentimentPills').addEventListener('click', e => {
-      const btn = e.target.closest('[data-fsent]');
-      if (!btn) return;
-      state.form.sentiment = state.form.sentiment === btn.dataset.fsent ? '' : btn.dataset.fsent;
-      renderFormUI();
-    });
-    document.getElementById('fExtraPills').addEventListener('click', e => {
-      const btn = e.target.closest('[data-fextra]');
-      if (!btn) return;
-      const k = btn.dataset.fextra;
-      state.form[k] = !state.form[k];
-      renderFormUI();
-    });
-    ['fMyRating', 'fRt', 'fMeta', 'fMetaGame', 'fAladin'].forEach(id => {
-      document.getElementById(id).addEventListener('input', updateLiveScore);
-    });
-    document.getElementById('fQuote').addEventListener('input', e => {
-      document.getElementById('fQuoteCounter').textContent = `${e.target.value.length}/34`;
-    });
-    document.getElementById('aladinLookupBtn').addEventListener('click', () => {
-      const title = document.getElementById('fTitle').value.trim();
-      const presets = { '프로젝트 헤일메리': 9.6, '마션': 9.4, '삼체': 9.2, '소년이 온다': 9.8 };
-      const score = presets[title] || Number((8.6 + Math.random() * 1.1).toFixed(1));
-      document.getElementById('fAladin').value = score;
-      updateLiveScore();
-      showToast(`📘 알라딘 평점 ${score} 자동 입력됨`);
-    });
-    document.getElementById('ostYtSearchBtn').addEventListener('click', () => {
-      const q = `${document.getElementById('fTitle').value.trim()} OST`;
-      window.open(`https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`, '_blank', 'noopener');
-    });
-    document.getElementById('saveRecordBtn').addEventListener('click', saveRecordFromForm);
+  <!-- MODAL 3: BOOK PAGE PROGRESS -->
+  <div id="pageModal" class="modal-backdrop center hidden">
+    <div class="sheet">
+      <div class="sheet-header">
+        <span id="pageModalTitle" class="sheet-title">독서 진행률</span>
+        <button type="button" class="sheet-close" data-close="pageModal">✕</button>
+      </div>
+      <div class="sheet-body">
+        <div class="two-col">
+          <div>
+            <div class="field-label">현재 페이지 (p)</div>
+            <input type="number" id="pCurrent" class="text-input" min="0" />
+          </div>
+          <div>
+            <div class="field-label">전체 페이지 (p)</div>
+            <input type="number" id="pTotal" class="text-input" min="1" />
+          </div>
+        </div>
+      </div>
+      <div class="sheet-footer">
+        <button type="button" class="btn-secondary" data-close="pageModal">취소</button>
+        <button type="button" id="savePageBtn" class="btn-primary">업데이트</button>
+      </div>
+    </div>
+  </div>
 
-    document.getElementById('filterModal').addEventListener('click', e => {
-      const c = e.target.closest('[data-flt-cat]');
-      if (c) { state.tempFilter.category = c.dataset.fltCat; renderFilterModal(); return; }
-      const s = e.target.closest('[data-flt-sort]');
-      if (s) { state.tempFilter.sort = s.dataset.fltSort; renderFilterModal(); return; }
-      const y = e.target.closest('[data-flt-year]');
-      if (y) { state.tempFilter.year = y.dataset.fltYear; renderFilterModal(); return; }
-      const se = e.target.closest('[data-flt-sent]');
-      if (se) { state.tempFilter.sentiment = se.dataset.fltSent; renderFilterModal(); return; }
-      const ex = e.target.closest('[data-flt-extra]');
-      if (ex) {
-        const k = ex.dataset.fltExtra;
-        state.tempFilter.extra[k] = !state.tempFilter.extra[k];
-        renderFilterModal();
-      }
-    });
-    document.getElementById('resetFilterBtn').addEventListener('click', () => {
-      state.tempFilter = {
-        category: 'all', sort: 'latest', year: 'all', sentiment: 'all',
-        extra: { ost: false, filmAdapt: false, series: false, perk: false }
-      };
-      renderFilterModal();
-    });
-    document.getElementById('applyFilterBtn').addEventListener('click', () => {
-      state.category = state.tempFilter.category;
-      state.sort = state.tempFilter.sort;
-      state.year = state.tempFilter.year;
-      state.sentiment = state.tempFilter.sentiment;
-      state.extraFilters = { ...state.tempFilter.extra };
-      closeModal('filterModal');
-      renderHome();
-    });
+  <!-- MODAL 4: FILTER SHEET -->
+  <div id="filterModal" class="modal-backdrop hidden">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <span class="sheet-title">상세 필터 및 정렬</span>
+        <button type="button" class="sheet-close" data-close="filterModal">✕</button>
+      </div>
+      <div class="sheet-body">
+        <div>
+          <div class="field-label">분야</div>
+          <div id="fltCatPills" class="pill-wrap"></div>
+        </div>
+        <div>
+          <div class="field-label">정렬</div>
+          <div id="fltSortPills" class="pill-wrap"></div>
+        </div>
+        <div>
+          <div class="field-label">연도</div>
+          <div id="fltYearPills" class="pill-wrap"></div>
+        </div>
+        <div>
+          <div class="field-label">감상 평가</div>
+          <div id="fltSentPills" class="pill-wrap"></div>
+        </div>
+        <div>
+          <div class="field-label">추가 필터 (중복)</div>
+          <div id="fltExtraPills" class="pill-wrap"></div>
+        </div>
+      </div>
+      <div class="sheet-footer">
+        <button type="button" id="resetFilterBtn" class="btn-secondary">초기화</button>
+        <button type="button" id="applyFilterBtn" class="btn-primary">적용하기</button>
+      </div>
+    </div>
+  </div>
 
-    document.getElementById('miniPlayerMeta').addEventListener('click', () => {
-      state.ostExpanded = true;
-      renderOstPlayer();
-    });
-    document.getElementById('miniToggleBtn').addEventListener('click', () => {
-      state.ostIsPlaying = !state.ostIsPlaying;
-      renderOstPlayer();
-      renderHome();
-    });
-    document.getElementById('miniCloseBtn').addEventListener('click', () => {
-      state.ostActiveId = null;
-      state.ostIsPlaying = false;
-      state.ostExpanded = false;
-      renderOstPlayer();
-      renderHome();
-    });
-    document.getElementById('ostMinimizeBtn').addEventListener('click', () => {
-      state.ostExpanded = false;
-      renderOstPlayer();
-    });
-    document.getElementById('ostModalCloseBtn').addEventListener('click', () => {
-      state.ostExpanded = false;
-      renderOstPlayer();
-    });
-    document.getElementById('ostOpenYtBtn').addEventListener('click', () => {
-      const rec = state.records.find(r => r.id === state.ostActiveId);
-      if (!rec) return;
-      const url = rec.ostUrl || `https://www.youtube.com/results?search_query=${encodeURIComponent(rec.title + ' OST')}`;
-      window.open(url, '_blank', 'noopener');
-    });
+  <!-- MODAL 5: EXPANDED OST PLAYER -->
+  <div id="ostModal" class="modal-backdrop hidden">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <span id="ostModalHeader" class="sheet-title">🎧 지금 재생 중</span>
+        <button type="button" id="ostModalCloseBtn" class="sheet-close">✕</button>
+      </div>
+      <div class="sheet-body">
+        <div id="ostVideoWrap" class="ost-video-wrap hidden">
+          <iframe id="ostIframe" src="" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+        </div>
+        <div id="ostNoLinkBox" class="ost-empty-box hidden">
+          등록된 유튜브 OST 링크가 없습니다.<br />아래 버튼으로 유튜브에서 바로 검색해 보세요.
+        </div>
+        <div style="text-align:center;">
+          <div id="ostTrackName" style="font-size:15.5px;font-weight:800;"></div>
+          <div id="ostTrackSub" style="font-size:12px;color:var(--text-muted);margin-top:3px;"></div>
+        </div>
+      </div>
+      <div class="sheet-footer">
+        <button type="button" id="ostOpenYtBtn" class="btn-secondary">유튜브에서 열기</button>
+        <button type="button" id="ostMinimizeBtn" class="btn-primary">미니 모드로 접기</button>
+      </div>
+    </div>
+  </div>
 
-    // Stats Subtabs & Interactions
-    document.querySelectorAll('.subtab-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        state.statsSubtab = btn.dataset.subtab;
-        renderStats();
-      });
-    });
-    document.getElementById('statsContent').addEventListener('click', e => {
-      const periodPill = e.target.closest('[data-period]');
-      if (periodPill) {
-        state.statsPeriod = periodPill.dataset.period;
-        renderStats();
-        return;
-      }
-      const trophyBtn = e.target.closest('[data-trophy-cert]');
-      if (trophyBtn) {
-        const ch = evaluateStampbookChallenges(false).find(item => item.id === trophyBtn.dataset.trophyCert);
-        const serial = Number(trophyBtn.dataset.trophySerial) || 1;
-        if (ch) openCertModal(ch, serial);
-        return;
-      }
-      const creatorCard = e.target.closest('[data-creator]');
-      if (creatorCard) {
-        openCreatorDossier(creatorCard.dataset.creator);
-      }
-    });
+  <!-- MODAL 6: SETTINGS & CONTENT MANAGEMENT -->
+  <div id="settingsModal" class="modal-backdrop hidden">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <span class="sheet-title">⚙️ 설정 및 콘텐츠 관리</span>
+        <button type="button" class="sheet-close" data-close="settingsModal">✕</button>
+      </div>
+      <div class="sheet-body">
+        <div style="background:var(--accent-soft);border:1px solid rgba(79,70,229,0.22);border-radius:14px;padding:12px 13px;display:flex;flex-direction:column;gap:8px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:12.5px;font-weight:800;color:var(--accent-text);">🤖 Gemini AI 연동 (취향 테마 분석)</span>
+            <span id="geminiKeyStatus" style="font-size:11px;font-weight:800;color:var(--text-muted);">미설정</span>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <input type="password" id="geminiApiKeyInput" class="text-input" style="background:var(--bg-card);height:38px;font-size:12.5px;" placeholder="AIza... Gemini API 키 입력" />
+            <button type="button" id="saveGeminiKeyBtn" class="aladin-btn" style="height:38px;padding:0 13px;background:var(--accent);">저장</button>
+          </div>
+          <div style="font-size:11px;color:var(--text-muted);line-height:1.4;">API 키를 저장하면 내 기록 전체를 Gemini AI가 직접 분석해 맞춤형 취향 테마와 분야별 추천작을 생성합니다.</div>
+        </div>
 
-    // Taste Board Subtabs & Stampbook Interactions
-    document.querySelectorAll('[data-taste-subtab]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        state.tasteSubtab = btn.dataset.tasteSubtab;
-        renderTasteBoard();
-      });
-    });
-    document.getElementById('stampSummaryRow').addEventListener('click', e => {
-      if (e.target.closest('#goTrophyTabBtn')) {
-        state.tab = 'stats';
-        state.statsSubtab = 'trophies';
-        renderAll();
-      }
-    });
-    document.getElementById('stampbookList').addEventListener('click', e => {
-      const hiddenLocked = e.target.closest('[data-hidden-locked]');
-      if (hiddenLocked) {
-        showToast('관람완료시 해금됩니다');
-        return;
-      }
+        <div style="background:var(--bg-soft);border-radius:12px;padding:11px 13px;display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div style="font-size:12px;font-weight:700;color:var(--text-muted);">로컬 저장소 사용량</div>
+            <div id="storageUsageText" style="font-size:15px;font-weight:800;margin-top:2px;">0 KB</div>
+          </div>
+          <button type="button" id="restoreSampleBtn" class="choice-pill" style="font-size:11.5px;">샘플 데이터 복원</button>
+        </div>
 
-      const unwishSlot = e.target.closest('[data-stamp-unwish-title]');
-      if (unwishSlot) {
-        const title = unwishSlot.dataset.stampUnwishTitle;
-        const key = normalizeTitleKey(title);
-        const beforeLen = state.records.length;
-        state.records = state.records.filter(r => !(r.status === 'wish' && normalizeTitleKey(r.title) === key));
-        if (state.records.length !== beforeLen) {
-          saveRecords();
-          renderTasteBoard();
-          showToast('위시리스트에서 취소되었습니다');
-        }
-        return;
-      }
+        <div class="search-row" style="margin-top:0;">
+          <div class="search-box">
+            <input type="text" id="settingsSearch" placeholder="관리할 작품 검색..." />
+          </div>
+          <select id="settingsCatFilter" class="text-input" style="width:94px;padding:0 8px;height:40px;">
+            <option value="all">전체</option>
+            <option value="movie">영화</option>
+            <option value="drama">드라마</option>
+            <option value="game">게임</option>
+            <option value="book">책</option>
+          </select>
+        </div>
 
-      const wishSlot = e.target.closest('[data-stamp-wish-title]');
-      if (!wishSlot) return;
-      const title = wishSlot.dataset.stampWishTitle;
-      const rawCat = wishSlot.dataset.stampWishCat;
-      const existing = state.records.find(r => normalizeTitleKey(r.title) === normalizeTitleKey(title));
-      if (existing) return;
+        <div id="settingsList" style="max-height:290px;overflow-y:auto;"></div>
+      </div>
+      <div class="sheet-footer">
+        <button type="button" id="deleteSelectedBtn" class="btn-secondary" style="color:#DC2626;">선택 삭제 (0)</button>
+        <button type="button" class="btn-primary" data-close="settingsModal">완료</button>
+      </div>
+    </div>
+  </div>
 
-      const catMap = { '영화': 'movie', '드라마': 'drama', '게임': 'game', '책': 'book' };
-      const cat = catMap[rawCat] || 'movie';
-      const today = new Date().toISOString().slice(0, 10);
-      const newRec = {
-        id: 'r_' + Date.now(),
-        category: cat,
-        status: 'wish',
-        title,
-        creator: '',
-        date: today,
-        venue: cat === 'game' ? 'Steam' : (cat === 'book' ? '종이책' : 'CGV'),
-        myRating: 0,
-        rt: null,
-        meta: null,
-        aladin: null,
-        sentiment: '',
-        ost: false,
-        series: true,
-        perk: false,
-        filmAdapt: false,
-        ostTitle: '',
-        ostUrl: '',
-        review: '스탬프북에서 담은 예정 작품',
-        quote: '',
-        memo: '',
-        progress: 0,
-        total: cat === 'drama' ? 10 : (cat === 'book' ? 300 : 0)
-      };
-      newRec.theme = classifyTheme(newRec);
-      state.records.unshift(newRec);
-      saveRecords();
-      renderTasteBoard();
-      showToast('위시리스트 담기완료');
-    });
-    document.getElementById('downloadCertBtn').addEventListener('click', () => {
-      if (!state.currentCertChallenge) return;
-      const link = document.createElement('a');
-      link.download = `${state.currentCertChallenge.id}-original-ticket.png`;
-      link.href = document.getElementById('certCanvas').toDataURL('image/png');
-      link.click();
-      showToast('🎫 오리지널 티켓 이미지가 저장되었습니다.');
-    });
+  <!-- MODAL 7: AI THEME DETAIL & RECOMMENDATIONS -->
+  <div id="recModal" class="modal-backdrop hidden">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header" style="border-bottom:none;padding-bottom:6px;">
+        <div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span id="recThemePill" class="theme-detail-pill">유니버스</span>
+            <button type="button" id="recModalPinBtn" class="theme-pin-btn">📌 고정</button>
+          </div>
+          <div id="recModalTitle" class="sheet-title" style="font-size:18px;margin-top:6px;">테마 제목</div>
+        </div>
+        <button type="button" class="sheet-close" data-close="recModal">✕</button>
+      </div>
+      <div class="sheet-body" style="padding-top:6px;">
+        <div id="recAiInsight" class="theme-insight-box"></div>
+        <div class="theme-modal-tabs">
+          <button type="button" class="theme-modal-tab active" data-theme-modal-tab="recorded" id="tabRecordedBtn">내 기록한 작품</button>
+          <button type="button" class="theme-modal-tab" data-theme-modal-tab="recommended" id="tabRecommendedBtn">AI 추천 작품</button>
+        </div>
+        <div id="recModalBody" style="display:flex;flex-direction:column;gap:10px;"></div>
+      </div>
+      <div class="sheet-footer">
+        <button type="button" class="btn-primary" data-close="recModal">닫기</button>
+      </div>
+    </div>
+  </div>
 
-    document.getElementById('themeGrid').addEventListener('click', e => {
-      const pinBtn = e.target.closest('[data-pin-theme-id]');
-      if (pinBtn) {
-        e.stopPropagation();
-        togglePinTheme(pinBtn.dataset.pinThemeId);
-        return;
-      }
-      const card = e.target.closest('[data-theme-id]');
-      if (card) openRecModal(card.dataset.themeId);
-    });
-    document.getElementById('recModalPinBtn').addEventListener('click', () => {
-      if (state.activeThemeDetail) togglePinTheme(state.activeThemeDetail.id);
-    });
-    document.querySelectorAll('[data-theme-modal-tab]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        state.themeModalTab = btn.dataset.themeModalTab;
-        renderThemeDetailModal();
-      });
-    });
-    document.getElementById('recModalBody').addEventListener('click', e => {
-      const btn = e.target.closest('[data-rec-idx]');
-      if (!btn || btn.disabled || !state.activeThemeDetail) return;
-      const recs = enforceOnePerCategory(state.activeThemeDetail.recommendations);
-      const item = recs[Number(btn.dataset.recIdx)];
-      if (!item) return;
-      const newRec = {
-        id: 'r_' + Date.now(),
-        category: item.cat,
-        status: 'wish',
-        title: item.title,
-        creator: item.creator,
-        date: '2026-12-31',
-        venue: item.ott,
-        myRating: 0,
-        rt: item.rt ?? null,
-        meta: item.meta ?? null,
-        aladin: item.aladin ?? null,
-        sentiment: '',
-        ost: false,
-        series: false,
-        perk: false,
-        filmAdapt: false,
-        ostTitle: '',
-        ostUrl: '',
-        review: item.review,
-        quote: '',
-        memo: 'AI 취향보드 추천으로 위시리스트에 추가됨.',
-        progress: 0,
-        total: item.cat === 'drama' ? 10 : (item.cat === 'book' ? 350 : 0)
-      };
-      newRec.theme = classifyTheme(newRec);
-      state.records.unshift(newRec);
-      saveRecords();
-      btn.textContent = '담김 ✓';
-      btn.classList.add('added');
-      btn.disabled = true;
-      renderThemeDetailModal();
-      if (state.tab === 'taste') renderTasteBoard();
-      showToast('위시리스트 담기완료');
-    });
+  <!-- MODAL 8: CREATOR PROFILE DOSSIER -->
+  <div id="creatorModal" class="modal-backdrop center hidden">
+    <div class="sheet">
+      <div class="sheet-header">
+        <span class="sheet-title">프로필</span>
+        <button type="button" class="sheet-close" data-close="creatorModal">✕</button>
+      </div>
+      <div id="creatorModalBody" class="sheet-body"></div>
+      <div class="sheet-footer">
+        <button type="button" class="btn-primary" data-close="creatorModal">닫기</button>
+      </div>
+    </div>
+  </div>
 
-    document.getElementById('saveGeminiKeyBtn').addEventListener('click', () => {
-      const val = document.getElementById('geminiApiKeyInput').value.trim();
-      try {
-        if (val) localStorage.setItem(GEMINI_KEY_STORAGE, val);
-        else localStorage.removeItem(GEMINI_KEY_STORAGE);
-      } catch (e) {}
-      updateAiEngineBadge();
-      showToast(val ? '🤖 Gemini API 키가 저장되었습니다.' : 'Gemini API 키가 해제되었습니다.');
-      if (val) {
-        const today = getLocalTodayKey();
-        const savedDaily = loadDailyThemesState();
-        if (!savedDaily || savedDaily.geminiDate !== today) {
-          runDailyGeminiRefresh(today);
-        }
-      }
-    });
+  <!-- MODAL 9: 3D FLIP ORIGINAL TICKET CERTIFICATE -->
+  <div id="certModal" class="ticket-modal-backdrop hidden">
+    <div class="ticket-modal-header">
+      <div class="ticket-modal-title">🏆 완주 인증 오리지널 티켓</div>
+      <div class="ticket-modal-sub">티켓을 터치하면 부드럽게 뒤집어집니다 🔄</div>
+    </div>
 
-    // Settings Modal
-    document.getElementById('settingsSearch').addEventListener('input', renderSettings);
-    document.getElementById('settingsCatFilter').addEventListener('change', renderSettings);
-    document.getElementById('settingsList').addEventListener('change', e => {
-      const cb = e.target.closest('[data-sel-id]');
-      if (!cb) return;
-      if (cb.checked) state.settingsSelected.add(cb.dataset.selId);
-      else state.settingsSelected.delete(cb.dataset.selId);
-      document.getElementById('deleteSelectedBtn').textContent = `선택 삭제 (${state.settingsSelected.size})`;
-    });
-    document.getElementById('settingsList').addEventListener('click', e => {
-      const del = e.target.closest('[data-del-id]');
-      if (!del) return;
-      const id = del.dataset.delId;
-      if (state.deleteConfirmId === id) {
-        state.records = state.records.filter(r => r.id !== id);
-        state.settingsSelected.delete(id);
-        state.deleteConfirmId = null;
-        saveRecords();
-        renderSettings();
-        renderAll();
-        showToast('콘텐츠가 삭제되었습니다.');
-      } else {
-        state.deleteConfirmId = id;
-        renderSettings();
-      }
-    });
-    document.getElementById('deleteSelectedBtn').addEventListener('click', () => {
-      if (!state.settingsSelected.size) { showToast('삭제할 항목을 선택해 주세요.'); return; }
-      state.records = state.records.filter(r => !state.settingsSelected.has(r.id));
-      const cnt = state.settingsSelected.size;
-      state.settingsSelected.clear();
-      saveRecords();
-      renderSettings();
-      renderAll();
-      showToast(`${cnt}개 콘텐츠가 삭제되었습니다.`);
-    });
-    document.getElementById('restoreSampleBtn').addEventListener('click', () => {
-      state.records = SAMPLE_RECORDS.map(r => ({ ...r, theme: classifyTheme(r) }));
-      state.settingsSelected.clear();
-      saveRecords();
-      renderSettings();
-      renderAll();
-      showToast('샘플 데이터가 복원되었습니다.');
-    });
+    <div id="ticketFlipScene" class="ticket-flip-scene" role="button" tabindex="0" aria-label="티켓 앞뒷면 뒤집기">
+      <div id="ticketFlipCard" class="ticket-flip-card">
+        <div class="ticket-face ticket-face-front">
+          <canvas id="certCanvasFront" class="ticket-canvas" width="640" height="1120"></canvas>
+          <div id="ticketArtLoading" class="ticket-art-loading hidden">
+            <div class="ticket-spinner"></div>
+            <span>🎨 AI가 일러스트를 그리는 중...</span>
+          </div>
+        </div>
+        <div class="ticket-face ticket-face-back">
+          <canvas id="certCanvasBack" class="ticket-canvas" width="640" height="1120"></canvas>
+        </div>
+      </div>
+    </div>
 
-    // Generic Modal Close
-    document.querySelectorAll('[data-close]').forEach(btn => {
-      btn.addEventListener('click', () => closeModal(btn.dataset.close));
-    });
-    document.querySelectorAll('.modal-backdrop, .ticket-modal-backdrop').forEach(bg => {
-      bg.addEventListener('click', e => {
-        if (e.target === bg) {
-          if (bg.id === 'ostModal') {
-            state.ostExpanded = false;
-            renderOstPlayer();
-          } else {
-            bg.classList.add('hidden');
-          }
-        }
-      });
-    });
-  }
+    <div class="ticket-face-indicator">
+      <span id="ticketFaceLabel">FRONT (앞면)</span>
+    </div>
 
-  /* ===== INIT ===== */
-  window.addEventListener('DOMContentLoaded', () => {
-    applyTheme(localStorage.getItem(THEME_KEY) === 'dark');
-    loadRecords();
-    loadAiThemes();
-    updateAiEngineBadge();
-    evaluateStampbookChallenges(false);
-    loadExternalChallengeCatalog();
-    bindEvents();
-    renderAll();
-  });
-})();
+    <div class="ticket-modal-actions">
+      <button type="button" class="ticket-close-btn" data-close="certModal">닫기</button>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast"></div>
+
+  <script src="./app.js?v=7"></script>
+</body>
+</html>
