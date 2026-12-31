@@ -71,7 +71,7 @@
       <!-- TAB 3: TASTE BOARD -->
       <section id="viewTaste" class="hidden">
         <div class="taste-subtab-bar">
-          <button type="button" class="taste-subtab-btn" data-taste-subtab="themes">AI 취향 테마</button>
+          <button type="button" class="taste-subtab-btn" data-taste-subtab="themes">유니버스</button>
           <button type="button" class="taste-subtab-btn active" data-taste-subtab="stampbook">🏆 챌린지</button>
         </div>
 
@@ -85,7 +85,7 @@
               <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">내가 기록한 작품들을 AI가 분석해 테마로 묶었어요</div>
             </div>
             <div style="display:flex;gap:6px;flex-shrink:0;">
-              <button type="button" id="shuffleThemesBtn" class="ai-reclass-btn" title="랜덤 10개 다시 뽑기">🔄 랜덤 10개</button>
+              <button type="button" id="shuffleThemesBtn" class="ai-reclass-btn" title="랜덤 5개 다시 뽑기">🔄 랜덤 5개</button>
               <button type="button" id="aiReclassBtn" class="ai-reclass-btn primary">🤖 AI 분석</button>
             </div>
           </div>
@@ -449,7 +449,7 @@
       <div class="sheet-handle"></div>
       <div class="sheet-header" style="border-bottom:none;padding-bottom:6px;">
         <div>
-          <span id="recThemePill" class="theme-detail-pill">AI 취향 테마</span>
+          <span id="recThemePill" class="theme-detail-pill">유니버스</span>
           <div id="recModalTitle" class="sheet-title" style="font-size:18px;margin-top:5px;">테마 제목</div>
           <div id="recModalSub" style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">내 기록 0개 · AI 추천 4개</div>
         </div>
@@ -497,7 +497,6 @@
   <!-- TOAST -->
   <div id="toast" class="toast"></div>
 
-  <script src="./app.js?v=2"></script>
+  <script src="./app.js?v=3"></script>
 </body>
-
 </html>
