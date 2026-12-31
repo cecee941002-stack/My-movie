@@ -1035,6 +1035,7 @@
       }
     } catch (e) {}
     evaluateStampbookChallenges(false);
+    renderHeaderTierBadges();
     if (state.tab === 'taste' || (state.tab === 'stats' && state.statsSubtab === 'trophies')) {
       renderAll();
     }
@@ -2285,7 +2286,7 @@
       role: myWorks[0]?.category === 'book' ? '작가' : '감독 · 크리에이터',
       origin: '아카이브 등록 크리에이터',
       genre: catMap[myWorks[0]?.category] || '드라마 · 픽션',
-      bio: `내 취미 아카이브에 총 ${myWorks.length}편의 작품이 기록된 주요 크리에이터입니다.`,
+      bio: `나의 아카이브에 총 ${myWorks.length}편의 작품이 기록된 주요 크리에이터입니다.`,
       trivia: [`내 아카이브에서 평균 ${avg}점을 기록하며 꾸준한 작품 완성도를 보여주고 있습니다.`],
       works: myWorks.slice(0, 3).map(w => ({
         title: w.title,
@@ -3416,8 +3417,101 @@ ${JSON.stringify(summaryRecords)}`;
     }).join('');
   }
 
+  /* ===== HEADER TIER TICKET (50 STEP) & HIDDEN KEY (10 STEP) BADGES ===== */
+  function getOfficialTier(count) {
+    if (count >= 300) return { key: 'master', name: '마스터', color: '#EAB308', accent: '#FEF08A', crown: true };
+    if (count >= 250) return { key: 'platinum', name: '플래티넘', color: '#A78BFA', accent: '#DDD6FE', crown: false };
+    if (count >= 200) return { key: 'diamond', name: '다이아', color: '#38BDF8', accent: '#BAE6FD', crown: false };
+    if (count >= 150) return { key: 'gold', name: '골드', color: '#F59E0B', accent: '#FDE68A', crown: false };
+    if (count >= 100) return { key: 'silver', name: '실버', color: '#94A3B8', accent: '#E2E8F0', crown: false };
+    if (count >= 50) return { key: 'bronze', name: '브론즈', color: '#C87D55', accent: '#EBC5AE', crown: false };
+    return null;
+  }
+
+  function getHiddenTier(count) {
+    if (count >= 50) return { key: 'master', name: '마스터', color: '#EAB308', sparkle: true };
+    if (count >= 40) return { key: 'diamond', name: '다이아', color: '#38BDF8', sparkle: false };
+    if (count >= 30) return { key: 'gold', name: '골드', color: '#F59E0B', sparkle: false };
+    if (count >= 20) return { key: 'silver', name: '실버', color: '#94A3B8', sparkle: false };
+    if (count >= 10) return { key: 'bronze', name: '브론즈', color: '#C87D55', sparkle: false };
+    return null;
+  }
+
+  function buildMiniTicketTierSvg(tier) {
+    // 80% compact scale (17px x 11px; 17px x 14px with crown)
+    if (tier.crown) {
+      return `<svg width="17" height="14" viewBox="0 0 24 20" fill="none" aria-hidden="true">
+        <path d="M7.5 6.2L9.4 2.6L12 4.8L14.6 2.6L16.5 6.2H7.5Z" fill="#EAB308"/>
+        <path d="M2 8.2C2 7.3 2.7 6.6 3.6 6.6H20.4C21.3 6.6 22 7.3 22 8.2V10.6C20.9 10.6 20 11.5 20 12.6C20 13.7 20.9 14.6 22 14.6V17C22 17.9 21.3 18.6 20.4 18.6H3.6C2.7 18.6 2 17.9 2 17V14.6C3.1 14.6 4 13.7 4 12.6C4 11.5 3.1 10.6 2 10.6V8.2Z" fill="${tier.color}"/>
+        <line x1="15.8" y1="8.2" x2="15.8" y2="17" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="1.4" stroke-dasharray="1.8 1.8"/>
+      </svg>`;
+    }
+    return `<svg width="17" height="11" viewBox="0 0 24 15" fill="none" aria-hidden="true">
+      <path d="M2 2.6C2 1.7 2.7 1 3.6 1H20.4C21.3 1 22 1.7 22 2.6V5C20.9 5 20 5.9 20 7C20 8.1 20.9 9 22 9V11.4C22 12.3 21.3 13 20.4 13H3.6C2.7 13 2 12.3 2 11.4V9C3.1 9 4 8.1 4 7C4 5.9 3.1 5 2 5V2.6Z" fill="${tier.color}"/>
+      <line x1="15.8" y1="2.6" x2="15.8" y2="11.4" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="1.4" stroke-dasharray="1.8 1.8"/>
+    </svg>`;
+  }
+
+  function buildMiniHiddenKeySvg(tier) {
+    // 80% compact scale (14px x 14px diagonal key matching 시안 3)
+    const sparkle = tier.sparkle
+      ? `<path d="M18.5 2L19.1 3.9L21 4.5L19.1 5.1L18.5 7L17.9 5.1L16 4.5L17.9 3.9L18.5 2Z" fill="#FDE047"/>`
+      : '';
+    return `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle cx="15.5" cy="8.5" r="4.2" stroke="${tier.color}" stroke-width="2.5"/>
+      <path d="M12.4 11.6L4.5 19.5" stroke="${tier.color}" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M6.8 17.2L9.2 19.6" stroke="${tier.color}" stroke-width="2.3" stroke-linecap="round"/>
+      <path d="M9.4 14.6L11.3 16.5" stroke="${tier.color}" stroke-width="2.3" stroke-linecap="round"/>
+      ${sparkle}
+    </svg>`;
+  }
+
+  function renderHeaderTierBadges() {
+    const wrap = document.getElementById('headerTierBadges');
+    if (!wrap) return;
+    const allEv = evaluateStampbookChallenges(false);
+    const officialCompleted = allEv.filter(c => !c.isHidden && c.isComplete).length;
+    const hiddenCompleted = allEv.filter(c => c.isHidden && c.isComplete).length;
+
+    const officialTier = getOfficialTier(officialCompleted);
+    const hiddenTier = getHiddenTier(hiddenCompleted);
+
+    let html = '';
+    if (officialTier) {
+      html += `<button type="button" class="tier-badge-btn" data-tier-pop="official" data-tier-count="${officialCompleted}" aria-label="수집품 ${officialCompleted}개 달성" title="수집품 ${officialCompleted}개 달성!">${buildMiniTicketTierSvg(officialTier)}</button>`;
+    }
+    if (hiddenTier) {
+      html += `<button type="button" class="tier-badge-btn" data-tier-pop="hidden" data-tier-count="${hiddenCompleted}" aria-label="히든카드 ${hiddenCompleted}개 달성" title="히든카드 ${hiddenCompleted}개 달성!">${buildMiniHiddenKeySvg(hiddenTier)}</button>`;
+    }
+    wrap.innerHTML = html;
+  }
+
+  function showTierPopover(kind, count) {
+    const pop = document.getElementById('tierPopover');
+    if (!pop) return;
+    const isHidden = kind === 'hidden';
+    const key = `${kind}:${count}`;
+    if (!pop.classList.contains('hidden') && pop.dataset.activeKey === key) {
+      pop.classList.add('hidden');
+      pop.dataset.activeKey = '';
+      return;
+    }
+    pop.dataset.activeKey = key;
+    pop.classList.toggle('is-hidden-pop', isHidden);
+    pop.textContent = isHidden
+      ? `🗝️ 히든카드 ${count}개 달성!`
+      : `🎟️ 수집품 ${count}개 달성!`;
+    pop.classList.remove('hidden');
+    clearTimeout(showTierPopover._t);
+    showTierPopover._t = setTimeout(() => {
+      pop.classList.add('hidden');
+      pop.dataset.activeKey = '';
+    }, 3200);
+  }
+
   function renderAll() {
     updateWishlistBadge();
+    renderHeaderTierBadges();
     document.getElementById('viewHome').classList.toggle('hidden', state.tab !== 'home');
     document.getElementById('viewStats').classList.toggle('hidden', state.tab !== 'stats');
     document.getElementById('viewTaste').classList.toggle('hidden', state.tab !== 'taste');
@@ -3430,6 +3524,20 @@ ${JSON.stringify(summaryRecords)}`;
 
   /* ===== EVENT LISTENERS ===== */
   function bindEvents() {
+    document.getElementById('headerTierBadges').addEventListener('click', e => {
+      const btn = e.target.closest('[data-tier-pop]');
+      if (!btn) return;
+      e.stopPropagation();
+      showTierPopover(btn.dataset.tierPop, Number(btn.dataset.tierCount) || 0);
+    });
+    document.addEventListener('click', e => {
+      const pop = document.getElementById('tierPopover');
+      if (!pop || pop.classList.contains('hidden')) return;
+      if (!e.target.closest('#headerTierBadges') && !e.target.closest('#tierPopover')) {
+        pop.classList.add('hidden');
+        pop.dataset.activeKey = '';
+      }
+    });
     document.querySelectorAll('[data-theme-opt]').forEach(btn => {
       btn.addEventListener('click', () => {
         applyTheme(btn.dataset.themeOpt === 'dark');
@@ -4075,3 +4183,4 @@ ${JSON.stringify(summaryRecords)}`;
 // build-v15
 // build-v16
 // build-v17
+// build-v18
