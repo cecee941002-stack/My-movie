@@ -2366,3 +2366,173 @@ body.dark .wish-source-tag {
   box-shadow: 0 2px 8px rgba(243, 217, 139, 0.16);
 }
 .ticket-variant-btn:active { transform: scale(0.96); }
+
+/* ===== 300-SLOT TICKET COLLECTION BINDER (10x5 x 6 PAGES) ===== */
+.ticket-binder-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  padding: 5px;
+  margin-bottom: 10px;
+  box-shadow: var(--shadow-sm);
+}
+.binder-page-btn {
+  flex: 1;
+  height: 30px;
+  border-radius: 9px;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  transition: all 0.15s;
+}
+.binder-page-btn.active {
+  background: #111827;
+  color: #FDE047;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.22);
+}
+body.dark .binder-page-btn.active {
+  background: #4F46E5;
+  color: #FFFFFF;
+}
+.binder-page-btn:active { transform: scale(0.95); }
+
+.ticket-binder-sheet {
+  background: linear-gradient(165deg, #131A2B 0%, #0D121F 100%);
+  border: 1.5px solid rgba(243, 217, 139, 0.34);
+  border-radius: 16px;
+  padding: 9px 7px 10px;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.24);
+}
+.binder-sheet-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 3px 7px;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #CBD5E1;
+}
+.binder-sheet-range {
+  color: #F3D98B;
+  letter-spacing: 0.03em;
+}
+.ticket-binder-grid {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 4px 3px;
+}
+
+.mini-ticket-slot {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 64 / 112;
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 3px 1px;
+  overflow: hidden;
+  transition: transform 0.12s, box-shadow 0.15s;
+}
+/* Side ticket notches */
+.mini-ticket-slot::before,
+.mini-ticket-slot::after {
+  content: '';
+  position: absolute;
+  top: 72%;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #101624;
+  transform: translateY(-50%);
+  z-index: 3;
+  pointer-events: none;
+}
+.mini-ticket-slot::before { left: -3px; }
+.mini-ticket-slot::after { right: -3px; }
+
+/* Empty uncollected ticket outline */
+.mini-ticket-slot.empty {
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px dashed rgba(148, 163, 184, 0.34);
+  color: rgba(148, 163, 184, 0.58);
+  cursor: pointer;
+}
+.mini-ticket-slot.empty:active {
+  transform: scale(0.92);
+  background: rgba(255, 255, 255, 0.06);
+}
+.mini-ticket-num {
+  font-size: 6.5px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  transform: scale(0.92);
+}
+.mini-ticket-perf {
+  width: 72%;
+  border-top: 1px dashed rgba(148, 163, 184, 0.25);
+  margin-bottom: 24%;
+}
+
+/* Collected ticket thumbnail */
+.mini-ticket-slot.collected {
+  border: 1px solid rgba(243, 217, 139, 0.85);
+  box-shadow: 0 2px 7px rgba(243, 217, 139, 0.28);
+  cursor: pointer;
+  padding: 0;
+  background: #1E160E;
+}
+.mini-ticket-slot.collected:active {
+  transform: scale(1.08);
+  z-index: 5;
+}
+.mini-ticket-art {
+  width: 100%;
+  height: 74%;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.mini-ticket-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.mini-ticket-emoji {
+  font-size: 13px;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.65));
+}
+.mini-ticket-stub {
+  width: 100%;
+  height: 26%;
+  background: #1A130B;
+  border-top: 1px dashed rgba(243, 217, 139, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #F8E7B9;
+  font-size: 6.5px;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+}
+.mini-ticket-slot.collected.hidden-ticket {
+  border-color: rgba(147, 197, 253, 0.85);
+  box-shadow: 0 2px 7px rgba(59, 130, 246, 0.32);
+}
+.mini-ticket-slot.collected.hidden-ticket .mini-ticket-stub {
+  background: #0F1C36;
+  color: #93C5FD;
+}
