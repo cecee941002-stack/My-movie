@@ -8,6 +8,7 @@
   const AI_DAILY_STORAGE = 'hobby_archive_ai_daily_v1';
   const AI_PINNED_STORAGE = 'hobby_archive_ai_pinned_v1';
   const TICKET_ART_STORAGE = 'hobby_archive_ticket_art_v1';
+  const TICKET_ART_CHOICE_STORAGE = 'hobby_archive_ticket_art_choice_v1';
 
   const CATEGORIES = [
     { id: 'all', label: '전체' },
@@ -634,6 +635,7 @@
     celebratedChallenges: new Set(),
     currentCertChallenge: null,
     currentCertSerial: 1,
+    currentCertVariant: 1,
     ticketFlipped: false,
     isGeneratingTicketArt: false,
     statsSubtab: 'awards',
@@ -1011,8 +1013,8 @@
     });
 
     const rawList = [
-      ...state.challengeCatalog.official.map(c => ({ ...c, isHidden: false })),
-      ...state.challengeCatalog.hidden.map(c => ({ ...c, isHidden: true }))
+      ...state.challengeCatalog.official.map((c, idx) => ({ ...c, isHidden: false, catalogNo: idx + 1 })),
+      ...state.challengeCatalog.hidden.slice(0, 30).map((c, idx) => ({ ...c, isHidden: true, catalogNo: idx + 1 }))
     ];
 
     const evaluated = rawList.map(ch => {
@@ -1052,6 +1054,7 @@
 
       return {
         id: ch.id,
+        catalogNo: ch.catalogNo || 1,
         emoji: ch.emoji || (ch.isHidden ? '🗝️' : '🎬'),
         title: ch.title,
         category: ch.category || (ch.isHidden ? '히든' : '영화'),
@@ -1081,9 +1084,8 @@
     });
 
     if (newlyCompleted) {
-      const serialIdx = completedAll.findIndex(c => c.id === newlyCompleted.id) + 1;
       showToast(`🎉 [${newlyCompleted.badge}] 완주! 오리지널 티켓이 발급되었습니다.`);
-      openCertModal(newlyCompleted, serialIdx || 1);
+      openCertModal(newlyCompleted, newlyCompleted.catalogNo || 1);
     }
 
     return evaluated;
@@ -1126,12 +1128,38 @@
     return {};
   }
 
-  function saveTicketArtToCache(challengeId, dataUrl) {
+  function getTicketArtCacheKey(challengeId, variant) {
+    const v = Number(variant) === 2 ? 2 : 1;
+    return v === 1 ? challengeId : `${challengeId}_v2`;
+  }
+
+  function getSavedTicketVariant(challengeId) {
+    try {
+      const raw = localStorage.getItem(TICKET_ART_CHOICE_STORAGE);
+      if (raw) {
+        const map = JSON.parse(raw) || {};
+        return Number(map[challengeId]) === 2 ? 2 : 1;
+      }
+    } catch (e) {}
+    return 1;
+  }
+
+  function saveTicketVariantChoice(challengeId, variant) {
+    try {
+      const raw = localStorage.getItem(TICKET_ART_CHOICE_STORAGE);
+      const map = raw ? (JSON.parse(raw) || {}) : {};
+      map[challengeId] = Number(variant) === 2 ? 2 : 1;
+      localStorage.setItem(TICKET_ART_CHOICE_STORAGE, JSON.stringify(map));
+    } catch (e) {}
+  }
+
+  function saveTicketArtToCache(challengeId, variant, dataUrl) {
     try {
       const cache = getTicketArtCache();
-      cache[challengeId] = dataUrl;
+      const k = getTicketArtCacheKey(challengeId, variant);
+      cache[k] = dataUrl;
       const keys = Object.keys(cache);
-      if (keys.length > 15) {
+      if (keys.length > 24) {
         delete cache[keys[0]];
       }
       localStorage.setItem(TICKET_ART_STORAGE, JSON.stringify(cache));
@@ -1175,7 +1203,7 @@
     return { kind: 'cinema', stubTop: '#161E31', stubBottom: '#0B101D', gold: '#F3D98B', sub: '#CBD5E1' };
   }
 
-  function drawFallbackArtwork(ctx, x, y, w, h, kind) {
+  function drawFallbackArtwork(ctx, x, y, w, h, kind, variant) {
     ctx.save();
     ctx.beginPath();
     ctx.rect(x, y, w, h);
@@ -1372,10 +1400,12 @@
       ctx.fillRect(x, y, w, h);
     }
 
+
+
     ctx.restore();
   }
 
-  function renderTicketFront(challenge, serialNo, artImg) {
+  function renderTicketFront(challenge, serialNo, artImg, variant) {
     const canvas = document.getElementById('certCanvasFront');
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -1423,7 +1453,7 @@
       ctx.drawImage(artImg, dx, dy, dw, dh);
       ctx.restore();
     } else {
-      drawFallbackArtwork(ctx, pad, pad, tw, artH, themeStyle.kind);
+      drawFallbackArtwork(ctx, pad, pad, tw, artH, themeStyle.kind, variant);
     }
 
     const topScrim = ctx.createLinearGradient(0, pad, 0, pad + 175);
@@ -1447,7 +1477,10 @@
     ctx.lineWidth = 1;
     ctx.strokeRect(pad + 26, pad + 26, tw - 52, th - 52);
 
-    const serialText = `NO. ${String(serialNo || 1).padStart(3, '0')}`;
+    const num = challenge.catalogNo || serialNo || 1;
+    const serialText = challenge.isHidden
+      ? `HIDDEN.${String(num).padStart(2, '0')}`
+      : `NO. ${String(num).padStart(3, '0')}`;
     ctx.textAlign = 'left';
     ctx.fillStyle = '#F8E7B9';
     ctx.font = '800 20px -apple-system, BlinkMacSystemFont, sans-serif';
@@ -1542,7 +1575,11 @@
 
     const innerX = pad + 44;
     const innerW = tw - 88;
-    const serialText = `ORIGINAL TICKET · NO. ${String(serialNo || 1).padStart(3, '0')}`;
+    const num = challenge.catalogNo || serialNo || 1;
+    const serialCode = challenge.isHidden
+      ? `HIDDEN.${String(num).padStart(2, '0')}`
+      : `NO. ${String(num).padStart(3, '0')}`;
+    const serialText = `ORIGINAL TICKET · ${serialCode}`;
 
     ctx.textAlign = 'center';
     ctx.fillStyle = '#2B2118';
@@ -1680,7 +1717,10 @@
 
     ctx.fillStyle = '#7C684E';
     ctx.font = '700 14px monospace';
-    ctx.fillText(`HOBBY-ARCHIVE-${String(serialNo || 1).padStart(4, '0')}-CERTIFIED`, w / 2, bcY + bcH + 34);
+    const certCode = challenge.isHidden
+      ? `HOBBY-ARCHIVE-HIDDEN-${String(num).padStart(2, '0')}-CERTIFIED`
+      : `HOBBY-ARCHIVE-${String(num).padStart(4, '0')}-CERTIFIED`;
+    ctx.fillText(certCode, w / 2, bcY + bcH + 34);
 
     ctx.restore();
 
@@ -1690,62 +1730,128 @@
     ctx.stroke();
   }
 
-  async function generateTicketIllustration(challenge, serialNo) {
+  async function callGeminiImageEndpoint(apiKey, modelId, prompt) {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: {
+          responseModalities: ['IMAGE']
+        }
+      })
+    });
+    if (!res.ok) {
+      let errMsg = `HTTP ${res.status}`;
+      try {
+        const errJson = await res.json();
+        if (errJson?.error?.message) errMsg = errJson.error.message;
+      } catch (e) {}
+      throw new Error(errMsg);
+    }
+    const json = await res.json();
+    const parts = json?.candidates?.[0]?.content?.parts || [];
+    const imgPart = parts.find(p => p.inlineData?.data || p.inline_data?.data);
+    const inline = imgPart ? (imgPart.inlineData || imgPart.inline_data) : null;
+    if (!inline || !inline.data) throw new Error('이미지 데이터가 비어 있습니다.');
+    const mime = inline.mimeType || inline.mime_type || 'image/png';
+    return `data:${mime};base64,${inline.data}`;
+  }
+
+  function updateTicketVariantButtons(variant) {
+    const v = Number(variant) === 2 ? 2 : 1;
+    document.querySelectorAll('[data-ticket-variant]').forEach(btn => {
+      btn.classList.toggle('active', Number(btn.dataset.ticketVariant) === v);
+    });
+  }
+
+  function buildTicketIllustrationPrompt(challenge, variant) {
+    const v = Number(variant) === 2 ? 2 : 1;
+    const workList = (challenge.slots || []).map((s, idx) => `${idx + 1}. ${s.title}${s.year ? ` (${s.year})` : ''}`).join(', ');
+    const angleNote = v === 2
+      ? 'Use an alternate camera angle, perspective, and lighting mood from a different iconic moment while still including every listed work.'
+      : 'Use a sweeping epic hero composition that brings together the signature atmosphere of every listed work.';
+    return `Create a breathtaking, museum-grade vertical collector's ticket cover illustration for the "${challenge.title}" (${challenge.badge}) challenge (${challenge.category}). You MUST seamlessly weave together and visually represent iconic scenes, key motifs, landscapes, objects, or silhouettes from ALL of the following works in one unified, harmonious cinematic composition: ${workList}. Blend elements from every single listed title so a fan immediately recognizes the entire collection at a glance. ${angleNote} Rich painterly concept art, dramatic volumetric lighting, epic depth, warm gold highlights and deep atmospheric shadows. Strictly NO text, NO titles, NO letters, NO numbers, NO logos, NO borders, NO watermarks.`;
+  }
+
+  async function generateTicketIllustration(challenge, serialNo, variant) {
+    const v = Number(variant) === 2 ? 2 : 1;
     const apiKey = getGeminiApiKey();
     if (!apiKey || state.isGeneratingTicketArt) return;
 
     const cache = getTicketArtCache();
-    if (cache[challenge.id]) return;
+    const cacheKey = getTicketArtCacheKey(challenge.id, v);
+    if (cache[cacheKey]) return;
 
     state.isGeneratingTicketArt = true;
     const loadingEl = document.getElementById('ticketArtLoading');
     if (loadingEl) loadingEl.classList.remove('hidden');
 
-    const workTitles = (challenge.slots || []).map(s => s.title).join(', ');
-    const prompt = `Create a stunning, atmospheric vertical collector's movie ticket cover illustration inspired by "${challenge.title}" (${challenge.badge}), featuring iconic moods and visual symbolism from: ${workTitles}. Painterly cinematic concept art, dramatic volumetric lighting, rich warm gold and deep shadow tones, museum-grade film poster aesthetic. Strictly NO text, NO words, NO letters, NO numbers, NO borders, NO watermarks.`;
+    const prompt = buildTicketIllustrationPrompt(challenge, v);
+    const imageModels = ['gemini-3.1-flash-image', 'gemini-3.1-flash-image-preview', 'gemini-2.5-flash-image'];
 
     try {
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent?key=${encodeURIComponent(apiKey)}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: {
-            responseModalities: ['IMAGE']
-          }
-        })
-      });
+      let rawDataUrl = null;
+      let lastErr = null;
+      for (const modelId of imageModels) {
+        try {
+          rawDataUrl = await callGeminiImageEndpoint(apiKey, modelId, prompt);
+          if (rawDataUrl) break;
+        } catch (err) {
+          lastErr = err;
+        }
+      }
+      if (!rawDataUrl) throw lastErr || new Error('이미지 생성 실패');
 
-      if (!res.ok) throw new Error(`이미지 생성 API 오류 (${res.status})`);
-      const json = await res.json();
-      const parts = json?.candidates?.[0]?.content?.parts || [];
-      const imgPart = parts.find(p => p.inlineData?.data || p.inline_data?.data);
-      const inline = imgPart ? (imgPart.inlineData || imgPart.inline_data) : null;
-      if (!inline || !inline.data) throw new Error('이미지 응답이 비어 있습니다.');
-
-      const mime = inline.mimeType || inline.mime_type || 'image/png';
-      const rawDataUrl = `data:${mime};base64,${inline.data}`;
       const { img, dataUrl } = await compressImageDataUrl(rawDataUrl, 520, 720, 0.82);
 
-      saveTicketArtToCache(challenge.id, dataUrl);
-      if (state.currentCertChallenge && state.currentCertChallenge.id === challenge.id) {
-        renderTicketFront(challenge, serialNo, img);
+      saveTicketArtToCache(challenge.id, v, dataUrl);
+      if (
+        state.currentCertChallenge &&
+        state.currentCertChallenge.id === challenge.id &&
+        state.currentCertVariant === v
+      ) {
+        renderTicketFront(challenge, serialNo, img, v);
       }
-      showToast('🎨 AI 오리지널 티켓 일러스트가 완성되었습니다!');
+      showToast(`🎨 Art ${v} 티켓 일러스트가 완성되었습니다!`);
     } catch (err) {
       console.error(err);
+      showToast(`⚠️ AI 이미지 생성 실패: ${err.message || '결제 연동 및 API 키를 확인해 주세요'}`);
     } finally {
       state.isGeneratingTicketArt = false;
       if (loadingEl) loadingEl.classList.add('hidden');
     }
   }
 
+  function applyTicketVariantView(challenge, serialNo, variant) {
+    const v = Number(variant) === 2 ? 2 : 1;
+    state.currentCertVariant = v;
+    updateTicketVariantButtons(v);
+    saveTicketVariantChoice(challenge.id, v);
+
+    const hasKey = !!getGeminiApiKey();
+    const loadingEl = document.getElementById('ticketArtLoading');
+    if (loadingEl && !state.isGeneratingTicketArt) loadingEl.classList.add('hidden');
+
+    const cache = getTicketArtCache();
+    const cachedUrl = cache[getTicketArtCacheKey(challenge.id, v)];
+    if (cachedUrl) {
+      const img = new Image();
+      img.onload = () => renderTicketFront(challenge, serialNo, img, v);
+      img.onerror = () => renderTicketFront(challenge, serialNo, null, v);
+      img.src = cachedUrl;
+    } else {
+      renderTicketFront(challenge, serialNo, null, v);
+      if (hasKey) {
+        generateTicketIllustration(challenge, serialNo, v);
+      }
+    }
+  }
+
   function setTicketFlipped(isFlipped) {
     state.ticketFlipped = !!isFlipped;
     const card = document.getElementById('ticketFlipCard');
-    const lbl = document.getElementById('ticketFaceLabel');
     if (card) card.classList.toggle('flipped', state.ticketFlipped);
-    if (lbl) lbl.textContent = state.ticketFlipped ? 'BACK (뒷면)' : 'FRONT (앞면)';
   }
 
   function openCertModal(challenge, serialNo) {
@@ -1753,25 +1859,9 @@
     state.currentCertSerial = serialNo || 1;
     setTicketFlipped(false);
 
-    const hasKey = !!getGeminiApiKey();
-    const loadingEl = document.getElementById('ticketArtLoading');
-    if (loadingEl) loadingEl.classList.add('hidden');
-
     renderTicketBack(challenge, state.currentCertSerial);
-
-    const cache = getTicketArtCache();
-    const cachedUrl = cache[challenge.id];
-    if (cachedUrl) {
-      const img = new Image();
-      img.onload = () => renderTicketFront(challenge, state.currentCertSerial, img);
-      img.onerror = () => renderTicketFront(challenge, state.currentCertSerial, null);
-      img.src = cachedUrl;
-    } else {
-      renderTicketFront(challenge, state.currentCertSerial, null);
-      if (hasKey) {
-        generateTicketIllustration(challenge, state.currentCertSerial);
-      }
-    }
+    const preferredVariant = getSavedTicketVariant(challenge.id);
+    applyTicketVariantView(challenge, state.currentCertSerial, preferredVariant);
 
     openModal('certModal');
   }
@@ -1976,7 +2066,7 @@
         return;
       }
       container.innerHTML = headerHtml + `<div class="trophy-grid">` + completedChallenges.map((c, idx) => `
-        <button type="button" class="trophy-card" data-trophy-cert="${escapeHtml(c.id)}" data-trophy-serial="${idx + 1}">
+        <button type="button" class="trophy-card" data-trophy-cert="${escapeHtml(c.id)}" data-trophy-serial="${c.catalogNo || (idx + 1)}">
           <div class="trophy-card-top">
             <span class="trophy-emoji">${c.emoji}</span>
             <span class="trophy-date-pill">${escapeHtml(c.completedDate)}</span>
@@ -2372,7 +2462,7 @@
 ${JSON.stringify(summaryRecords)}`;
 
     try {
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -3595,6 +3685,15 @@ ${JSON.stringify(summaryRecords)}`;
     document.getElementById('ticketFlipScene').addEventListener('click', () => {
       setTicketFlipped(!state.ticketFlipped);
     });
+    document.querySelectorAll('[data-ticket-variant]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (!state.currentCertChallenge) return;
+        const v = Number(btn.dataset.ticketVariant) === 2 ? 2 : 1;
+        if (state.currentCertVariant === v) return;
+        if (state.ticketFlipped) setTicketFlipped(false);
+        applyTicketVariantView(state.currentCertChallenge, state.currentCertSerial, v);
+      });
+    });
 
     document.getElementById('themeGrid').addEventListener('click', e => {
       const pinBtn = e.target.closest('[data-pin-theme-id]');
@@ -3753,3 +3852,7 @@ ${JSON.stringify(summaryRecords)}`;
 })();
 // cache-sync v7
 // build-v10
+// build-v11
+// build-v12
+// build-v13
+// build-v14
