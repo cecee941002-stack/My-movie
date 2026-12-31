@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>취미 아카이브</title>
-  <link rel="stylesheet" href="./style.css?v=6" />
+  <link rel="stylesheet" href="./style.css?v=7" />
 </head>
 <body>
   <div class="app-shell">
@@ -28,6 +28,14 @@
           </svg>
         </button>
         <button type="button" id="themeToggleBtn" class="icon-btn" aria-label="테마 전환"></button>
+        <button type="button" id="openWishlistBtn" class="icon-btn cart-icon-btn" aria-label="위시리스트 장바구니">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="9" cy="21" r="1"></circle>
+            <circle cx="20" cy="21" r="1"></circle>
+            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+          </svg>
+          <span id="wishlistBadge" class="cart-badge hidden">0</span>
+        </button>
         <button type="button" id="openAddBtn" class="add-pill-btn">+ 기록하기</button>
       </div>
     </header>
@@ -512,9 +520,34 @@
     </div>
   </div>
 
+  <!-- MODAL 10: WISHLIST SHOPPING CART -->
+  <div id="wishlistModal" class="modal-backdrop hidden">
+    <div class="sheet" style="max-height:88vh;">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <span id="wishlistModalTitle" class="sheet-title">🛒 위시리스트 장바구니 (0)</span>
+        <button type="button" class="sheet-close" data-close="wishlistModal">✕</button>
+      </div>
+      <div class="sheet-body" style="padding-top:10px;gap:10px;">
+        <div class="wish-toolbar">
+          <label class="wish-select-all">
+            <input type="checkbox" id="wishSelectAllCb" />
+            <span>전체 선택</span>
+          </label>
+          <button type="button" id="wishDeleteSelBtn" class="wish-del-sel-btn">선택 삭제</button>
+        </div>
+        <div id="wishCatRow" class="cat-row" style="padding-bottom:2px;"></div>
+        <div id="wishlistList" class="wish-list"></div>
+      </div>
+      <div class="sheet-footer">
+        <button type="button" id="wishStartSelBtn" class="btn-primary">🛒 선택한 0개 작품 감상 시작하기</button>
+      </div>
+    </div>
+  </div>
+
   <!-- TOAST -->
   <div id="toast" class="toast"></div>
 
-  <script src="./app.js?v=7"></script>
+  <script src="./app.js?v=8"></script>
 </body>
 </html>
