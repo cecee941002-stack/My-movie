@@ -3,6 +3,8 @@
 
   const STORAGE_KEY = 'hobby_archive_final_v1';
   const THEME_KEY = 'hobby_archive_theme_v1';
+  const GEMINI_KEY_STORAGE = 'hobby_archive_gemini_key_v1';
+  const AI_THEMES_STORAGE = 'hobby_archive_ai_themes_v1';
 
   const CATEGORIES = [
     { id: 'all', label: '전체' },
@@ -252,32 +254,164 @@
     }
   ];
 
-  const AI_REC_POOL = {
-    '우주 · 하드 SF 탐험': [
-      { cat: 'movie', title: '인터스텔라', creator: '크리스토퍼 놀란', match: 98, ott: '쿠팡플레이', rt: 73, meta: 74, review: '시간과 중력을 넘어선 부성애와 우주 서사.' },
-      { cat: 'drama', title: '포 올 맨카인드', creator: '로널드 D. 무어', match: 94, ott: '티빙', rt: 92, meta: 81, review: '우주 경쟁이 멈추지 않았던 대체역사 SF.' },
-      { cat: 'game', title: '아우터 와일즈', creator: '모비우스 디지털', match: 96, ott: 'Steam', meta: 85, review: '22분 루프 속에서 태양계의 비밀을 푸는 탐험.' },
-      { cat: 'book', title: '삼체', creator: '류츠신', match: 93, ott: '종이책', aladin: 9.2, review: '압도적 스케일의 외계 문명 조우 하드 SF.' }
-    ],
-    '치밀한 미스터리 · 서스펜스': [
-      { cat: 'movie', title: '살인의 추억', creator: '봉준호', match: 97, ott: '넷플릭스', rt: 95, meta: 82, review: '한국 스릴러의 전설적인 미장센과 여운.' },
-      { cat: 'drama', title: '다크', creator: '바란 보 오다르', match: 95, ott: '넷플릭스', rt: 95, meta: 82, review: '33년 주기로 얽힌 시간여행 미스터리의 걸작.' },
-      { cat: 'game', title: '디스코 엘리시움', creator: 'ZA/UM', match: 94, ott: 'Steam', meta: 97, review: '기억을 잃은 형사의 내면과 도시를 파헤치는 추리 RPG.' },
-      { cat: 'book', title: '용의자 X의 헌신', creator: '히가시노 게이고', match: 92, ott: '밀리의 서재', aladin: 9.5, review: '완벽한 알리바이 뒤에 숨겨진 충격적 진실.' }
-    ],
-    '방대한 세계관 · 판타지 모험': [
-      { cat: 'movie', title: '반지의 제왕: 왕의 귀환', creator: '피터 잭슨', match: 98, ott: '쿠팡플레이', rt: 94, meta: 94, review: '판타지 영화사의 영원한 기준점.' },
-      { cat: 'drama', title: '아케인', creator: '포티셰 프로덕션', match: 96, ott: '넷플릭스', rt: 100, meta: 88, review: '압도적인 작화와 서사로 완성된 스팀펑크 판타지.' },
-      { cat: 'game', title: '엘든 링', creator: '프롬소프트웨어', match: 95, ott: 'Steam', meta: 96, review: '틈새의 땅을 자유롭게 누비는 오픈월드 다크 판타지.' },
-      { cat: 'book', title: '눈물을 마시는 새', creator: '이영도', match: 94, ott: '종이책', aladin: 9.7, review: '독창적인 네 종족이 펼치는 한국 판타지의 정점.' }
-    ],
-    '감각적 비주얼 · 아트워크': [
-      { cat: 'movie', title: '스파이더맨: 뉴 유니버스', creator: '밥 퍼시케티', match: 97, ott: '넷플릭스', rt: 97, meta: 87, review: '코믹북이 살아 움직이는 듯한 혁신적 애니메이션.' },
-      { cat: 'drama', title: '러브, 데스 + 로봇', creator: '팀 밀러', match: 93, ott: '넷플릭스', rt: 86, meta: 78, review: '다채로운 아트 스타일의 SF 단편 앤솔로지.' },
-      { cat: 'game', title: '하데스', creator: '슈퍼자이언트 게임즈', match: 95, ott: 'Switch', meta: 93, review: '화려한 일러스트와 속도감 넘치는 로그라이크 액션.' },
-      { cat: 'book', title: '보이지 않는 도시들', creator: '이탈로 칼비노', match: 91, ott: '종이책', aladin: 9.1, review: '상상 속 도시들을 시적으로 그려낸 예술적 소설.' }
-    ]
-  };
+  const FALLBACK_AI_THEMES = [
+    {
+      id: 't_hard_sf',
+      emoji: '🚀',
+      title: '우주 · 하드 SF 탐험',
+      description: '과학적 고증과 미지의 우주, 시간의 상대성을 정면으로 다루는 하드 SF 서사에 깊은 몰입감을 느끼시는 취향입니다.',
+      keywords: ['우주', '화성', '외계', '과학', 'sf', '헤일메리', '마션', '컨택트', '듄', '인터스텔라', '삼체'],
+      recommendations: [
+        { cat: 'game', title: '아우터 와일즈', creator: '모비우스 디지털', match: 98, ott: 'Steam', meta: 85, review: '22분 타임루프 속에서 태양계 고대 문명의 비밀을 푸는 우주 탐험 명작.' },
+        { cat: 'drama', title: '포 올 맨카인드', creator: '로널드 D. 무어', match: 95, ott: 'Apple TV+', rt: 92, meta: 81, review: '인류의 달 착륙 이후 우주 경쟁이 멈추지 않았던 대체역사 하드 SF.' },
+        { cat: 'movie', title: '인터스텔라', creator: '크리스토퍼 놀란', match: 99, ott: '쿠팡플레이', rt: 73, meta: 74, review: '상대성 이론과 블랙홀을 압도적 시네마로 구현한 우주 대서사.' },
+        { cat: 'book', title: '삼체', creator: '류츠신', match: 96, ott: '종이책', aladin: 9.2, review: '문명 간 생존 법칙과 차원 물리학을 다룬 스케일 최강의 하드 SF.' }
+      ]
+    },
+    {
+      id: 't_mystery_suspense',
+      emoji: '🧩',
+      title: '치밀한 미스터리 · 서스펜스',
+      description: '복선이 촘촘히 맞물리고 인물의 심리와 진실이 서서히 드러나는 고밀도 서스펜스를 선호하시는 패턴이 보입니다.',
+      keywords: ['기생충', '단절', '세브란스', '미스터리', '스릴러', '살인', '추리', '복선', '청문회', '오펜하이머'],
+      recommendations: [
+        { cat: 'game', title: '디스코 엘리시움', creator: 'ZA/UM', match: 97, ott: 'Steam', meta: 97, review: '기억을 잃은 형사의 내면과 도시의 음모를 파헤치는 추리 RPG.' },
+        { cat: 'drama', title: '다크', creator: '바란 보 오다르', match: 96, ott: '넷플릭스', rt: 95, meta: 82, review: '33년 주기로 얽힌 네 가족의 비밀을 치밀하게 회수하는 미스터리 걸작.' },
+        { cat: 'movie', title: '나이브스 아웃', creator: '라이언 존슨', match: 94, ott: '넷플릭스', rt: 97, meta: 82, review: '고전 추리극의 쾌감을 현대적 위트로 비튼 완벽한 미스터리.' },
+        { cat: 'book', title: '용의자 X의 헌신', creator: '히가시노 게이고', match: 95, ott: '밀리의 서재', aladin: 9.5, review: '완벽해 보이는 알리바이 뒤에 숨겨진 충격적이고 먹먹한 진실.' }
+      ]
+    },
+    {
+      id: 't_worldbuilding_fantasy',
+      emoji: '🗺️',
+      title: '방대한 세계관 · 판타지 모험',
+      description: '거대한 지도와 고유한 규칙, 자유로운 선택이 살아 숨 쉬는 세계관 속 모험을 즐기시는 취향입니다.',
+      keywords: ['젤다', '발더스', 'rpg', '세계관', '판타지', '모험', '왕국', '엘든', '반지'],
+      recommendations: [
+        { cat: 'game', title: '엘든 링', creator: '프롬소프트웨어', match: 98, ott: 'Steam', meta: 96, review: '미지의 땅을 자유롭게 탐색하며 신화를 써 내려가는 오픈월드 대작.' },
+        { cat: 'drama', title: '아케인', creator: '포티셰 프로덕션', match: 97, ott: '넷플릭스', rt: 100, meta: 88, review: '필트오버와 자운의 대립을 압도적 서사와 작화로 빚어낸 판타지.' },
+        { cat: 'movie', title: '반지의 제왕: 왕의 귀환', creator: '피터 잭슨', match: 99, ott: '쿠팡플레이', rt: 94, meta: 94, review: '하이 판타지 세계관 영화화의 영원한 기준점.' },
+        { cat: 'book', title: '눈물을 마시는 새', creator: '이영도', match: 96, ott: '종이책', aladin: 9.7, review: '독창적인 네 종족과 철학적 서사가 빛나는 한국 판타지의 정점.' }
+      ]
+    },
+    {
+      id: 't_visual_artwork',
+      emoji: '🎨',
+      title: '감각적 비주얼 · 아트워크',
+      description: '매 프레임이 화보처럼 설계된 미장센과 실험적인 색채·애니메이션 연출에 높은 점수를 주셨습니다.',
+      keywords: ['스파이더맨', '유니버스', '애니', '비주얼', '프레임', '아트', '블레이드', '네온', '미학'],
+      recommendations: [
+        { cat: 'game', title: '하데스', creator: '슈퍼자이언트 게임즈', match: 96, ott: 'Switch', meta: 93, review: '강렬한 일러스트와 속도감 넘치는 액션이 어우러진 로그라이크.' },
+        { cat: 'drama', title: '러브, 데스 + 로봇', creator: '팀 밀러', match: 94, ott: '넷플릭스', rt: 86, meta: 78, review: '전 세계 최정상 스튜디오들이 선보이는 실험적 비주얼 앤솔로지.' },
+        { cat: 'movie', title: '스파이더맨: 뉴 유니버스', creator: '밥 퍼시케티', match: 98, ott: '넷플릭스', rt: 97, meta: 87, review: '코믹북 질감을 스크린 위에 살아 숨 쉬게 만든 혁신적 애니메이션.' },
+        { cat: 'book', title: '보이지 않는 도시들', creator: '이탈로 칼비노', match: 92, ott: '종이책', aladin: 9.1, review: '마르코 폴로가 들려주는 환상 속 도시들의 시적인 풍경화.' }
+      ]
+    },
+    {
+      id: 't_class_satire',
+      emoji: '🪜',
+      title: '날카로운 계급 · 사회 우화',
+      description: '일상의 공간과 시스템 속에 숨은 계급 구조와 인간 본성을 예리하게 파헤치는 블랙 코미디·우화에 끌리시네요.',
+      keywords: ['기생충', '설국열차', '단절', '세브란스', '계급', '우화', '블랙', '풍자'],
+      recommendations: [
+        { cat: 'game', title: '페이퍼즈 플리즈', creator: '루카스 포프', match: 94, ott: 'Steam', meta: 85, review: '국경 검문소 심사관이 되어 체제와 양심 사이에서 선택하는 명작.' },
+        { cat: 'drama', title: '석세션', creator: '제시 암스트롱', match: 97, ott: '쿠팡플레이', rt: 95, meta: 89, review: '거대 미디어 제국 후계 자리를 둘러싼 최상류층의 냉혹한 블랙 코미디.' },
+        { cat: 'movie', title: '슬픔의 삼각형', creator: '루벤 외스틀룬드', match: 93, ott: '티빙', rt: 72, meta: 63, review: '호화 크루즈와 무인도에서 뒤집히는 권력과 계급의 신랄한 풍자.' },
+        { cat: 'book', title: '동물농장', creator: '조지 오웰', match: 95, ott: '밀리의 서재', aladin: 9.4, review: '권력의 변질과 계급의 탄생을 가장 명쾌하게 그려낸 고전 우화.' }
+      ]
+    },
+    {
+      id: 't_neon_cyberpunk',
+      emoji: '🌃',
+      title: '네온 디스토피아 · 기술과 인간',
+      description: '고도로 발달한 기술 문명 속에서 오히려 외로워진 인간의 정체성과 기억을 묻는 사이버펑크 감성입니다.',
+      keywords: ['블레이드', '2049', '사이버', '네온', '디스토피아', '인공지능', '기억', '단절'],
+      recommendations: [
+        { cat: 'game', title: '사이버펑크 2077: 팬텀 리버티', creator: 'CD 프로젝트 레드', match: 97, ott: 'Steam', meta: 89, review: '네온 빛 나이트 시티에서 펼치는 첩보 스릴러와 인간성 탐구.' },
+        { cat: 'drama', title: '블랙 미러', creator: '찰리 브루커', match: 95, ott: '넷플릭스', rt: 83, meta: 76, review: '근미래 기술이 인간의 욕망과 만났을 때 벌어지는 서늘한 우화.' },
+        { cat: 'movie', title: '그녀 (Her)', creator: '스파이크 존즈', match: 96, ott: '웨이브', rt: 95, meta: 91, review: 'AI 운영체제와의 사랑을 통해 고독과 관계의 본질을 묻는 멜로 SF.' },
+        { cat: 'book', title: '안드로이드는 전기양의 꿈을 꾸는가?', creator: '필립 K. 딕', match: 94, ott: '종이책', aladin: 9.1, review: '블레이드 러너의 원작으로 인간다움의 기준을 파고드는 SF 고전.' }
+      ]
+    },
+    {
+      id: 't_genius_obsession',
+      emoji: '🔥',
+      title: '천재의 고뇌 · 집념의 기록',
+      description: '하나의 목표에 모든 것을 걸고 돌파해 내는 인물의 광기와 고독, 실존적 무게감을 다룬 작품들을 좋아하십니다.',
+      keywords: ['오펜하이머', '살인의', '마션', '헤일메리', '과학자', '집념', '실화'],
+      recommendations: [
+        { cat: 'game', title: '커벌 스페이스 프로그램', creator: '스쿼드', match: 92, ott: 'Steam', meta: 88, review: '수많은 시행착오 끝에 로켓 궤도를 완성하는 공학적 집념의 쾌감.' },
+        { cat: 'drama', title: '체르노빌', creator: '크레이그 메이진', match: 98, ott: '티빙', rt: 95, meta: 82, review: '거대한 재난 앞에서 진실을 규명하려는 과학자들의 묵직한 사투.' },
+        { cat: 'movie', title: '위플래쉬', creator: '데이미언 셔젤', match: 97, ott: '넷플릭스', rt: 94, meta: 89, review: '완벽을 향한 광기와 집념이 충돌하는 숨 막히는 심리 드라마.' },
+        { cat: 'book', title: '파인만 씨, 농담도 잘하시네!', creator: '리처드 파인만', match: 93, ott: '종이책', aladin: 9.5, review: '천재 물리학자의 호기심과 유쾌한 문제 해결 정신이 담긴 자서전.' }
+      ]
+    },
+    {
+      id: 't_sound_ost',
+      emoji: '🎧',
+      title: '귀호강 사운드 · 압도적 OST',
+      description: '음악과 음향 연출이 서사의 절반 이상을 완성하며 여운을 오래 남기는 작품들에 특히 높은 애정을 보이십니다.',
+      keywords: ['음악', 'ost', '사운드', '아이맥스', '돌비', '유니버스', '오펜하이머', '젤다'],
+      recommendations: [
+        { cat: 'game', title: '니어: 오토마타', creator: '플래티넘게임즈', match: 96, ott: 'Steam', meta: 88, review: '폐허의 세계관과 몽환적인 보컬 OST가 완벽히 하나가 되는 액션 RPG.' },
+        { cat: 'drama', title: '더 베어', creator: '크리스토퍼 스토러', match: 94, ott: '디즈니+', rt: 96, meta: 88, review: '주방의 소음과 감각적인 선곡이 심장 박동을 끌어올리는 드라마.' },
+        { cat: 'movie', title: '베이비 드라이버', creator: '에드가 라이트', match: 95, ott: '넷플릭스', rt: 92, meta: 86, review: '총성과 엔진 소리까지 음악의 비트에 맞춘 스타일리시 액션.' },
+        { cat: 'book', title: '상실의 시대', creator: '무라카미 하루키', match: 91, ott: '종이책', aladin: 9.0, review: '비틀즈의 선율처럼 청춘의 고독과 여운이 흐르는 스테디셀러.' }
+      ]
+    },
+    {
+      id: 't_survival_problem',
+      emoji: '🧭',
+      title: '극한 생존 · 두뇌 돌파극',
+      description: '절체절명의 위기 상황에서도 논리와 창의력, 지식으로 활로를 뚫어내는 카타르시스를 즐기시는 취향입니다.',
+      keywords: ['마션', '헤일메리', '생존', '설국열차', '문제', '해결', '달'],
+      recommendations: [
+        { cat: 'game', title: '서브노티카', creator: '언노운 월즈', match: 96, ott: 'Steam', meta: 87, review: '미지의 외계 바다에 불시착해 자원을 탐사하고 탈출선을 짓는 생존극.' },
+        { cat: 'drama', title: '사일로', creator: '그레이엄 요스트', match: 94, ott: 'Apple TV+', rt: 88, meta: 75, review: '지하 144층 폐쇄 도시의 금기를 깨고 바깥세상의 진실을 찾는 생존 미스터리.' },
+        { cat: 'movie', title: '그래비티', creator: '알폰소 쿠아론', match: 97, ott: '쿠팡플레이', rt: 96, meta: 96, review: '무중력 우주 한가운데 홀로 남겨진 90분간의 숨 막히는 귀환 사투.' },
+        { cat: 'book', title: '월드워 Z', creator: '맥스 브룩스', match: 92, ott: '밀리의 서재', aladin: 9.3, review: '인류 멸망 위기 속 각국의 생존 전략을 다큐멘터리처럼 엮은 걸작.' }
+      ]
+    },
+    {
+      id: 't_human_connection',
+      emoji: '🌌',
+      title: '경계를 넘는 소통 · 깊은 여운',
+      description: '종족과 언어, 시공간을 초월해 서로를 이해하게 되는 순간의 뭉클한 휴머니즘을 소중히 여기시네요.',
+      keywords: ['컨택트', '헤일메리', '언어', '우정', '관계', '기억'],
+      recommendations: [
+        { cat: 'game', title: '저니 (Journey)', creator: '댓게임컴퍼니', match: 95, ott: 'PS5', meta: 92, review: '말 한마디 없이 광활한 사막을 함께 건너며 교감하는 예술적 모험.' },
+        { cat: 'drama', title: '나의 아저씨', creator: '김원석', match: 98, ott: '티빙', rt: 95, meta: 88, review: '삶의 무게를 견디는 인물들이 서로의 구원이 되어주는 인생 드라마.' },
+        { cat: 'movie', title: '패스트 라이브즈', creator: '셀린 송', match: 95, ott: '넷플릭스', rt: 95, meta: 94, review: '시간과 바다를 건너 다시 마주한 인연의 여운을 섬세하게 그린 작품.' },
+        { cat: 'book', title: '네 인생의 이야기', creator: '테드 창', match: 97, ott: '종이책', aladin: 9.5, review: '영화 컨택트의 원작을 포함한 사유 깊고 서정적인 하드 SF 단편집.' }
+      ]
+    },
+    {
+      id: 't_choice_branching',
+      emoji: '🎲',
+      title: '나만의 선택 · 분기형 서사',
+      description: '정해진 길 대신 플레이어와 관객의 해석·선택에 따라 결과가 달라지는 입체적 서사를 선호하십니다.',
+      keywords: ['발더스', '젤다', '선택', '자유', 'rpg', '단절'],
+      recommendations: [
+        { cat: 'game', title: '디트로이트: 비컴 휴먼', creator: '퀀틱 드림', match: 96, ott: 'Steam', meta: 78, review: '매 순간의 선택이 안드로이드와 인류의 운명을 가르는 인터랙티브 드라마.' },
+        { cat: 'drama', title: '웨스트월드', creator: '조너선 놀란', match: 93, ott: '쿠팡플레이', rt: 80, meta: 74, review: '자유의지를 자각한 AI 호스트들의 반란을 다룬 철학적 SF 스릴러.' },
+        { cat: 'movie', title: '에브리씽 에브리웨어 올 앳 원스', creator: '다니엘스', match: 97, ott: '티빙', rt: 94, meta: 81, review: '수만 갈래 다중우주의 선택지 속에서 다정함의 의미를 찾아내는 걸작.' },
+        { cat: 'book', title: '미드나잇 라이브러리', creator: '매트 헤이그', match: 92, ott: '밀리의 서재', aladin: 9.1, review: '후회했던 다른 선택의 삶들을 직접 살아보며 현재를 긍정하는 소설.' }
+      ]
+    },
+    {
+      id: 't_korean_masterpiece',
+      emoji: '🎬',
+      title: '한국 스토리텔링의 정점',
+      description: '한국적 정서와 디테일한 연출, 사회적 통찰이 결합된 웰메이드 K-콘텐츠에 높은 신뢰를 가지고 계십니다.',
+      keywords: ['기생충', '살인의', '설국열차', '봉준호'],
+      recommendations: [
+        { cat: 'game', title: '산나비', creator: '원더포션', match: 96, ott: 'Steam', meta: 86, review: '조선 사이버펑크 세계관과 뜨거운 부성애 서사가 빛나는 국산 인디 명작.' },
+        { cat: 'drama', title: '시그널', creator: '김원석', match: 98, ott: '티빙', rt: 95, meta: 85, review: '과거와 현재를 잇는 무전기로 미제 사건을 추적하는 한국 장르물의 전설.' },
+        { cat: 'movie', title: '헤어질 결심', creator: '박찬욱', match: 97, ott: '넷플릭스', rt: 94, meta: 88, review: '미결과 사랑의 경계를 우아하고 매혹적인 미장센으로 빚어낸 멜로 수사극.' },
+        { cat: 'book', title: '소년이 온다', creator: '한강', match: 98, ott: '종이책', aladin: 9.8, review: '역사의 비극과 인간의 존엄을 시적이고 강렬한 문장으로 새긴 걸작.' }
+      ]
+    }
+  ];
 
   const CREATOR_KNOWLEDGE = {
     '드니 빌뇌브': {
@@ -439,7 +573,12 @@
       perk: false,
       filmAdapt: false
     },
-    tempFilter: null
+    tempFilter: null,
+    aiThemePool: [],
+    displayedAiThemes: [],
+    isAnalyzingAi: false,
+    activeThemeDetail: null,
+    themeModalTab: 'recorded'
   };
 
   /* ===== HELPERS ===== */
@@ -1398,6 +1537,218 @@
     openModal('creatorModal');
   }
 
+  /* ===== REAL GEMINI AI & RANDOM-10 THEME ENGINE ===== */
+  function getGeminiApiKey() {
+    try { return (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim(); } catch (e) { return ''; }
+  }
+
+  function updateAiEngineBadge() {
+    const hasKey = !!getGeminiApiKey();
+    const badge = document.getElementById('aiEngineBadge');
+    if (badge) {
+      badge.textContent = hasKey ? 'Gemini AI 연결됨' : '기본 AI';
+      badge.classList.toggle('live', hasKey);
+    }
+    const statusEl = document.getElementById('geminiKeyStatus');
+    if (statusEl) {
+      statusEl.textContent = hasKey ? '✓ 연결됨' : '미설정';
+      statusEl.style.color = hasKey ? '#059669' : 'var(--text-muted)';
+    }
+  }
+
+  function matchRecordsForTheme(themeObj) {
+    const titleSet = new Set((themeObj.matchedTitles || []).map(t => normalizeTitleKey(t)));
+    const kws = (themeObj.keywords || []).map(k => String(k).toLowerCase());
+    return state.records.filter(r => {
+      if (titleSet.size && titleSet.has(normalizeTitleKey(r.title))) return true;
+      if (kws.length) {
+        const hay = `${r.title || ''} ${r.creator || ''} ${r.review || ''} ${r.memo || ''}`.toLowerCase();
+        return kws.some(k => k && hay.includes(k));
+      }
+      return false;
+    });
+  }
+
+  function enforceOnePerCategory(recs) {
+    const cats = ['game', 'drama', 'movie', 'book'];
+    const defaults = {
+      game: { cat: 'game', title: '아우터 와일즈', creator: '모비우스 디지털', match: 94, ott: 'Steam', meta: 85, review: '탐험의 본질적 즐거움을 담은 인디 명작.' },
+      drama: { cat: 'drama', title: '세브란스: 단절', creator: '벤 스틸러', match: 95, ott: 'Apple TV+', rt: 97, meta: 86, review: '기발한 설정과 서스펜스가 돋보이는 화제작.' },
+      movie: { cat: 'movie', title: '컨택트', creator: '드니 빌뇌브', match: 96, ott: '넷플릭스', rt: 94, meta: 81, review: '깊은 여운을 남기는 웰메이드 시네마.' },
+      book: { cat: 'book', title: '네 인생의 이야기', creator: '테드 창', match: 95, ott: '종이책', aladin: 9.5, review: '사유의 지평을 넓혀주는 대표 작품집.' }
+    };
+    const arr = Array.isArray(recs) ? recs : [];
+    return cats.map(c => {
+      const found = arr.find(item => item && item.cat === c && item.title);
+      if (found) {
+        return {
+          cat: c,
+          title: String(found.title),
+          creator: String(found.creator || ''),
+          match: Number(found.match) || 95,
+          ott: String(found.ott || (c === 'game' ? 'Steam' : c === 'book' ? '종이책' : '넷플릭스')),
+          rt: found.rt ?? null,
+          meta: found.meta ?? null,
+          aladin: found.aladin ?? null,
+          review: String(found.review || 'AI가 엄선한 이 테마의 대표 추천작입니다.')
+        };
+      }
+      return defaults[c];
+    });
+  }
+
+  function shuffleAndPickThemes() {
+    const pool = state.aiThemePool.length ? state.aiThemePool : FALLBACK_AI_THEMES;
+    // Prefer themes that match at least 1 user record; fill from remaining pool if fewer than 10
+    const withMatches = [];
+    const withoutMatches = [];
+    pool.forEach(t => {
+      const matched = matchRecordsForTheme(t);
+      if (matched.length > 0) withMatches.push(t);
+      else withoutMatches.push(t);
+    });
+
+    const shuffle = arr => {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    };
+
+    const prioritized = [...shuffle(withMatches), ...shuffle(withoutMatches)];
+    state.displayedAiThemes = prioritized.slice(0, 5);
+  }
+
+  function loadAiThemes() {
+    try {
+      const raw = localStorage.getItem(AI_THEMES_STORAGE);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length) {
+          state.aiThemePool = parsed.map((t, idx) => ({
+            ...t,
+            id: t.id || `ai_theme_${idx}`,
+            recommendations: enforceOnePerCategory(t.recommendations)
+          }));
+          shuffleAndPickThemes();
+          return;
+        }
+      }
+    } catch (e) {}
+    state.aiThemePool = FALLBACK_AI_THEMES.map(t => ({
+      ...t,
+      recommendations: enforceOnePerCategory(t.recommendations)
+    }));
+    shuffleAndPickThemes();
+  }
+
+  async function runRealGeminiAnalysis() {
+    const apiKey = getGeminiApiKey();
+    if (!apiKey) {
+      shuffleAndPickThemes();
+      renderTasteBoard();
+      showToast('⚙️ 설정에서 Gemini API 키를 등록하면 실제 AI가 직접 분석합니다!');
+      return;
+    }
+    if (!state.records.length) {
+      showToast('분석할 작품 기록이 없습니다.');
+      return;
+    }
+
+    state.isAnalyzingAi = true;
+    renderTasteBoard();
+
+    const summaryRecords = state.records.slice(0, 60).map(r => ({
+      title: r.title,
+      category: r.category,
+      creator: r.creator,
+      status: r.status,
+      myRating: r.myRating,
+      sentiment: r.sentiment,
+      review: r.review
+    }));
+
+    const prompt = `당신은 영화·드라마·게임·책 큐레이션 AI입니다.
+아래 사용자의 취미 아카이브 기록을 분석해, 서로 다른 매력의 취향 테마 14개를 생성하세요.
+[규칙]
+1. 각 테마는 반드시 사용자의 기록 중 최소 1개 이상과 연결되어야 하며, matchedTitles 배열에 실제 기록된 작품 제목을 정확히 넣으세요.
+2. 각 테마의 recommendations 배열에는 AI가 생각할 때 이 취향에 가장 잘 맞는 추천작을 **게임(game) 1개, 드라마(drama) 1개, 영화(movie) 1개, 책(book) 1개** 순서대로 정확히 4개만 넣으세요. (사용자가 이미 기록한 작품은 추천에서 제외)
+3. 모든 텍스트는 자연스러운 한국어로 작성하세요.
+
+[반환 JSON 스키마]
+{
+  "themes": [
+    {
+      "emoji": "🚀",
+      "title": "테마 제목 (15자 이내)",
+      "description": "이 테마를 좋아하는 이유 분석 코멘트 (2문장)",
+      "matchedTitles": ["기록된 작품명1", "기록된 작품명2"],
+      "recommendations": [
+        { "cat": "game", "title": "게임명", "creator": "개발사", "match": 97, "ott": "Steam", "meta": 90, "review": "추천 한줄평" },
+        { "cat": "drama", "title": "드라마명", "creator": "연출/제작", "match": 96, "ott": "넷플릭스", "rt": 95, "meta": 85, "review": "추천 한줄평" },
+        { "cat": "movie", "title": "영화명", "creator": "감독", "match": 98, "ott": "쿠팡플레이", "rt": 94, "meta": 88, "review": "추천 한줄평" },
+        { "cat": "book", "title": "책 제목", "creator": "작가", "match": 95, "ott": "종이책", "aladin": 9.4, "review": "추천 한줄평" }
+      ]
+    }
+  ]
+}
+
+[사용자 기록 데이터]
+${JSON.stringify(summaryRecords)}`;
+
+    try {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: {
+            responseMimeType: 'application/json',
+            temperature: 0.85
+          }
+        })
+      });
+
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(`API 오류 (${res.status}): ${errText.slice(0, 80)}`);
+      }
+
+      const json = await res.json();
+      const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      const parsed = JSON.parse(rawText);
+      const list = Array.isArray(parsed.themes) ? parsed.themes : [];
+      if (!list.length) throw new Error('생성된 테마가 비어 있습니다.');
+
+      state.aiThemePool = list.map((t, idx) => ({
+        id: `gemini_theme_${Date.now()}_${idx}`,
+        emoji: t.emoji || '✨',
+        title: String(t.title || `유니버스 ${idx + 1}`),
+        description: String(t.description || '기록된 작품들의 공통된 서사와 분위기를 AI가 분석한 맞춤 테마입니다.'),
+        matchedTitles: Array.isArray(t.matchedTitles) ? t.matchedTitles : [],
+        keywords: [],
+        recommendations: enforceOnePerCategory(t.recommendations)
+      }));
+
+      try {
+        localStorage.setItem(AI_THEMES_STORAGE, JSON.stringify(state.aiThemePool));
+      } catch (e) {}
+
+      shuffleAndPickThemes();
+      showToast(`🤖 Gemini AI가 ${state.aiThemePool.length}개 테마를 분석해 5개를 표시했습니다!`);
+    } catch (err) {
+      console.error(err);
+      shuffleAndPickThemes();
+      showToast('AI 분석 중 오류가 발생해 기본 유니버스 5개를 새로고침했습니다.');
+    } finally {
+      state.isAnalyzingAi = false;
+      renderTasteBoard();
+    }
+  }
+
+
   /* ===== RENDER TASTE BOARD ===== */
   function renderTasteBoard() {
     document.querySelectorAll('[data-taste-subtab]').forEach(btn => {
@@ -1408,27 +1759,65 @@
     document.getElementById('tasteStampbookSection').classList.toggle('hidden', state.tasteSubtab !== 'stampbook');
 
     if (state.tasteSubtab === 'themes') {
-      const groups = {};
-      state.records.forEach(r => {
-        const t = r.theme || classifyTheme(r);
-        if (!groups[t]) groups[t] = [];
-        groups[t].push(r);
-      });
-      const entries = Object.entries(groups).sort((a, b) => b[1].length - a[1].length);
+      updateAiEngineBadge();
+      const shuffleBtn = document.getElementById('shuffleThemesBtn');
+      const reclassBtn = document.getElementById('aiReclassBtn');
+      if (shuffleBtn) shuffleBtn.disabled = state.isAnalyzingAi;
+      if (reclassBtn) {
+        reclassBtn.disabled = state.isAnalyzingAi;
+        reclassBtn.textContent = state.isAnalyzingAi ? '⏳ 분석 중...' : '🤖 AI 분석';
+      }
+
+      if (!state.displayedAiThemes.length) {
+        shuffleAndPickThemes();
+      }
+
       const grid = document.getElementById('themeGrid');
-      if (!entries.length) {
+      const themesToShow = state.displayedAiThemes.slice(0, 5);
+      if (!themesToShow.length) {
         grid.innerHTML = `<div class="empty-state">기록이 쌓이면 AI가 자동으로 취향보드를 구성합니다.</div>`;
         return;
       }
-      grid.innerHTML = entries.map(([theme, arr]) => {
-        const parts = theme.split(' ');
-        const emoji = parts[0];
-        const label = parts.slice(1).join(' ');
+
+      grid.innerHTML = themesToShow.map((t, idx) => {
+        const matched = matchRecordsForTheme(t);
+        const tintCls = `theme-tint-${idx % 6}`;
+        const recs = enforceOnePerCategory(t.recommendations);
+
+        // Chips: show recorded titles first, then fill up to 3 chips with top picks
+        const chipTitles = [
+          ...matched.map(r => r.title),
+          ...recs.map(r => r.title)
+        ].filter((v, i, a) => v && a.indexOf(v) === i).slice(0, 3);
+
+        const chipsHtml = chipTitles
+          .map(title => `<span class="modern-work-chip">${escapeHtml(title)}</span>`)
+          .join('');
+
+        // Fanned 3 mini posters on the right (from matched records + recommendations)
+        const posterSources = [
+          ...matched.map(r => ({ title: r.title, category: r.category })),
+          ...recs.map(r => ({ title: r.title, category: r.cat }))
+        ].slice(0, 3);
+
+        const postersHtml = posterSources.map((p, pIdx) => {
+          const [c1, c2] = getPalette(p);
+          return `
+            <div class="fanned-poster-card pos-${pIdx}" style="background:linear-gradient(150deg, ${c1}, ${c2});">
+              <span class="fanned-poster-title">${escapeHtml(p.title)}</span>
+            </div>
+          `;
+        }).join('');
+
         return `
-          <button type="button" class="theme-card" data-theme="${escapeHtml(theme)}">
-            <span class="theme-emoji">${emoji}</span>
-            <span class="theme-name">${escapeHtml(label)}</span>
-            <span class="theme-count">${arr.length}개 작품 · AI 추천 보기 →</span>
+          <button type="button" class="modern-theme-card ${tintCls}" data-theme-id="${escapeHtml(t.id)}">
+            <div class="modern-theme-left">
+              <div class="modern-theme-title">${escapeHtml(t.title)} ${t.emoji || '✨'}</div>
+              <span class="modern-theme-pill">${matched.length}개 작품 · 추천 4개</span>
+              <div class="modern-theme-chips">${chipsHtml}</div>
+              <div class="modern-theme-link">AI 추천 작품 보기 →</div>
+            </div>
+            <div class="fanned-posters">${postersHtml}</div>
           </button>
         `;
       }).join('');
@@ -1534,31 +1923,85 @@
     }).join('');
   }
 
-  function openRecModal(theme) {
-    const cleanKey = theme.replace(/^[^\s]+\s*/, '');
-    const recs = AI_REC_POOL[cleanKey] || AI_REC_POOL['우주 · 하드 SF 탐험'];
-    document.getElementById('recModalTitle').textContent = `${theme} AI 추천`;
-    document.getElementById('recModalBody').innerHTML = recs.map((item, idx) => {
-      const exists = state.records.some(r => r.title === item.title);
-      const catLabel = CATEGORIES.find(c => c.id === item.cat)?.label || '';
-      return `
-        <div class="rec-item">
-          <div style="min-width:0;">
-            <div class="rec-badge-row">
-              <span class="rec-match">추천도 ${item.match}%</span>
-              <span class="rec-ott">${catLabel}</span>
-              <span class="rec-ott">${escapeHtml(item.ott)}</span>
-            </div>
-            <div style="font-size:14px;font-weight:800;">${escapeHtml(item.title)}</div>
-            <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">${escapeHtml(item.review)}</div>
-          </div>
-          <button type="button" class="rec-add-btn ${exists ? 'added' : ''}" data-rec-theme="${escapeHtml(cleanKey)}" data-rec-idx="${idx}" ${exists ? 'disabled' : ''}>
-            ${exists ? '담김 ✓' : '+ 위시리스트'}
-          </button>
-        </div>
-      `;
-    }).join('');
+  function openRecModal(themeId, initialTab) {
+    const themeObj = state.displayedAiThemes.find(t => t.id === themeId)
+      || state.aiThemePool.find(t => t.id === themeId)
+      || FALLBACK_AI_THEMES[0];
+    if (!themeObj) return;
+
+    state.activeThemeDetail = themeObj;
+    const matched = matchRecordsForTheme(themeObj);
+    state.themeModalTab = initialTab || (matched.length ? 'recorded' : 'recommended');
+    renderThemeDetailModal();
     openModal('recModal');
+  }
+
+  function renderThemeDetailModal() {
+    const themeObj = state.activeThemeDetail;
+    if (!themeObj) return;
+
+    const matched = matchRecordsForTheme(themeObj);
+    const recs = enforceOnePerCategory(themeObj.recommendations);
+
+    document.getElementById('recThemePill').textContent = `유니버스 ${themeObj.emoji || '✨'}`;
+    document.getElementById('recModalTitle').textContent = themeObj.title;
+    document.getElementById('recModalSub').textContent = `내 기록 ${matched.length}개 · AI 추천 4개 (분야별 1선)`;
+    document.getElementById('recAiInsight').textContent = themeObj.description || '기록된 작품들의 분위기와 서사를 AI가 분석한 맞춤형 취향 테마입니다.';
+
+    const tabRecBtn = document.getElementById('tabRecordedBtn');
+    const tabRecommBtn = document.getElementById('tabRecommendedBtn');
+    tabRecBtn.textContent = `내 기록한 작품 (${matched.length})`;
+    tabRecommBtn.textContent = `AI 추천 작품 (4)`;
+    tabRecBtn.classList.toggle('active', state.themeModalTab === 'recorded');
+    tabRecommBtn.classList.toggle('active', state.themeModalTab === 'recommended');
+
+    const bodyEl = document.getElementById('recModalBody');
+    if (state.themeModalTab === 'recorded') {
+      if (!matched.length) {
+        bodyEl.innerHTML = `<div class="empty-state" style="padding:28px 14px;">이 테마에 연결된 내 기록 작품이 아직 없습니다.<br />우측 <b>AI 추천 작품 (4)</b> 탭에서 추천작을 담아보세요!</div>`;
+        return;
+      }
+      bodyEl.innerHTML = `<div class="recorded-mini-grid">` + matched.map(r => {
+        const [c1, c2] = getPalette(r);
+        const sent = SENTIMENTS.find(s => s.id === r.sentiment);
+        const ratingStr = r.myRating > 0 ? `★ ${Number(r.myRating).toFixed(1)}` : `${calcScore(r) || '-'}점`;
+        return `
+          <div class="recorded-mini-card">
+            <div class="recorded-mini-poster" style="background:linear-gradient(150deg, ${c1}, ${c2});">
+              <span>${escapeHtml(r.title)}</span>
+            </div>
+            <div style="min-width:0;flex:1;">
+              <div style="font-size:12.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(r.title)}</div>
+              <div style="font-size:11px;font-weight:800;color:#D97706;margin-top:2px;">${ratingStr}</div>
+              ${sent ? `<span class="sentiment-sticker ${sent.cls}" style="display:inline-block;margin-top:4px;font-size:9.5px;padding:2px 6px;">${sent.label}</span>` : ''}
+              <div style="font-size:10px;color:var(--text-muted);margin-top:3px;">${(r.date || '').replace(/-/g, '.')}</div>
+            </div>
+          </div>
+        `;
+      }).join('') + `</div>`;
+    } else {
+      bodyEl.innerHTML = recs.map((item, idx) => {
+        const exists = state.records.some(r => normalizeTitleKey(r.title) === normalizeTitleKey(item.title));
+        const catLabel = CATEGORIES.find(c => c.id === item.cat)?.label || '';
+        return `
+          <div class="rec-item">
+            <div style="min-width:0;">
+              <div class="rec-badge-row">
+                <span class="rec-ott" style="background:var(--accent-soft);color:var(--accent-text);border:none;">${catLabel}</span>
+                <span class="rec-match">추천도 ${item.match}%</span>
+                <span class="rec-ott">${escapeHtml(item.ott)}</span>
+              </div>
+              <div style="font-size:14px;font-weight:800;">${escapeHtml(item.title)}</div>
+              <div style="font-size:11px;color:var(--text-sub);margin-top:1px;">${escapeHtml(item.creator || '')}</div>
+              <div style="font-size:11.5px;color:var(--text-muted);margin-top:3px;line-height:1.4;">${escapeHtml(item.review)}</div>
+            </div>
+            <button type="button" class="rec-add-btn ${exists ? 'added' : ''}" data-rec-idx="${idx}" ${exists ? 'disabled' : ''}>
+              ${exists ? '담김 ✓' : '+ 위시리스트'}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
   }
 
   /* ===== OST PLAYER ===== */
@@ -1912,6 +2355,9 @@
     document.getElementById('openSettingsBtn').addEventListener('click', () => {
       state.settingsSelected.clear();
       state.deleteConfirmId = null;
+      const keyInput = document.getElementById('geminiApiKeyInput');
+      if (keyInput) keyInput.value = getGeminiApiKey();
+      updateAiEngineBadge();
       renderSettings();
       openModal('settingsModal');
     });
@@ -2271,20 +2717,28 @@
       showToast('🎫 오리지널 티켓 이미지가 저장되었습니다.');
     });
 
-    document.getElementById('aiReclassBtn').addEventListener('click', () => {
-      state.records.forEach(r => { r.theme = classifyTheme(r); });
-      saveRecords();
+    document.getElementById('shuffleThemesBtn').addEventListener('click', () => {
+      shuffleAndPickThemes();
       renderTasteBoard();
-      showToast('🤖 AI가 모든 작품을 최신 취향으로 재분류했습니다.');
+      showToast('🔄 랜덤 5개 유니버스로 새로고침했습니다.');
+    });
+    document.getElementById('aiReclassBtn').addEventListener('click', () => {
+      runRealGeminiAnalysis();
     });
     document.getElementById('themeGrid').addEventListener('click', e => {
-      const card = e.target.closest('[data-theme]');
-      if (card) openRecModal(card.dataset.theme);
+      const card = e.target.closest('[data-theme-id]');
+      if (card) openRecModal(card.dataset.themeId);
+    });
+    document.querySelectorAll('[data-theme-modal-tab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.themeModalTab = btn.dataset.themeModalTab;
+        renderThemeDetailModal();
+      });
     });
     document.getElementById('recModalBody').addEventListener('click', e => {
       const btn = e.target.closest('[data-rec-idx]');
-      if (!btn || btn.disabled) return;
-      const recs = AI_REC_POOL[btn.dataset.recTheme] || AI_REC_POOL['우주 · 하드 SF 탐험'];
+      if (!btn || btn.disabled || !state.activeThemeDetail) return;
+      const recs = enforceOnePerCategory(state.activeThemeDetail.recommendations);
       const item = recs[Number(btn.dataset.recIdx)];
       if (!item) return;
       const newRec = {
@@ -2318,7 +2772,19 @@
       btn.textContent = '담김 ✓';
       btn.classList.add('added');
       btn.disabled = true;
+      renderThemeDetailModal();
+      if (state.tab === 'taste') renderTasteBoard();
       showToast('위시리스트 담기완료');
+    });
+
+    document.getElementById('saveGeminiKeyBtn').addEventListener('click', () => {
+      const val = document.getElementById('geminiApiKeyInput').value.trim();
+      try {
+        if (val) localStorage.setItem(GEMINI_KEY_STORAGE, val);
+        else localStorage.removeItem(GEMINI_KEY_STORAGE);
+      } catch (e) {}
+      updateAiEngineBadge();
+      showToast(val ? '🤖 Gemini API 키가 저장되었습니다.' : 'Gemini API 키가 해제되었습니다.');
     });
 
     // Settings Modal
@@ -2389,6 +2855,8 @@
   window.addEventListener('DOMContentLoaded', () => {
     applyTheme(localStorage.getItem(THEME_KEY) === 'dark');
     loadRecords();
+    loadAiThemes();
+    updateAiEngineBadge();
     evaluateStampbookChallenges(false);
     loadExternalChallengeCatalog();
     bindEvents();
