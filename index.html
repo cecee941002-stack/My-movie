@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>취미 아카이브</title>
-  <link rel="stylesheet" href="./style.css?v=7" />
+  <link rel="stylesheet" href="./style.css?v=8" />
 </head>
 <body>
   <div class="app-shell">
@@ -511,8 +511,10 @@
       </div>
     </div>
 
-    <div class="ticket-face-indicator">
-      <span id="ticketFaceLabel">FRONT (앞면)</span>
+    <div class="ticket-variant-bar" role="group" aria-label="티켓 일러스트 선택">
+      <span class="ticket-variant-label">일러스트</span>
+      <button type="button" class="ticket-variant-btn active" data-ticket-variant="1">Art 1</button>
+      <button type="button" class="ticket-variant-btn" data-ticket-variant="2">Art 2</button>
     </div>
 
     <div class="ticket-modal-actions">
@@ -548,6 +550,6 @@
   <!-- TOAST -->
   <div id="toast" class="toast"></div>
 
-  <script src="./app.js?v=10"></script>
+  <script src="./app.js?v=14"></script>
 </body>
 </html>
