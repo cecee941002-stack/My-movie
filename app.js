@@ -507,4 +507,3249 @@
       genre: '하드 SF · 미스터리',
       photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/6f/Denis_Villeneuve_Cannes_2018.jpg/440px-Denis_Villeneuve_Cannes_2018.jpg',
       bio: '압도적인 공간감의 미장센과 절제된 대사, 묵직한 사운드스케이프로 관객을 세계관 깊숙이 몰입시키는 현대 SF 영화의 대표적 거장입니다.',
-      trivia
+      trivia: [
+        '10대 시절 프랭크 허버트의 소설 《듄》을 읽고 직접 콘티를 그렸으며, 40년 뒤 실제 영화 감독으로 꿈을 이뤘습니다.',
+        '〈컨택트〉 속 외계 문명 헵타포드의 원형 문자 100여 종을 실제로 해독 가능한 시각 언어 체계로 설계했습니다.',
+        '과도한 설명 대사보다 인물의 침묵과 풍경의 압도감으로 감정을 전달하는 연출을 가장 선호합니다.',
+        '〈듄: 파트 2〉의 모래벌레 라이딩 장면 한 시퀀스를 완성하는 데만 무려 44일의 촬영 기간을 투입했습니다.',
+        '리들리 스콧 감독의 〈블레이드 러너〉를 자신의 영화 인생을 바꾼 가장 결정적인 작품으로 꼽습니다.'
+      ],
+      works: [
+        {
+          title: '듄: 파트 2',
+          year: '2024',
+          reviews: [
+            { text: '사막 행성 아라키스의 신화적 대서사', by: 'AI' },
+            { text: '이토록 거대하고 압도적인 스펙터클의 세계화', by: '이동진' },
+            { text: '장엄하고 육중한 모래폭풍의 신화', by: '박평식' }
+          ],
+          rt: 92, meta: 79, ldj: 4.5, pps: 3.5
+        },
+        {
+          title: '컨택트',
+          year: '2016',
+          reviews: [
+            { text: '언어와 시간 인식을 다룬 감성 하드 SF', by: 'AI' },
+            { text: 'SF의 외피로 도달한 가장 깊고 먹먹한 시간의 서정시', by: '이동진' },
+            { text: '언어와 시간의 경계를 사유하는 품격', by: '박평식' }
+          ],
+          rt: 94, meta: 81, ldj: 4.5, pps: 4.0
+        },
+        {
+          title: '블레이드 러너 2049',
+          year: '2017',
+          reviews: [
+            { text: '사이버펑크 미학의 정점을 보여준 속편', by: 'AI' },
+            { text: '전작의 그림자 위에서 독자적 황홀경을 세운 속편의 모범', by: '이동진' },
+            { text: '장엄한 폐허 속에서 피어난 서늘한 고독', by: '박평식' }
+          ],
+          rt: 88, meta: 81, ldj: 4.0, pps: 3.5
+        }
+      ]
+    },
+    '앤디 위어': {
+      role: 'SF 소설가',
+      origin: '미국 · 1972년생',
+      genre: '하드 SF · 과학 생존기',
+      photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/23/Andy_Weir_2017.jpg/440px-Andy_Weir_2017.jpg',
+      bio: '철저한 물리·천문학 고증에 특유의 유쾌한 유머와 문제 해결의 쾌감을 결합해 전 세계 독자를 사로잡은 현대 하드 SF 소설가입니다.',
+      trivia: [
+        '원래 블리자드 엔터테인먼트 등에서 일하던 컴퓨터 프로그래머였으며, 《마션》을 개인 블로그에 무료 연재하다 출간 제의를 받았습니다.',
+        '《마션》의 화성 궤도 역학을 정확히 계산하기 위해 직접 궤도 시뮬레이션 소프트웨어를 코딩해 검증했습니다.',
+        '비행 공포증이 심해 리들리 스콧 감독의 〈마션〉 세트장 방문 제안을 정중히 거절했던 일화가 유명합니다.',
+        '아버지가 입자물리학자, 어머니가 전기공학자여서 어린 시절부터 집안에 물리학 서적이 가득했다고 합니다.',
+        '《프로젝트 헤일메리》의 외계인 로키의 화음 언어는 실제 음계 비율을 계산해 설정했습니다.'
+      ],
+      works: [
+        { title: '프로젝트 헤일메리', year: '2021', reviews: [{ text: '우주 한복판에서 피어난 종족 초월 우정', by: 'AI' }] },
+        {
+          title: '마션',
+          year: '2011',
+          reviews: [
+            { text: '화성 조난을 유쾌하게 돌파하는 과학 생존기', by: 'AI' },
+            { text: '낙천적 지성과 유머로 화성의 고독을 돌파하는 에너지', by: '이동진' },
+            { text: '경쾌하고 단단한 과학 생존기', by: '박평식' }
+          ],
+          rt: 91, meta: 80, ldj: 3.5, pps: 3.0
+        },
+        { title: '아르테미스', year: '2017', reviews: [{ text: '달 기지 도시를 배경으로 한 범죄 스릴러', by: 'AI' }] }
+      ]
+    },
+    '봉준호': {
+      role: '영화감독 · 각본가',
+      origin: '대한민국 · 1969년생',
+      genre: '블랙 코미디 · 스릴러',
+      photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/f/fb/Bong_Joon-ho_2017.jpg/440px-Bong_Joon-ho_2017.jpg',
+      bio: '일상적인 공간과 사회적 계급의 균열을 예리한 풍자와 장르적 긴장감으로 포착해 전 세계 영화사의 새 이정표를 세운 거장 감독입니다.',
+      trivia: [
+        '별명 "봉테일"답게 촬영 전 모든 장면을 만화처럼 직접 콘티로 그려 현장에서 그대로 구현하는 것으로 유명합니다.',
+        '〈기생충〉 아카데미 4관왕 수상 소감에서 "오늘 밤은 술을 마실 준비가 되어 있다"고 말해 전 세계 생중계에 웃음을 안겼습니다.',
+        '연세대학교 사회학과 재학 시절 학보사에 만평을 연재했을 만큼 그림 실력이 뛰어납니다.',
+        '〈괴물〉의 한강 괴수 디자인을 구상할 때 고등학교 시절 한강 다리 위에서 보았던 정체불명의 물체 기억에서 영감을 얻었습니다.',
+        '마틴 스코세이지 감독에게 보낸 헌정 편지로 아카데미 시상식에서 기립박수를 이끌어냈습니다.'
+      ],
+      works: [
+        {
+          title: '기생충',
+          year: '2019',
+          reviews: [
+            { text: '칸 황금종려상 · 아카데미 작품상 수상작', by: 'AI' },
+            { text: '상승과 하강으로 빚어낸 계급 우화의 걸작', by: '이동진' },
+            { text: '우아하고도 서늘한 계급 우화', by: '박평식' }
+          ],
+          rt: 99, meta: 96, ldj: 4.5, pps: 4.0
+        },
+        {
+          title: '살인의 추억',
+          year: '2003',
+          reviews: [
+            { text: '한국 범죄 스릴러의 기념비적 걸작', by: 'AI' },
+            { text: '한국 영화가 도달한 리얼리즘 스릴러의 정점', by: '이동진' },
+            { text: '기억의 심연을 파고드는 집요한 시선', by: '박평식' }
+          ],
+          rt: 95, meta: 82, ldj: 5.0, pps: 4.5
+        },
+        {
+          title: '설국열차',
+          year: '2013',
+          reviews: [
+            { text: '열차 칸으로 압축한 계급 우화 SF', by: 'AI' },
+            { text: '질주하는 열차 안에 압축한 강렬한 디스토피아 우화', by: '이동진' },
+            { text: '직진하는 계급 투쟁의 거친 활력', by: '박평식' }
+          ],
+          rt: 94, meta: 84, ldj: 4.0, pps: 3.5
+        }
+      ]
+    }
+  };
+
+  const state = {
+    records: [],
+    tab: 'home',
+    tasteSubtab: 'stampbook',
+    challengeCatalog: {
+      official: FALLBACK_OFFICIAL_SERIES,
+      hidden: FALLBACK_HIDDEN_CHALLENGES
+    },
+    celebratedChallenges: new Set(),
+    currentCertChallenge: null,
+    currentCertSerial: 1,
+    ticketFlipped: false,
+    isGeneratingTicketArt: false,
+    statsSubtab: 'awards',
+    statsPeriod: 'all',
+    category: 'all',
+    status: 'all',
+    search: '',
+    sort: 'latest',
+    year: 'all',
+    sentiment: 'all',
+    extraFilters: { ost: false, filmAdapt: false, series: false, perk: false },
+    flippedIds: new Set(),
+    editingId: null,
+    memoId: null,
+    pageId: null,
+    ostActiveId: null,
+    ostIsPlaying: false,
+    ostExpanded: false,
+    settingsSelected: new Set(),
+    deleteConfirmId: null,
+    wishlistCat: 'all',
+    wishlistSelected: new Set(),
+    form: {
+      category: 'movie',
+      venue: 'CGV',
+      sentiment: '',
+      ost: false,
+      series: false,
+      perk: false,
+      filmAdapt: false
+    },
+    tempFilter: null,
+    aiThemePool: [],
+    displayedAiThemes: [],
+    pinnedThemes: [],
+    isAnalyzingAi: false,
+    activeThemeDetail: null,
+    themeModalTab: 'recorded'
+  };
+
+  /* ===== HELPERS ===== */
+  function classifyTheme(rec) {
+    const text = `${rec.title || ''} ${rec.creator || ''} ${rec.review || ''} ${rec.memo || ''}`.toLowerCase();
+    if (/우주|화성|외계|과학|sf|헤일메리|마션|컨택트|듄|인터스텔라|삼체/.test(text)) return '🚀 우주 · 하드 SF 탐험';
+    if (/스파이더맨|유니버스|애니|비주얼|프레임|아트|아케인/.test(text)) return '🎨 감각적 비주얼 · 아트워크';
+    if (/젤다|발더스|rpg|세계관|판타지|모험|왕국|엘든/.test(text)) return '🗺️ 방대한 세계관 · 판타지 모험';
+    if (/기생충|단절|세브란스|미스터리|스릴러|살인|추리|복선|청문회|오펜하이머/.test(text)) return '🧩 치밀한 미스터리 · 서스펜스';
+    if (rec.category === 'book') return '📚 지적 자극 · 독서 노트';
+    if (rec.category === 'game') return '🎮 몰입형 게임 아카이브';
+    return '✨ 취향 저격 시네마';
+  }
+
+  function calcScore(rec) {
+    if (!rec) return 0;
+    const my = Number(rec.myRating) || 0;
+    if (rec.category === 'book') {
+      const al = Number(rec.aladin) || 0;
+      if (my > 0 && al > 0) return Math.round((my / 5 * 100) * 0.7 + (al * 10) * 0.3);
+      if (my > 0) return Math.round(my / 5 * 100);
+      if (al > 0) return Math.round(al * 10);
+      return 0;
+    }
+    const vals = [];
+    if (my > 0) vals.push((my / 5) * 100);
+    if (rec.rt !== null && rec.rt !== '' && !isNaN(Number(rec.rt))) vals.push(Number(rec.rt));
+    if (rec.meta !== null && rec.meta !== '' && !isNaN(Number(rec.meta))) vals.push(Number(rec.meta));
+    if (!vals.length) return 0;
+    return Math.round(vals.reduce((a, b) => a + b, 0) / vals.length);
+  }
+
+  function getPalette(rec) {
+    const list = PALETTES[rec && rec.category] || PALETTES.movie;
+    const str = (rec && rec.title) ? String(rec.title) : 'default';
+    let hash = 0;
+    for (let i = 0; i < str.length; i++) hash = (hash * 31 + str.charCodeAt(i)) % 997;
+    return list[hash % list.length];
+  }
+
+  function getStatusLabel(rec) {
+    if (rec.status === 'wish') return '예정';
+    if (rec.status === 'done') return '완료';
+    if (rec.status === 'drop') return '하차';
+    if (rec.category === 'book') return '읽는중';
+    if (rec.category === 'game') return '플레이중';
+    return '시청중';
+  }
+
+  function getDateSub(rec) {
+    if (rec.status === 'wish') return '위시리스트';
+    const d = (rec.date || '2026-12-31').replace(/-/g, '.');
+    if (rec.status === 'in_progress') return `${d} 시작`;
+    if (rec.status === 'done') return `${d} 완료`;
+    return `${d} 하차`;
+  }
+
+  function extractYtId(url) {
+    if (!url) return null;
+    const m = String(url).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([A-Za-z0-9_-]{11})/);
+    return m ? m[1] : null;
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  function saveRecords() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.records));
+    } catch (e) {
+      showToast('저장 공간이 부족합니다.');
+    }
+  }
+
+  function loadRecords() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length) {
+          state.records = parsed.map(r => ({ ...r, theme: r.theme || classifyTheme(r) }));
+          return;
+        }
+      }
+    } catch (e) {}
+    state.records = SAMPLE_RECORDS.map(r => ({ ...r, theme: classifyTheme(r) }));
+    saveRecords();
+  }
+
+  function escapeHtml(str) {
+    return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+  }
+
+  function openModal(id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove('hidden');
+  }
+
+  function closeModal(id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.add('hidden');
+  }
+
+  /* ===== THEME ===== */
+  function applyTheme(isDark) {
+    document.body.classList.toggle('dark', isDark);
+    try { localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light'); } catch (e) {}
+    document.getElementById('themeToggleBtn').innerHTML = isDark
+      ? `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>`
+      : `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>`;
+  }
+
+  /* ===== FILTERING & HOME ===== */
+  function getFilteredRecords(ignoreStatus) {
+    const q = state.search.trim().toLowerCase();
+    const list = state.records.filter(r => {
+      if (r.status === 'wish') return false;
+      if (state.category !== 'all' && r.category !== state.category) return false;
+      if (!ignoreStatus && state.status !== 'all' && r.status !== state.status) return false;
+      if (state.year !== 'all' && !(r.date || '').startsWith(state.year)) return false;
+      if (state.sentiment !== 'all' && r.sentiment !== state.sentiment) return false;
+      if (state.extraFilters.ost && !r.ost) return false;
+      if (state.extraFilters.filmAdapt && !r.filmAdapt) return false;
+      if (state.extraFilters.series && !r.series) return false;
+      if (state.extraFilters.perk && !(r.category === 'movie' && r.perk)) return false;
+      if (q) {
+        const hay = `${r.title} ${r.creator} ${r.review} ${r.quote} ${r.venue} ${r.theme}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    list.sort((a, b) => {
+      if (state.sort === 'score') return calcScore(b) - calcScore(a);
+      if (state.sort === 'myRating') return (b.myRating || 0) - (a.myRating || 0);
+      if (state.sort === 'title') return (a.title || '').localeCompare(b.title || '', 'ko');
+      return (b.date || '').localeCompare(a.date || '');
+    });
+    return list;
+  }
+
+  function renderHome() {
+    document.getElementById('catRow').innerHTML = CATEGORIES.map(c =>
+      `<button type="button" class="cat-pill ${state.category === c.id ? 'active' : ''}" data-cat="${c.id}">${c.label}</button>`
+    ).join('');
+
+    if (state.status === 'wish') state.status = 'all';
+    const baseList = getFilteredRecords(true);
+    const counts = { all: baseList.length, done: 0, in_progress: 0, drop: 0 };
+    baseList.forEach(r => { if (counts[r.status] !== undefined) counts[r.status]++; });
+    const statusTabs = [
+      { id: 'all', label: '전체' },
+      { id: 'done', label: '완료' },
+      { id: 'in_progress', label: '진행중' },
+      { id: 'drop', label: '하차' }
+    ];
+    document.getElementById('statusBar').innerHTML = statusTabs.map(s =>
+      `<button type="button" class="status-tab ${state.status === s.id ? 'active' : ''}" data-st="${s.id}">${s.label}<span>${counts[s.id]}</span></button>`
+    ).join('');
+
+    const hasFlt = state.sort !== 'latest' || state.year !== 'all' || state.sentiment !== 'all' ||
+      state.extraFilters.ost || state.extraFilters.filmAdapt || state.extraFilters.series || state.extraFilters.perk;
+    document.getElementById('openFilterBtn').classList.toggle('has-filter', hasFlt);
+
+    const list = getFilteredRecords(false);
+    const grid = document.getElementById('cardGrid');
+    if (!list.length) {
+      grid.innerHTML = `<div class="empty-state">조건에 맞는 기록이 없습니다.<br />상단 <b>+ 기록하기</b>로 새 작품을 추가해 보세요.</div>`;
+      return;
+    }
+
+    grid.innerHTML = list.map(r => {
+      const [c1, c2] = getPalette(r);
+      const score = calcScore(r);
+      const scoreCls = score >= 80 ? '' : (score >= 60 ? 'mid' : 'low');
+      const sent = SENTIMENTS.find(s => s.id === r.sentiment);
+      const isFlipped = state.flippedIds.has(r.id);
+      const isPlayingThis = state.ostActiveId === r.id && state.ostIsPlaying;
+
+      let miniIcons = '';
+      if (r.category === 'book') {
+        if (r.filmAdapt) miniIcons += `<span class="mini-circle-btn" title="영화화">🎬</span>`;
+      } else {
+        if (r.ost) miniIcons += `<button type="button" class="mini-circle-btn ${isPlayingThis ? 'ost-playing' : ''}" data-action="ost" data-id="${r.id}" title="대표 OST 재생">🎧</button>`;
+      }
+      if (r.series) miniIcons += `<span class="mini-circle-btn" title="시리즈">🔗</span>`;
+
+      let actionBtn = '';
+      let progressBarHtml = '';
+      if (r.status === 'wish') {
+        actionBtn = `<button type="button" class="front-action-btn btn-start" data-action="start" data-id="${r.id}">▶ 시작</button>`;
+      } else if (r.status === 'in_progress' && r.category === 'drama') {
+        const total = Math.max(1, Number(r.total) || 10);
+        const cur = Math.min(total, Number(r.progress) || 1);
+        const pct = Math.round((cur / total) * 100);
+        actionBtn = `<button type="button" class="front-action-btn btn-progress" data-action="incDrama" data-id="${r.id}">${cur}/${total}화</button>`;
+        progressBarHtml = `<div class="progress-track"><div class="progress-fill" style="width:${pct}%;"></div></div>`;
+      } else if (r.status === 'in_progress' && r.category === 'book') {
+        const total = Math.max(1, Number(r.total) || 300);
+        const cur = Math.min(total, Number(r.progress) || 0);
+        const pct = Math.round((cur / total) * 100);
+        actionBtn = `<button type="button" class="front-action-btn btn-progress" data-action="editBookPage" data-id="${r.id}">${cur}/${total}p ✎</button>`;
+        progressBarHtml = `<div class="progress-track"><div class="progress-fill" style="width:${pct}%;"></div></div>`;
+      } else if (r.status === 'done' && r.category === 'movie') {
+        actionBtn = `<button type="button" class="front-action-btn ${r.perk ? 'btn-perk-on' : 'btn-perk-off'}" data-action="perk" data-id="${r.id}">🖼️ 특전</button>`;
+      }
+
+      const myChip = r.myRating > 0 ? `★ ${Number(r.myRating).toFixed(1)}` : '★ 미평가';
+      let scoreChips = `<span class="score-chip chip-my">${myChip}</span>`;
+      if (r.category === 'movie' || r.category === 'drama') {
+        if (r.rt !== null && r.rt !== '') scoreChips += `<span class="score-chip chip-rt">🍅 ${r.rt}%</span>`;
+        if (r.meta !== null && r.meta !== '') scoreChips += `<span class="score-chip chip-meta">메타 ${r.meta}</span>`;
+      } else if (r.category === 'game') {
+        if (r.meta !== null && r.meta !== '') scoreChips += `<span class="score-chip chip-meta">메타 ${r.meta}</span>`;
+      } else if (r.category === 'book') {
+        if (r.aladin !== null && r.aladin !== '') scoreChips += `<span class="score-chip chip-aladin">📘 알라딘 ${Number(r.aladin).toFixed(1)}</span>`;
+      }
+
+      let backTags = '';
+      if (r.category === 'book') {
+        if (r.filmAdapt) backTags += `<span class="back-tag-pill">🎬 영화화</span>`;
+      } else {
+        if (r.ost) backTags += `<button type="button" class="back-tag-pill" data-action="ost" data-id="${r.id}">🎧 귀호강</button>`;
+      }
+      if (r.series) backTags += `<span class="back-tag-pill">🔗 시리즈</span>`;
+
+      return `
+        <div class="flip-scene" data-flip-id="${r.id}">
+          <div class="flip-card ${isFlipped ? 'flipped' : ''}">
+            <div class="card-face card-front" style="background:linear-gradient(145deg, ${c1}, ${c2});">
+              <div class="poster-bg-art">
+                <svg width="100%" height="100%" viewBox="0 0 180 280" preserveAspectRatio="none">
+                  <circle cx="135" cy="95" r="56" fill="none" stroke="#fff" stroke-width="1.5" />
+                  <circle cx="135" cy="95" r="28" fill="rgba(255,255,255,0.12)" />
+                  <rect x="18" y="88" width="52" height="72" rx="10" fill="none" stroke="#fff" stroke-width="1.2" />
+                </svg>
+              </div>
+              <div class="poster-overlay"></div>
+              <div class="front-top">
+                <div class="front-top-left">
+                  <div class="front-row-1">
+                    <button type="button" class="status-pill-btn" data-action="cycleStatus" data-id="${r.id}">${getStatusLabel(r)}</button>
+                    ${sent ? `<span class="sentiment-sticker ${sent.cls}">${sent.label}</span>` : ''}
+                  </div>
+                  ${miniIcons ? `<div class="front-row-2">${miniIcons}</div>` : ''}
+                </div>
+                <div class="score-box ${scoreCls}">${score || '-'}</div>
+              </div>
+              <div class="front-bottom">
+                <div class="front-title">${escapeHtml(r.title)}</div>
+                <div class="front-bottom-row">
+                  <span class="front-sub">${getDateSub(r)}</span>
+                  ${actionBtn}
+                </div>
+              </div>
+              ${progressBarHtml}
+            </div>
+            <div class="card-face card-back">
+              <div class="back-title">${escapeHtml(r.title)}</div>
+              <div class="back-sub">${escapeHtml(r.venue || r.creator || '-')}</div>
+              <div class="back-scores">${scoreChips}</div>
+              <div class="back-review-block">${escapeHtml(r.review || '등록된 한 줄 평이 없습니다.')}</div>
+              ${r.quote ? `<div class="back-quote">“${escapeHtml(r.quote)}”</div>` : ''}
+              <div class="back-footer">
+                <div class="back-tags">${backTags}</div>
+                <button type="button" class="detail-memo-btn" data-action="openMemo" data-id="${r.id}">상세 메모</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  /* ===== CHALLENGE STAMPBOOK ENGINE ===== */
+  function normalizeTitleKey(str) {
+    return String(str || '').toLowerCase().replace(/[^a-z0-9가-힣]/g, '');
+  }
+
+  function normalizeChallengeItem(raw) {
+    if (typeof raw === 'string') return { title: raw, year: '', aliases: [] };
+    return {
+      title: (raw && raw.title) || '',
+      year: raw && raw.year ? String(raw.year) : '',
+      aliases: Array.isArray(raw && raw.aliases) ? raw.aliases : []
+    };
+  }
+
+  function mergeChallengeLists(baseList, extraList) {
+    const map = new Map();
+    (baseList || []).forEach(item => { if (item && item.id) map.set(item.id, item); });
+    (extraList || []).forEach(item => { if (item && item.id) map.set(item.id, item); });
+    return Array.from(map.values());
+  }
+
+  async function loadExternalChallengeCatalog() {
+    try {
+      const res = await fetch('./series.json', { cache: 'no-store' });
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data) && data.length) {
+          state.challengeCatalog.official = mergeChallengeLists(FALLBACK_OFFICIAL_SERIES, data);
+        }
+      }
+    } catch (e) {}
+    try {
+      const res = await fetch('./hidden_challenges.json', { cache: 'no-store' });
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data) && data.length) {
+          state.challengeCatalog.hidden = mergeChallengeLists(FALLBACK_HIDDEN_CHALLENGES, data);
+        }
+      }
+    } catch (e) {}
+    evaluateStampbookChallenges(false);
+    if (state.tab === 'taste' || (state.tab === 'stats' && state.statsSubtab === 'trophies')) {
+      renderAll();
+    }
+  }
+
+  function evaluateStampbookChallenges(celebrateNew) {
+    const recordByKey = new Map();
+    const statusRank = st => (st === 'done' ? 3 : st === 'in_progress' ? 2 : st === 'wish' ? 1 : 0);
+    state.records.forEach(r => {
+      const key = normalizeTitleKey(r.title);
+      if (!key) return;
+      const prev = recordByKey.get(key);
+      if (!prev || statusRank(r.status) > statusRank(prev.status)) {
+        recordByKey.set(key, r);
+      }
+    });
+
+    const rawList = [
+      ...state.challengeCatalog.official.map(c => ({ ...c, isHidden: false })),
+      ...state.challengeCatalog.hidden.map(c => ({ ...c, isHidden: true }))
+    ];
+
+    const evaluated = rawList.map(ch => {
+      const items = (ch.items || []).map(normalizeChallengeItem);
+      const slots = items.map(it => {
+        const candidateKeys = [it.title, ...(it.aliases || [])].map(normalizeTitleKey).filter(Boolean);
+        let matched = null;
+        for (const ck of candidateKeys) {
+          const hit = recordByKey.get(ck);
+          if (hit && (!matched || statusRank(hit.status) > statusRank(matched.status))) {
+            matched = hit;
+          }
+        }
+        return {
+          title: it.title,
+          year: it.year,
+          record: matched,
+          collected: !!matched && matched.status === 'done',
+          isWish: !!matched && matched.status === 'wish',
+          isInProgress: !!matched && matched.status === 'in_progress'
+        };
+      });
+      const collectedCount = slots.filter(s => s.collected).length;
+      const totalCount = slots.length;
+      const remaining = Math.max(0, totalCount - collectedCount);
+      const pct = totalCount > 0 ? Math.round((collectedCount / totalCount) * 100) : 0;
+      const isComplete = totalCount > 0 && remaining === 0;
+      const badge = ch.badge || (ch.isHidden ? `${ch.title} 탐험가` : `${ch.title} 마스터`);
+      const collectedRecords = slots.filter(s => s.collected && s.record).map(s => s.record);
+      const scores = collectedRecords.map(r => calcScore(r)).filter(v => v > 0);
+      const avgScore = scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : 0;
+      const topRecord = [...collectedRecords].sort((a, b) => calcScore(b) - calcScore(a))[0] || null;
+      const latestDate = collectedRecords
+        .map(r => r.date || '')
+        .filter(Boolean)
+        .sort((a, b) => b.localeCompare(a))[0] || new Date().toISOString().slice(0, 10);
+
+      return {
+        id: ch.id,
+        emoji: ch.emoji || (ch.isHidden ? '🗝️' : '🎬'),
+        title: ch.title,
+        category: ch.category || (ch.isHidden ? '히든' : '영화'),
+        isHidden: ch.isHidden,
+        badge,
+        slots,
+        collectedCount,
+        totalCount,
+        remaining,
+        pct,
+        isComplete,
+        avgScore,
+        topTitle: topRecord ? topRecord.title : '-',
+        completedDate: latestDate.replace(/-/g, '.')
+      };
+    });
+
+    let newlyCompleted = null;
+    const completedAll = evaluated.filter(e => e.isComplete);
+    evaluated.forEach(ev => {
+      if (ev.isComplete && !state.celebratedChallenges.has(ev.id)) {
+        state.celebratedChallenges.add(ev.id);
+        if (celebrateNew && !newlyCompleted) {
+          newlyCompleted = ev;
+        }
+      }
+    });
+
+    if (newlyCompleted) {
+      const serialIdx = completedAll.findIndex(c => c.id === newlyCompleted.id) + 1;
+      showToast(`🎉 [${newlyCompleted.badge}] 완주! 오리지널 티켓이 발급되었습니다.`);
+      openCertModal(newlyCompleted, serialIdx || 1);
+    }
+
+    return evaluated;
+  }
+
+  /* ===== ORIGINAL TICKET 3D CANVAS & AI ILLUSTRATION RENDERER ===== */
+  function drawTicketPath(ctx, x, y, w, h, r, notchY, notchR) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, notchY - notchR);
+    ctx.arc(x + w, notchY, notchR, -Math.PI / 2, Math.PI / 2, true);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, notchY + notchR);
+    ctx.arc(x, notchY, notchR, Math.PI / 2, -Math.PI / 2, true);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  function truncateCanvasText(ctx, text, maxW) {
+    const str = String(text || '');
+    if (ctx.measureText(str).width <= maxW) return str;
+    let out = str;
+    while (out.length > 1 && ctx.measureText(out + '…').width > maxW) {
+      out = out.slice(0, -1);
+    }
+    return out + '…';
+  }
+
+  function getTicketArtCache() {
+    try {
+      const raw = localStorage.getItem(TICKET_ART_STORAGE);
+      if (raw) return JSON.parse(raw) || {};
+    } catch (e) {}
+    return {};
+  }
+
+  function saveTicketArtToCache(challengeId, dataUrl) {
+    try {
+      const cache = getTicketArtCache();
+      cache[challengeId] = dataUrl;
+      const keys = Object.keys(cache);
+      if (keys.length > 15) {
+        delete cache[keys[0]];
+      }
+      localStorage.setItem(TICKET_ART_STORAGE, JSON.stringify(cache));
+    } catch (e) {}
+  }
+
+  function compressImageDataUrl(srcDataUrl, maxW, maxH, quality) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => {
+        const off = document.createElement('canvas');
+        const ratio = Math.min(maxW / img.width, maxH / img.height, 1);
+        off.width = Math.max(1, Math.round(img.width * ratio));
+        off.height = Math.max(1, Math.round(img.height * ratio));
+        const octx = off.getContext('2d');
+        octx.drawImage(img, 0, 0, off.width, off.height);
+        resolve({ img, dataUrl: off.toDataURL('image/jpeg', quality || 0.82) });
+      };
+      img.onerror = reject;
+      img.src = srcDataUrl;
+    });
+  }
+
+  function getTicketThemeStyle(challenge) {
+    const hay = `${challenge.title || ''} ${challenge.badge || ''} ${(challenge.slots || []).map(s => s.title).join(' ')}`.toLowerCase();
+    if (/듄|사막|빌뇌브|아라키스/.test(hay)) {
+      return { kind: 'desert', stubTop: '#3B2312', stubBottom: '#1F1209', gold: '#F3D98B', sub: '#E5C76B' };
+    }
+    if (/봉준호|기생충|살인의|설국열차|봉테일/.test(hay)) {
+      return { kind: 'noir', stubTop: '#161D24', stubBottom: '#0B0F14', gold: '#E8D5A3', sub: '#94A3B8' };
+    }
+    if (/사이버|네온|블레이드|공각/.test(hay)) {
+      return { kind: 'cyberpunk', stubTop: '#1B1130', stubBottom: '#0C071A', gold: '#F3D98B', sub: '#C4B5FD' };
+    }
+    if (/우주|화성|마션|외계|헤일메리|인터스텔라|앤디|sf/.test(hay)) {
+      return { kind: 'space', stubTop: '#111B33', stubBottom: '#080D1A', gold: '#F3D98B', sub: '#93C5FD' };
+    }
+    if (/젤다|발더스|엘든|오픈월드|판타지|왕국/.test(hay)) {
+      return { kind: 'fantasy', stubTop: '#162825', stubBottom: '#0A1413', gold: '#F3D98B', sub: '#A7F3D0' };
+    }
+    return { kind: 'cinema', stubTop: '#161E31', stubBottom: '#0B101D', gold: '#F3D98B', sub: '#CBD5E1' };
+  }
+
+  function drawFallbackArtwork(ctx, x, y, w, h, kind) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x, y, w, h);
+    ctx.clip();
+
+    if (kind === 'desert') {
+      const sky = ctx.createLinearGradient(x, y, x, y + h);
+      sky.addColorStop(0, '#5E3417');
+      sky.addColorStop(0.38, '#C97B36');
+      sky.addColorStop(0.68, '#F2C078');
+      sky.addColorStop(1, '#3B2312');
+      ctx.fillStyle = sky;
+      ctx.fillRect(x, y, w, h);
+
+      ctx.fillStyle = 'rgba(255, 244, 214, 0.35)';
+      ctx.beginPath();
+      ctx.arc(x + w * 0.28, y + h * 0.26, 86, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255, 236, 195, 0.52)';
+      ctx.beginPath();
+      ctx.arc(x + w * 0.72, y + h * 0.29, 34, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#B86A28';
+      ctx.beginPath();
+      ctx.moveTo(x, y + h * 0.62);
+      ctx.quadraticCurveTo(x + w * 0.35, y + h * 0.48, x + w * 0.72, y + h * 0.6);
+      ctx.quadraticCurveTo(x + w * 0.88, y + h * 0.65, x + w, y + h * 0.58);
+      ctx.lineTo(x + w, y + h);
+      ctx.lineTo(x, y + h);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#7A4016';
+      ctx.beginPath();
+      ctx.moveTo(x, y + h * 0.76);
+      ctx.quadraticCurveTo(x + w * 0.42, y + h * 0.64, x + w, y + h * 0.78);
+      ctx.lineTo(x + w, y + h);
+      ctx.lineTo(x, y + h);
+      ctx.closePath();
+      ctx.fill();
+
+      const px = x + w * 0.46;
+      const py = y + h * 0.67;
+      ctx.fillStyle = '#1E1108';
+      ctx.beginPath();
+      ctx.arc(px, py - 34, 8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(px - 10, py - 24);
+      ctx.lineTo(px + 10, py - 24);
+      ctx.lineTo(px + 20, py + 18);
+      ctx.lineTo(px - 28, py + 16);
+      ctx.closePath();
+      ctx.fill();
+    } else if (kind === 'noir') {
+      const bg = ctx.createLinearGradient(x, y, x, y + h);
+      bg.addColorStop(0, '#2B3A42');
+      bg.addColorStop(0.5, '#4A5D66');
+      bg.addColorStop(0.75, '#1D2930');
+      bg.addColorStop(1, '#0F151A');
+      ctx.fillStyle = bg;
+      ctx.fillRect(x, y, w, h);
+
+      ctx.fillStyle = 'rgba(15, 23, 30, 0.55)';
+      ctx.fillRect(x + 28, y + h * 0.16, w * 0.42, h * 0.34);
+      ctx.fillStyle = 'rgba(255, 226, 150, 0.28)';
+      ctx.fillRect(x + 48, y + h * 0.24, w * 0.24, 18);
+
+      ctx.strokeStyle = 'rgba(226, 232, 240, 0.22)';
+      ctx.lineWidth = 4;
+      for (let i = 0; i < 8; i++) {
+        ctx.beginPath();
+        ctx.moveTo(x + 20 + i * 28, y + h * 0.46 + i * 14);
+        ctx.lineTo(x + 120 + i * 28, y + h * 0.46 + i * 14);
+        ctx.stroke();
+      }
+
+      const beam = ctx.createRadialGradient(x + w * 0.44, y + h * 0.78, 8, x + w * 0.44, y + h * 0.78, 170);
+      beam.addColorStop(0, 'rgba(226, 242, 255, 0.72)');
+      beam.addColorStop(0.45, 'rgba(148, 185, 210, 0.22)');
+      beam.addColorStop(1, 'rgba(15, 23, 30, 0)');
+      ctx.fillStyle = beam;
+      ctx.fillRect(x, y + h * 0.55, w, h * 0.45);
+    } else if (kind === 'cyberpunk') {
+      const bg = ctx.createLinearGradient(x, y, x, y + h);
+      bg.addColorStop(0, '#0D0624');
+      bg.addColorStop(0.48, '#2C1154');
+      bg.addColorStop(0.8, '#0D2A4A');
+      bg.addColorStop(1, '#120A24');
+      ctx.fillStyle = bg;
+      ctx.fillRect(x, y, w, h);
+
+      const g1 = ctx.createRadialGradient(x + w * 0.28, y + h * 0.42, 10, x + w * 0.28, y + h * 0.42, 180);
+      g1.addColorStop(0, 'rgba(236, 72, 153, 0.58)');
+      g1.addColorStop(1, 'rgba(236, 72, 153, 0)');
+      ctx.fillStyle = g1;
+      ctx.fillRect(x, y, w, h);
+
+      const g2 = ctx.createRadialGradient(x + w * 0.76, y + h * 0.54, 10, x + w * 0.76, y + h * 0.54, 180);
+      g2.addColorStop(0, 'rgba(34, 211, 238, 0.55)');
+      g2.addColorStop(1, 'rgba(34, 211, 238, 0)');
+      ctx.fillStyle = g2;
+      ctx.fillRect(x, y, w, h);
+
+      ctx.fillStyle = '#090617';
+      const towers = [[20, 0.44, 66], [96, 0.34, 78], [186, 0.5, 62], [260, 0.28, 92], [364, 0.42, 74], [450, 0.36, 86], [540, 0.48, 70]];
+      towers.forEach(([tx, ty, tw]) => {
+        ctx.fillRect(x + tx, y + h * ty, tw, h * (1 - ty));
+      });
+    } else if (kind === 'space') {
+      const bg = ctx.createLinearGradient(x, y, x + w, y + h);
+      bg.addColorStop(0, '#040814');
+      bg.addColorStop(0.5, '#0F224A');
+      bg.addColorStop(1, '#1B1438');
+      ctx.fillStyle = bg;
+      ctx.fillRect(x, y, w, h);
+
+      const neb = ctx.createRadialGradient(x + w * 0.62, y + h * 0.46, 20, x + w * 0.62, y + h * 0.46, 240);
+      neb.addColorStop(0, 'rgba(99, 179, 237, 0.52)');
+      neb.addColorStop(0.5, 'rgba(139, 92, 246, 0.26)');
+      neb.addColorStop(1, 'rgba(4, 8, 20, 0)');
+      ctx.fillStyle = neb;
+      ctx.fillRect(x, y, w, h);
+
+      const px = x + w * 0.52;
+      const py = y + h * 0.48;
+      const pGrad = ctx.createRadialGradient(px - 32, py - 32, 12, px, py, 94);
+      pGrad.addColorStop(0, '#FDE68A');
+      pGrad.addColorStop(0.5, '#D97706');
+      pGrad.addColorStop(1, '#1E1B4B');
+      ctx.fillStyle = pGrad;
+      ctx.beginPath();
+      ctx.arc(px, py, 86, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.rotate(-0.32);
+      ctx.strokeStyle = 'rgba(253, 230, 138, 0.58)';
+      ctx.lineWidth = 7;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 152, 30, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+      for (let i = 0; i < 42; i++) {
+        const sx = x + ((i * 137) % w);
+        const sy = y + ((i * 89) % (h * 0.85));
+        ctx.beginPath();
+        ctx.arc(sx, sy, (i % 3 === 0 ? 2 : 1.1), 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (kind === 'fantasy') {
+      const bg = ctx.createLinearGradient(x, y, x, y + h);
+      bg.addColorStop(0, '#0D2926');
+      bg.addColorStop(0.45, '#1F5C52');
+      bg.addColorStop(0.75, '#D6B16A');
+      bg.addColorStop(1, '#0F1F1D');
+      ctx.fillStyle = bg;
+      ctx.fillRect(x, y, w, h);
+
+      const sun = ctx.createRadialGradient(x + w * 0.5, y + h * 0.42, 10, x + w * 0.5, y + h * 0.42, 160);
+      sun.addColorStop(0, 'rgba(254, 243, 199, 0.85)');
+      sun.addColorStop(0.5, 'rgba(245, 194, 107, 0.28)');
+      sun.addColorStop(1, 'rgba(15, 31, 29, 0)');
+      ctx.fillStyle = sun;
+      ctx.fillRect(x, y, w, h);
+
+      ctx.fillStyle = '#153631';
+      ctx.beginPath();
+      ctx.moveTo(x, y + h * 0.72);
+      ctx.lineTo(x + w * 0.25, y + h * 0.46);
+      ctx.lineTo(x + w * 0.5, y + h * 0.62);
+      ctx.lineTo(x + w * 0.78, y + h * 0.42);
+      ctx.lineTo(x + w, y + h * 0.68);
+      ctx.lineTo(x + w, y + h);
+      ctx.lineTo(x, y + h);
+      ctx.closePath();
+      ctx.fill();
+    } else {
+      const bg = ctx.createLinearGradient(x, y, x + w, y + h);
+      bg.addColorStop(0, '#10192D');
+      bg.addColorStop(0.5, '#243456');
+      bg.addColorStop(1, '#0C1220');
+      ctx.fillStyle = bg;
+      ctx.fillRect(x, y, w, h);
+
+      const spot = ctx.createRadialGradient(x + w * 0.5, y + h * 0.42, 14, x + w * 0.5, y + h * 0.42, 230);
+      spot.addColorStop(0, 'rgba(243, 217, 139, 0.42)');
+      spot.addColorStop(1, 'rgba(243, 217, 139, 0)');
+      ctx.fillStyle = spot;
+      ctx.fillRect(x, y, w, h);
+    }
+
+    ctx.restore();
+  }
+
+  function renderTicketFront(challenge, serialNo, artImg) {
+    const canvas = document.getElementById('certCanvasFront');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width;
+    const h = canvas.height;
+    const pad = 16;
+    const tw = w - pad * 2;
+    const th = h - pad * 2;
+    const notchY = pad + Math.round(th * 0.735);
+    const notchR = 24;
+    const themeStyle = getTicketThemeStyle(challenge);
+
+    ctx.clearRect(0, 0, w, h);
+
+    ctx.save();
+    drawTicketPath(ctx, pad, pad, tw, th, 26, notchY, notchR);
+    ctx.clip();
+
+    const stubGrad = ctx.createLinearGradient(pad, pad, pad, pad + th);
+    stubGrad.addColorStop(0, themeStyle.stubTop);
+    stubGrad.addColorStop(1, themeStyle.stubBottom);
+    ctx.fillStyle = stubGrad;
+    ctx.fillRect(pad, pad, tw, th);
+
+    const artH = notchY - pad + 18;
+    if (artImg) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(pad, pad, tw, artH);
+      ctx.clip();
+      const imgRatio = artImg.width / artImg.height;
+      const boxRatio = tw / artH;
+      let dw, dh, dx, dy;
+      if (imgRatio > boxRatio) {
+        dh = artH;
+        dw = dh * imgRatio;
+        dx = pad + (tw - dw) / 2;
+        dy = pad;
+      } else {
+        dw = tw;
+        dh = dw / imgRatio;
+        dx = pad;
+        dy = pad + (artH - dh) / 2;
+      }
+      ctx.drawImage(artImg, dx, dy, dw, dh);
+      ctx.restore();
+    } else {
+      drawFallbackArtwork(ctx, pad, pad, tw, artH, themeStyle.kind);
+    }
+
+    const topScrim = ctx.createLinearGradient(0, pad, 0, pad + 175);
+    topScrim.addColorStop(0, 'rgba(8, 10, 16, 0.78)');
+    topScrim.addColorStop(0.65, 'rgba(8, 10, 16, 0.34)');
+    topScrim.addColorStop(1, 'rgba(8, 10, 16, 0)');
+    ctx.fillStyle = topScrim;
+    ctx.fillRect(pad, pad, tw, 175);
+
+    const blendScrim = ctx.createLinearGradient(0, notchY - 110, 0, notchY + 26);
+    blendScrim.addColorStop(0, 'rgba(15, 12, 10, 0)');
+    blendScrim.addColorStop(0.65, themeStyle.stubTop);
+    blendScrim.addColorStop(1, themeStyle.stubTop);
+    ctx.fillStyle = blendScrim;
+    ctx.fillRect(pad, notchY - 110, tw, 140);
+
+    ctx.strokeStyle = 'rgba(243, 217, 139, 0.62)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(pad + 18, pad + 18, tw - 36, th - 36);
+    ctx.strokeStyle = 'rgba(243, 217, 139, 0.24)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(pad + 26, pad + 26, tw - 52, th - 52);
+
+    const serialText = `NO. ${String(serialNo || 1).padStart(3, '0')}`;
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#F8E7B9';
+    ctx.font = '800 20px -apple-system, BlinkMacSystemFont, sans-serif';
+    ctx.fillText('ORIGINAL TICKET', pad + 40, pad + 62);
+
+    ctx.fillStyle = 'rgba(248, 231, 185, 0.78)';
+    ctx.font = '600 13px -apple-system, BlinkMacSystemFont, sans-serif';
+    ctx.fillText('HOBBY ARCHIVE · COLLECTOR EDITION', pad + 40, pad + 86);
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#F8E7B9';
+    ctx.font = '700 20px -apple-system, BlinkMacSystemFont, sans-serif';
+    ctx.fillText(serialText, w - pad - 40, pad + 62);
+
+    ctx.save();
+    ctx.setLineDash([7, 7]);
+    ctx.strokeStyle = 'rgba(243, 217, 139, 0.42)';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(pad + notchR + 14, notchY);
+    ctx.lineTo(w - pad - notchR - 14, notchY);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = themeStyle.gold;
+    ctx.font = '900 36px -apple-system, BlinkMacSystemFont, "Noto Sans KR", sans-serif';
+    ctx.fillText(truncateCanvasText(ctx, `[${challenge.badge}]`, tw - 84), w / 2, notchY + 84);
+
+    ctx.fillStyle = '#F1F5F9';
+    ctx.font = '600 22px -apple-system, BlinkMacSystemFont, "Noto Sans KR", sans-serif';
+    ctx.fillText(truncateCanvasText(ctx, challenge.title, tw - 88), w / 2, notchY + 126);
+
+    ctx.fillStyle = 'rgba(248, 231, 185, 0.78)';
+    ctx.font = '600 17px -apple-system, BlinkMacSystemFont, sans-serif';
+    ctx.fillText(challenge.completedDate || '2026.12.31', w / 2, notchY + 162);
+
+    const footerY = pad + th - 64;
+    ctx.strokeStyle = 'rgba(243, 217, 139, 0.34)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(pad + 46, footerY - 24);
+    ctx.lineTo(w - pad - 46, footerY - 24);
+    ctx.stroke();
+
+    ctx.fillStyle = themeStyle.sub;
+    ctx.font = '700 15px -apple-system, BlinkMacSystemFont, sans-serif';
+    ctx.fillText('★  ADMIT ONE · ALL CLEAR  ★', w / 2, footerY + 2);
+
+    ctx.fillStyle = themeStyle.gold;
+    ctx.font = '700 16px sans-serif';
+    ctx.fillText('✦', pad + 54, footerY + 2);
+    ctx.fillText('✦', w - pad - 54, footerY + 2);
+
+    ctx.restore();
+
+    drawTicketPath(ctx, pad, pad, tw, th, 26, notchY, notchR);
+    ctx.strokeStyle = 'rgba(243, 217, 139, 0.68)';
+    ctx.lineWidth = 2.4;
+    ctx.stroke();
+  }
+
+  function renderTicketBack(challenge, serialNo) {
+    const canvas = document.getElementById('certCanvasBack');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width;
+    const h = canvas.height;
+    const pad = 16;
+    const tw = w - pad * 2;
+    const th = h - pad * 2;
+    const notchY = pad + Math.round(th * 0.735);
+    const notchR = 24;
+
+    ctx.clearRect(0, 0, w, h);
+
+    ctx.save();
+    drawTicketPath(ctx, pad, pad, tw, th, 26, notchY, notchR);
+    ctx.clip();
+
+    const paperGrad = ctx.createLinearGradient(pad, pad, pad, pad + th);
+    paperGrad.addColorStop(0, '#FBF5E6');
+    paperGrad.addColorStop(0.55, '#F6ECD6');
+    paperGrad.addColorStop(1, '#EFE2C6');
+    ctx.fillStyle = paperGrad;
+    ctx.fillRect(pad, pad, tw, th);
+
+    ctx.strokeStyle = 'rgba(174, 138, 76, 0.52)';
+    ctx.lineWidth = 1.8;
+    ctx.strokeRect(pad + 20, pad + 20, tw - 40, notchY - pad - 34);
+    ctx.strokeRect(pad + 20, notchY + 18, tw - 40, pad + th - notchY - 38);
+
+    const innerX = pad + 44;
+    const innerW = tw - 88;
+    const serialText = `ORIGINAL TICKET · NO. ${String(serialNo || 1).padStart(3, '0')}`;
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#2B2118';
+    ctx.font = '900 22px -apple-system, BlinkMacSystemFont, sans-serif';
+    ctx.fillText('HOBBY ARCHIVE CINEMA · ADMIT ONE', w / 2, pad + 78);
+
+    ctx.fillStyle = '#7C684E';
+    ctx.font = '700 16px -apple-system, BlinkMacSystemFont, sans-serif';
+    ctx.fillText(serialText, w / 2, pad + 112);
+
+    ctx.strokeStyle = 'rgba(166, 134, 84, 0.45)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(innerX, pad + 142);
+    ctx.lineTo(innerX + innerW, pad + 142);
+    ctx.stroke();
+
+    const stripY = pad + 158;
+    const stripH = 114;
+    const colW = innerW / 3;
+
+    ctx.beginPath();
+    ctx.moveTo(innerX + colW, stripY + 12);
+    ctx.lineTo(innerX + colW, stripY + stripH - 12);
+    ctx.moveTo(innerX + colW * 2, stripY + 12);
+    ctx.lineTo(innerX + colW * 2, stripY + stripH - 12);
+    ctx.stroke();
+
+    const metaCols = [
+      { lbl: 'AVG', val: `${challenge.avgScore || 0}점` },
+      { lbl: 'BEST', val: truncateCanvasText(ctx, challenge.topTitle || '-', colW - 14) },
+      { lbl: 'DATE', val: challenge.completedDate || '2026.12.31' }
+    ];
+    metaCols.forEach((m, idx) => {
+      const cx = innerX + colW * idx + colW / 2;
+      ctx.fillStyle = '#7C684E';
+      ctx.font = '700 15px -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.fillText(m.lbl, cx, stripY + 38);
+      ctx.fillStyle = '#231A12';
+      ctx.font = '800 22px -apple-system, BlinkMacSystemFont, "Noto Sans KR", sans-serif';
+      ctx.fillText(m.val, cx, stripY + 80);
+    });
+
+    ctx.beginPath();
+    ctx.moveTo(innerX, stripY + stripH + 14);
+    ctx.lineTo(innerX + innerW, stripY + stripH + 14);
+    ctx.stroke();
+
+    const filmTitleY = stripY + stripH + 66;
+    ctx.fillStyle = '#3B2E22';
+    ctx.font = '800 18px -apple-system, BlinkMacSystemFont, sans-serif';
+    ctx.fillText('COLLECTED FILMOGRAPHY', w / 2, filmTitleY);
+
+    const listStartY = filmTitleY + 52;
+    const slots = (challenge.slots || []).slice(0, 5);
+    const rowStep = slots.length > 4 ? 44 : 52;
+    slots.forEach((s, i) => {
+      const rowY = listStartY + i * rowStep;
+      const num = String(i + 1).padStart(2, '0');
+      const sc = s.record ? calcScore(s.record) : 0;
+      const scText = sc > 0 ? `${sc}점` : 'CLEAR';
+
+      ctx.fillStyle = '#B8893A';
+      ctx.beginPath();
+      ctx.arc(innerX + 12, rowY - 6, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#2B2118';
+      ctx.font = '700 21px -apple-system, BlinkMacSystemFont, "Noto Sans KR", sans-serif';
+      const lineText = `${num}. ${s.title}`;
+      ctx.fillText(truncateCanvasText(ctx, lineText, innerW - 120), innerX + 28, rowY);
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#6E5738';
+      ctx.font = '800 21px -apple-system, BlinkMacSystemFont, "Noto Sans KR", sans-serif';
+      ctx.fillText(`— ${scText}`, innerX + innerW, rowY);
+    });
+
+    const quoteRecord = (challenge.slots || [])
+      .map(s => s.record)
+      .filter(r => r && r.quote)
+      .sort((a, b) => calcScore(b) - calcScore(a))[0];
+
+    const quoteY = notchY - 64;
+    ctx.strokeStyle = 'rgba(166, 134, 84, 0.35)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(innerX + 24, quoteY - 40);
+    ctx.lineTo(innerX + innerW - 24, quoteY - 40);
+    ctx.stroke();
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#5C4A36';
+    ctx.font = 'italic 600 17px -apple-system, BlinkMacSystemFont, "Noto Sans KR", sans-serif';
+    const quoteStr = quoteRecord
+      ? `“${quoteRecord.quote}” — ${quoteRecord.title}`
+      : `“${challenge.title} 완주 달성”`;
+    ctx.fillText(truncateCanvasText(ctx, quoteStr, innerW - 10), w / 2, quoteY);
+
+    ctx.save();
+    ctx.setLineDash([8, 8]);
+    ctx.strokeStyle = 'rgba(145, 114, 68, 0.58)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(pad + notchR + 10, notchY);
+    ctx.lineTo(w - pad - notchR - 10, notchY);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.fillStyle = '#6E5738';
+    ctx.font = '700 16px -apple-system, BlinkMacSystemFont, sans-serif';
+    ctx.fillText('ADMIT ONE · ALL CLEAR', w / 2, notchY + 62);
+
+    ctx.fillStyle = '#B8893A';
+    ctx.font = '700 16px sans-serif';
+    ctx.fillText('✦', innerX + 18, notchY + 62);
+    ctx.fillText('✦', innerX + innerW - 18, notchY + 62);
+
+    const bcX = pad + 82;
+    const bcY = notchY + 86;
+    const bcW = tw - 164;
+    const bcH = 92;
+    const pattern = [4, 2, 6, 3, 2, 5, 2, 3, 7, 2, 4, 2, 5, 3, 2, 6, 2, 4, 3, 5, 2, 2, 6, 3, 4, 2, 5, 2, 3, 6, 2, 4, 3, 5, 2, 4];
+    const totalUnits = pattern.reduce((a, b) => a + b, 0);
+    let curX = bcX;
+    pattern.forEach((u, idx) => {
+      const barW = (u / totalUnits) * bcW;
+      if (idx % 2 === 0) {
+        ctx.fillStyle = '#2B2118';
+        ctx.fillRect(curX, bcY, Math.max(1.8, barW - 1), bcH);
+      }
+      curX += barW;
+    });
+
+    ctx.fillStyle = '#7C684E';
+    ctx.font = '700 14px monospace';
+    ctx.fillText(`HOBBY-ARCHIVE-${String(serialNo || 1).padStart(4, '0')}-CERTIFIED`, w / 2, bcY + bcH + 34);
+
+    ctx.restore();
+
+    drawTicketPath(ctx, pad, pad, tw, th, 26, notchY, notchR);
+    ctx.strokeStyle = 'rgba(186, 152, 92, 0.72)';
+    ctx.lineWidth = 2.4;
+    ctx.stroke();
+  }
+
+  async function generateTicketIllustration(challenge, serialNo) {
+    const apiKey = getGeminiApiKey();
+    if (!apiKey || state.isGeneratingTicketArt) return;
+
+    const cache = getTicketArtCache();
+    if (cache[challenge.id]) return;
+
+    state.isGeneratingTicketArt = true;
+    const loadingEl = document.getElementById('ticketArtLoading');
+    if (loadingEl) loadingEl.classList.remove('hidden');
+
+    const workTitles = (challenge.slots || []).map(s => s.title).join(', ');
+    const prompt = `Create a stunning, atmospheric vertical collector's movie ticket cover illustration inspired by "${challenge.title}" (${challenge.badge}), featuring iconic moods and visual symbolism from: ${workTitles}. Painterly cinematic concept art, dramatic volumetric lighting, rich warm gold and deep shadow tones, museum-grade film poster aesthetic. Strictly NO text, NO words, NO letters, NO numbers, NO borders, NO watermarks.`;
+
+    try {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent?key=${encodeURIComponent(apiKey)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: {
+            responseModalities: ['IMAGE']
+          }
+        })
+      });
+
+      if (!res.ok) throw new Error(`이미지 생성 API 오류 (${res.status})`);
+      const json = await res.json();
+      const parts = json?.candidates?.[0]?.content?.parts || [];
+      const imgPart = parts.find(p => p.inlineData?.data || p.inline_data?.data);
+      const inline = imgPart ? (imgPart.inlineData || imgPart.inline_data) : null;
+      if (!inline || !inline.data) throw new Error('이미지 응답이 비어 있습니다.');
+
+      const mime = inline.mimeType || inline.mime_type || 'image/png';
+      const rawDataUrl = `data:${mime};base64,${inline.data}`;
+      const { img, dataUrl } = await compressImageDataUrl(rawDataUrl, 520, 720, 0.82);
+
+      saveTicketArtToCache(challenge.id, dataUrl);
+      if (state.currentCertChallenge && state.currentCertChallenge.id === challenge.id) {
+        renderTicketFront(challenge, serialNo, img);
+      }
+      showToast('🎨 AI 오리지널 티켓 일러스트가 완성되었습니다!');
+    } catch (err) {
+      console.error(err);
+    } finally {
+      state.isGeneratingTicketArt = false;
+      if (loadingEl) loadingEl.classList.add('hidden');
+    }
+  }
+
+  function setTicketFlipped(isFlipped) {
+    state.ticketFlipped = !!isFlipped;
+    const card = document.getElementById('ticketFlipCard');
+    const lbl = document.getElementById('ticketFaceLabel');
+    if (card) card.classList.toggle('flipped', state.ticketFlipped);
+    if (lbl) lbl.textContent = state.ticketFlipped ? 'BACK (뒷면)' : 'FRONT (앞면)';
+  }
+
+  function openCertModal(challenge, serialNo) {
+    state.currentCertChallenge = challenge;
+    state.currentCertSerial = serialNo || 1;
+    setTicketFlipped(false);
+
+    const hasKey = !!getGeminiApiKey();
+    const loadingEl = document.getElementById('ticketArtLoading');
+    if (loadingEl) loadingEl.classList.add('hidden');
+
+    renderTicketBack(challenge, state.currentCertSerial);
+
+    const cache = getTicketArtCache();
+    const cachedUrl = cache[challenge.id];
+    if (cachedUrl) {
+      const img = new Image();
+      img.onload = () => renderTicketFront(challenge, state.currentCertSerial, img);
+      img.onerror = () => renderTicketFront(challenge, state.currentCertSerial, null);
+      img.src = cachedUrl;
+    } else {
+      renderTicketFront(challenge, state.currentCertSerial, null);
+      if (hasKey) {
+        generateTicketIllustration(challenge, state.currentCertSerial);
+      }
+    }
+
+    openModal('certModal');
+  }
+
+
+  /* ===== RENDER STATS ===== */
+  function renderStats() {
+    const container = document.getElementById('statsContent');
+    document.querySelectorAll('.subtab-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.subtab === state.statsSubtab);
+    });
+
+    if (state.statsSubtab === 'awards') {
+      const years = Array.from(new Set(
+        state.records.map(r => (r.date || '').slice(0, 4)).filter(y => /^\d{4}$/.test(y))
+      )).sort((a, b) => b.localeCompare(a));
+
+      if (state.statsPeriod !== 'all' && !years.includes(state.statsPeriod)) {
+        state.statsPeriod = 'all';
+      }
+
+      const periodPillsHtml = [
+        `<button type="button" class="period-pill ${state.statsPeriod === 'all' ? 'active' : ''}" data-period="all">✨ 올타임</button>`,
+        ...years.map(y => `<button type="button" class="period-pill ${state.statsPeriod === y ? 'active' : ''}" data-period="${y}">${y}년</button>`)
+      ].join('');
+
+      const scoped = state.statsPeriod === 'all'
+        ? state.records
+        : state.records.filter(r => (r.date || '').startsWith(state.statsPeriod));
+
+      const cats = [
+        { id: 'movie', label: '🎬 영화 대상' },
+        { id: 'drama', label: '📺 드라마 대상' },
+        { id: 'game', label: '🎮 게임 대상' },
+        { id: 'book', label: '📚 책 대상' }
+      ];
+
+      const plaquesHtml = cats.map(c => {
+        const best = scoped
+          .filter(r => r.category === c.id && calcScore(r) > 0)
+          .sort((a, b) => calcScore(b) - calcScore(a))[0];
+
+        if (!best) {
+          return `
+            <div class="award-plaque">
+              <div class="mini-poster-thumb" style="background:rgba(255,255,255,0.08);"></div>
+              <div class="award-info">
+                <div class="award-cat">${c.label}</div>
+                <div class="award-title" style="color:#94A3B8;">수상작 없음</div>
+                <div class="award-score">기록을 추가해 보세요</div>
+              </div>
+            </div>
+          `;
+        }
+
+        const [c1, c2] = getPalette(best);
+        return `
+          <div class="award-plaque">
+            <div class="mini-poster-thumb" style="background:linear-gradient(155deg, ${c1}, ${c2});">
+              <div class="mini-poster-text">${escapeHtml(best.title)}</div>
+            </div>
+            <div class="award-info">
+              <div class="award-cat">${c.label}</div>
+              <div class="award-title">${escapeHtml(best.title)}</div>
+              <div class="award-score">${calcScore(best)}점 · ${escapeHtml(best.creator || '')}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const isAllTime = state.statsPeriod === 'all';
+      const monthsHtml = Array.from({ length: 12 }, (_, idx) => {
+        const m = idx + 1;
+        const mm = String(m).padStart(2, '0');
+        const monthBest = scoped
+          .filter(r => r.category !== 'game' && (r.date || '').slice(5, 7) === mm)
+          .sort((a, b) => calcScore(b) - calcScore(a))[0];
+
+        if (!monthBest) {
+          return `
+            <div class="month-slot">
+              <span class="month-label">${m}월</span>
+              <div class="month-poster-card">+</div>
+            </div>
+          `;
+        }
+
+        const [c1, c2] = getPalette(monthBest);
+        const yr = (monthBest.date || '').slice(0, 4);
+        const sc = calcScore(monthBest);
+        return `
+          <div class="month-slot">
+            <span class="month-label">${m}월</span>
+            <div class="month-poster-card filled" style="background:linear-gradient(155deg, ${c1}, ${c2});">
+              ${isAllTime && yr ? `<span class="month-year-badge">${yr}년</span>` : ''}
+              <span class="month-poster-name">${escapeHtml(monthBest.title)}</span>
+              <span class="month-poster-score">${sc > 0 ? sc + '점' : ''}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const monthHeading = isAllTime ? '📅 올타임 월별 포스터' : `📅 ${state.statsPeriod} 월별 포스터`;
+
+      container.innerHTML = `
+        <div class="period-bar">${periodPillsHtml}</div>
+        <div class="awards-showcase">
+          <div class="awards-header">🏆 MY AWARDS</div>
+          <div class="award-grid">${plaquesHtml}</div>
+        </div>
+        <div class="section-card">
+          <div class="section-title">
+            <span>${monthHeading}</span>
+            <span style="font-size:11px;font-weight:700;color:var(--text-muted);">게임 제외</span>
+          </div>
+          <div class="month-grid">${monthsHtml}</div>
+        </div>
+      `;
+    } else if (state.statsSubtab === 'creators') {
+      const map = {};
+      state.records.forEach(r => {
+        if (!['movie', 'drama', 'book'].includes(r.category)) return;
+        const name = (r.creator || '').trim();
+        if (!name) return;
+        if (!map[name]) map[name] = [];
+        map[name].push(r);
+      });
+
+      const list = Object.entries(map)
+        .filter(([, works]) => works.length >= 3)
+        .map(([name, works]) => {
+          const rated = works.map(calcScore).filter(v => v > 0);
+          const avg = rated.length ? Math.round(rated.reduce((a, b) => a + b, 0) / rated.length) : 0;
+          const topWorks = [...works].sort((a, b) => calcScore(b) - calcScore(a)).slice(0, 3);
+          return { name, works, topWorks, avg };
+        })
+        .sort((a, b) => b.works.length - a.works.length || b.avg - a.avg);
+
+      const bannerHtml = `
+        <div class="creator-criteria-note">
+          <span>ℹ️</span>
+          <span>영화 · 드라마 · 책 분야 <b>3작품 이상</b> 기록한 크리에이터가 자동 집계됩니다</span>
+        </div>
+      `;
+
+      if (!list.length) {
+        container.innerHTML = bannerHtml + `<div class="empty-state">아직 3작품 이상 기록된 영화·드라마·책 크리에이터가 없습니다.</div>`;
+        return;
+      }
+
+      container.innerHTML = bannerHtml + list.map(item => {
+        const roleLabel = item.works[0].category === 'book' ? '작가' : '감독';
+        const chipsHtml = item.topWorks.map(w => {
+          const [c1, c2] = getPalette(w);
+          const sc = calcScore(w);
+          return `
+            <div class="film-chip">
+              <div class="film-chip-thumb" style="background:linear-gradient(155deg, ${c1}, ${c2});"></div>
+              <div class="film-chip-info">
+                <div class="film-chip-title">${escapeHtml(w.title)}</div>
+                <div class="film-chip-score">${sc > 0 ? sc + '점' : '미평가'}</div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="creator-card" data-creator="${escapeHtml(item.name)}">
+            <div class="creator-top">
+              <div class="creator-avatar">
+                <span style="font-size:17px;">${item.works[0].category === 'book' ? '✍️' : '🎬'}</span>
+                <span class="creator-role-pill">${roleLabel}</span>
+              </div>
+              <div class="creator-head-main">
+                <div class="creator-name-row">
+                  <span class="creator-name">${escapeHtml(item.name)}</span>
+                  <span class="creator-stat-pill">평균 ${item.avg}점 · ${item.works.length}작품 ›</span>
+                </div>
+                <div class="creator-bar-track">
+                  <div class="creator-bar-fill" style="width:${Math.min(100, item.avg)}%;"></div>
+                </div>
+              </div>
+            </div>
+            <div class="creator-works-row">${chipsHtml}</div>
+          </div>
+        `;
+      }).join('');
+    } else {
+      // Sleek, compact Trophy Room header + 2-column badge grid
+      const completedChallenges = evaluateStampbookChallenges(false).filter(c => c.isComplete);
+      const headerHtml = `
+        <div class="trophy-header-bar">
+          <div class="trophy-header-left">
+            <span>🏆</span>
+            <span>획득한 트로피 ${completedChallenges.length}개</span>
+          </div>
+          <span class="trophy-header-hint">터치 시 티켓 발급</span>
+        </div>
+      `;
+      if (!completedChallenges.length) {
+        container.innerHTML = headerHtml + `<div class="empty-state">아직 획득한 트로피가 없습니다.<br />취향보드의 스탬프북 챌린지를 완주해 보세요!</div>`;
+        return;
+      }
+      container.innerHTML = headerHtml + `<div class="trophy-grid">` + completedChallenges.map((c, idx) => `
+        <button type="button" class="trophy-card" data-trophy-cert="${escapeHtml(c.id)}" data-trophy-serial="${idx + 1}">
+          <div class="trophy-card-top">
+            <span class="trophy-emoji">${c.emoji}</span>
+            <span class="trophy-date-pill">${escapeHtml(c.completedDate)}</span>
+          </div>
+          <div class="trophy-badge-title">🏅 [${escapeHtml(c.badge)}]</div>
+          <div class="trophy-series-name">${escapeHtml(c.title)}</div>
+          <div class="trophy-meta-row">
+            <span>평균 ${c.avgScore}점</span>
+            <span style="color:var(--accent);">티켓 보기 ›</span>
+          </div>
+        </button>
+      `).join('') + `</div>`;
+    }
+  }
+
+  /* ===== CREATOR PROFILE DOSSIER ===== */
+  function buildCreatorPortraitHtml(name, info) {
+    const monogram = escapeHtml((name || '?').replace(/\s+/g, '').slice(0, 2));
+    if (info.photo) {
+      return `
+        <div class="dossier-portrait">
+          <img src="${escapeHtml(info.photo)}" alt="${escapeHtml(name)}" loading="lazy"
+               onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+          <div class="dossier-portrait-fallback" style="display:none;">${monogram}</div>
+        </div>
+      `;
+    }
+    return `<div class="dossier-portrait"><div class="dossier-portrait-fallback">${monogram}</div></div>`;
+  }
+
+  function openCreatorDossier(name) {
+    const myWorks = state.records.filter(r => (r.creator || '').trim() === name);
+    const rated = myWorks.map(calcScore).filter(v => v > 0);
+    const avg = rated.length ? Math.round(rated.reduce((a, b) => a + b, 0) / rated.length) : 0;
+    const catMap = { movie: '영화', drama: '드라마', game: '게임', book: '책' };
+
+    const info = CREATOR_KNOWLEDGE[name] || {
+      role: myWorks[0]?.category === 'book' ? '작가' : '감독 · 크리에이터',
+      origin: '아카이브 등록 크리에이터',
+      genre: catMap[myWorks[0]?.category] || '드라마 · 픽션',
+      bio: `내 취미 아카이브에 총 ${myWorks.length}편의 작품이 기록된 주요 크리에이터입니다.`,
+      trivia: [`내 아카이브에서 평균 ${avg}점을 기록하며 꾸준한 작품 완성도를 보여주고 있습니다.`],
+      works: myWorks.slice(0, 3).map(w => ({
+        title: w.title,
+        year: (w.date || '2026').slice(0, 4),
+        reviews: [{ text: w.review || '내 아카이브에 기록된 작품', by: 'AI' }],
+        rt: w.rt,
+        meta: w.meta
+      }))
+    };
+
+    const now = new Date();
+    const dayIndex = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
+    const nameSeed = Array.from(name).reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+    const triviaPool = Array.isArray(info.trivia) && info.trivia.length ? info.trivia : [info.bio];
+    const dailyTrivia = triviaPool[(dayIndex + nameSeed) % triviaPool.length];
+
+    const worksListHtml = info.works.map((w, wIdx) => {
+      const pills = [];
+      if (w.rt) pills.push(`<span class="critic-pill cp-rt">🍅 ${w.rt}%</span>`);
+      if (w.meta) pills.push(`<span class="critic-pill cp-meta">M ${w.meta}</span>`);
+      if (w.ldj) pills.push(`<span class="critic-pill cp-ldj">이동진 ★${Number(w.ldj).toFixed(1)}</span>`);
+      if (w.pps) pills.push(`<span class="critic-pill cp-pps">박평식 ★${Number(w.pps).toFixed(1)}</span>`);
+
+      const reviewPool = (w.reviews && w.reviews.length) ? w.reviews : [{ text: '내 아카이브에 기록된 주요 작품', by: 'AI' }];
+      const pickedReview = reviewPool[(dayIndex + nameSeed + wIdx * 7) % reviewPool.length];
+      const criticSuffix = (pickedReview.by === '박평식' || pickedReview.by === '이동진')
+        ? `<span style="font-size: calc(1em - 2px); color: inherit;"> - ${escapeHtml(pickedReview.by)}</span>`
+        : '';
+
+      return `
+        <div class="dossier-work-item">
+          <div style="min-width:0;flex:1;">
+            <div style="font-size:13px;font-weight:800;">${escapeHtml(w.title)}</div>
+            <div style="font-size:11.5px;color:var(--text-muted);margin-top:3px;line-height:1.45;">${escapeHtml(pickedReview.text)}${criticSuffix}</div>
+            ${pills.length ? `<div class="critic-pill-row">${pills.join('')}</div>` : ''}
+          </div>
+          <span style="padding:3px 8px;border-radius:999px;background:var(--bg-card);font-size:11px;font-weight:800;color:var(--accent);flex-shrink:0;">${escapeHtml(w.year)}</span>
+        </div>
+      `;
+    }).join('');
+
+    const myChipsHtml = myWorks.map(w => {
+      const sc = calcScore(w);
+      return `<span style="padding:5px 10px;border-radius:999px;background:var(--bg-card);font-size:11.5px;font-weight:800;">${escapeHtml(w.title)} · ${sc > 0 ? sc : '-'}점</span>`;
+    }).join('');
+
+    document.getElementById('creatorModalBody').innerHTML = `
+      <div class="dossier-hero">
+        ${buildCreatorPortraitHtml(name, info)}
+        <div class="dossier-meta">
+          <span class="dossier-role-tag">${escapeHtml(info.role)}</span>
+          <div class="dossier-name">${escapeHtml(name)}</div>
+          <div class="dossier-sub">${escapeHtml(info.origin)}</div>
+        </div>
+      </div>
+      <div class="dossier-stats">
+        <div class="dossier-stat-box"><div class="dossier-stat-val">${avg}점</div><div class="dossier-stat-lbl">내 평균 평점</div></div>
+        <div class="dossier-stat-box"><div class="dossier-stat-val">${myWorks.length}편</div><div class="dossier-stat-lbl">아카이브 수</div></div>
+        <div class="dossier-stat-box"><div class="dossier-stat-val" style="font-size:12px;line-height:1.3;">${escapeHtml(info.genre)}</div><div class="dossier-stat-lbl">대표 장르</div></div>
+      </div>
+      <div class="dossier-box">
+        <div class="dossier-box-title">개요</div>
+        <div style="font-size:12.5px;line-height:1.55;color:var(--text-main);">${escapeHtml(info.bio)}</div>
+      </div>
+      <div class="trivia-box">
+        <div class="trivia-box-head">💡 오늘의 여담</div>
+        <div style="font-size:12px;line-height:1.5;color:var(--text-main);">${escapeHtml(dailyTrivia)}</div>
+      </div>
+      <div class="dossier-box">
+        <div class="dossier-box-title">🏆 주요 대표작 & 필모그래피</div>
+        ${worksListHtml}
+      </div>
+      <div class="dossier-box" style="margin-bottom:0;">
+        <div class="dossier-box-title">📚 내 아카이브 기록</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">${myChipsHtml}</div>
+      </div>
+    `;
+    openModal('creatorModal');
+  }
+
+  /* ===== DAILY AUTO-ROTATION & PINNED UNIVERSE ENGINE ===== */
+  function getLocalTodayKey() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  function getGeminiApiKey() {
+    try { return (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim(); } catch (e) { return ''; }
+  }
+
+  function updateAiEngineBadge() {
+    const hasKey = !!getGeminiApiKey();
+    const badge = document.getElementById('aiEngineBadge');
+    if (badge) {
+      badge.textContent = hasKey ? 'Gemini AI · 매일 갱신' : '매일 자동 갱신';
+      badge.classList.toggle('live', hasKey);
+    }
+    const statusEl = document.getElementById('geminiKeyStatus');
+    if (statusEl) {
+      statusEl.textContent = hasKey ? '✓ 연결됨' : '미설정';
+      statusEl.style.color = hasKey ? '#059669' : 'var(--text-muted)';
+    }
+  }
+
+  function matchRecordsForTheme(themeObj) {
+    const titleSet = new Set((themeObj.matchedTitles || []).map(t => normalizeTitleKey(t)));
+    const kws = (themeObj.keywords || []).map(k => String(k).toLowerCase());
+    return state.records.filter(r => {
+      if (titleSet.size && titleSet.has(normalizeTitleKey(r.title))) return true;
+      if (kws.length) {
+        const hay = `${r.title || ''} ${r.creator || ''} ${r.review || ''} ${r.memo || ''}`.toLowerCase();
+        return kws.some(k => k && hay.includes(k));
+      }
+      return false;
+    });
+  }
+
+  function enforceOnePerCategory(recs) {
+    const cats = ['game', 'drama', 'movie', 'book'];
+    const defaults = {
+      game: { cat: 'game', title: '아우터 와일즈', creator: '모비우스 디지털', match: 94, ott: 'Steam', meta: 85, review: '탐험의 본질적 즐거움을 담은 인디 명작.' },
+      drama: { cat: 'drama', title: '세브란스: 단절', creator: '벤 스틸러', match: 95, ott: 'Apple TV+', rt: 97, meta: 86, review: '기발한 설정과 서스펜스가 돋보이는 화제작.' },
+      movie: { cat: 'movie', title: '컨택트', creator: '드니 빌뇌브', match: 96, ott: '넷플릭스', rt: 94, meta: 81, review: '깊은 여운을 남기는 웰메이드 시네마.' },
+      book: { cat: 'book', title: '네 인생의 이야기', creator: '테드 창', match: 95, ott: '종이책', aladin: 9.5, review: '사유의 지평을 넓혀주는 대표 작품집.' }
+    };
+    const arr = Array.isArray(recs) ? recs : [];
+    return cats.map(c => {
+      const found = arr.find(item => item && item.cat === c && item.title);
+      if (found) {
+        return {
+          cat: c,
+          title: String(found.title),
+          creator: String(found.creator || ''),
+          match: Number(found.match) || 95,
+          ott: String(found.ott || (c === 'game' ? 'Steam' : c === 'book' ? '종이책' : '넷플릭스')),
+          rt: found.rt ?? null,
+          meta: found.meta ?? null,
+          aladin: found.aladin ?? null,
+          review: String(found.review || 'AI가 엄선한 이 테마의 대표 추천작입니다.')
+        };
+      }
+      return defaults[c];
+    });
+  }
+
+  function loadPinnedThemes() {
+    try {
+      const raw = localStorage.getItem(AI_PINNED_STORAGE);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          state.pinnedThemes = parsed.slice(0, 5).map(t => ({
+            ...t,
+            recommendations: enforceOnePerCategory(t.recommendations)
+          }));
+          return;
+        }
+      }
+    } catch (e) {}
+    state.pinnedThemes = [];
+  }
+
+  function savePinnedThemes() {
+    try {
+      localStorage.setItem(AI_PINNED_STORAGE, JSON.stringify(state.pinnedThemes.slice(0, 5)));
+    } catch (e) {}
+  }
+
+  function isThemePinned(themeId) {
+    return state.pinnedThemes.some(p => p.id === themeId);
+  }
+
+  function togglePinTheme(themeId) {
+    const idx = state.pinnedThemes.findIndex(p => p.id === themeId);
+    if (idx >= 0) {
+      state.pinnedThemes.splice(idx, 1);
+      savePinnedThemes();
+      showToast('📌 고정이 해제되었습니다. 내일 새 유니버스로 바뀝니다.');
+    } else {
+      if (state.pinnedThemes.length >= 5) {
+        showToast('최대 5개까지 고정할 수 있습니다.');
+        return;
+      }
+      const target = state.displayedAiThemes.find(t => t.id === themeId)
+        || state.aiThemePool.find(t => t.id === themeId);
+      if (!target) return;
+      state.pinnedThemes.push({
+        ...target,
+        recommendations: enforceOnePerCategory(target.recommendations)
+      });
+      savePinnedThemes();
+      showToast('📌 유니버스가 고정되었습니다. 내일도 유지됩니다!');
+    }
+    if (state.activeThemeDetail && state.activeThemeDetail.id === themeId) {
+      renderThemeDetailModal();
+    }
+    if (state.tab === 'taste') renderTasteBoard();
+  }
+
+  function saveDailyThemesState(dateKey, themes, geminiDate) {
+    try {
+      localStorage.setItem(AI_DAILY_STORAGE, JSON.stringify({
+        date: dateKey,
+        themes: themes.slice(0, 5),
+        geminiDate: geminiDate || ''
+      }));
+    } catch (e) {}
+  }
+
+  function loadDailyThemesState() {
+    try {
+      const raw = localStorage.getItem(AI_DAILY_STORAGE);
+      if (raw) return JSON.parse(raw);
+    } catch (e) {}
+    return null;
+  }
+
+  function buildDailyFiveThemes(pool, prevThemes) {
+    const pinned = state.pinnedThemes.slice(0, 5);
+    const pinnedIdSet = new Set(pinned.map(p => p.id));
+    const pinnedTitleSet = new Set(pinned.map(p => normalizeTitleKey(p.title)));
+    const prevIdSet = new Set((prevThemes || []).map(p => p.id));
+
+    const candidates = (pool || []).filter(t =>
+      t && !pinnedIdSet.has(t.id) && !pinnedTitleSet.has(normalizeTitleKey(t.title))
+    );
+
+    const shuffle = arr => {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    };
+
+    const freshMatched = [];
+    const freshOther = [];
+    const repeatPool = [];
+    candidates.forEach(t => {
+      const hasMatch = matchRecordsForTheme(t).length > 0;
+      if (prevIdSet.has(t.id)) {
+        repeatPool.push(t);
+      } else if (hasMatch) {
+        freshMatched.push(t);
+      } else {
+        freshOther.push(t);
+      }
+    });
+
+    const ordered = [...shuffle(freshMatched), ...shuffle(freshOther), ...shuffle(repeatPool)];
+    const needed = Math.max(0, 5 - pinned.length);
+    return [...pinned, ...ordered.slice(0, needed)];
+  }
+
+  function loadAiThemes() {
+    loadPinnedThemes();
+
+    let loadedPool = null;
+    try {
+      const raw = localStorage.getItem(AI_THEMES_STORAGE);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length) {
+          loadedPool = parsed.map((t, idx) => ({
+            ...t,
+            id: t.id || `ai_theme_${idx}`,
+            recommendations: enforceOnePerCategory(t.recommendations)
+          }));
+        }
+      }
+    } catch (e) {}
+
+    state.aiThemePool = loadedPool || FALLBACK_AI_THEMES.map(t => ({
+      ...t,
+      recommendations: enforceOnePerCategory(t.recommendations)
+    }));
+
+    const today = getLocalTodayKey();
+    const savedDaily = loadDailyThemesState();
+    const hasKey = !!getGeminiApiKey();
+
+    if (savedDaily && savedDaily.date === today && Array.isArray(savedDaily.themes) && savedDaily.themes.length) {
+      state.displayedAiThemes = savedDaily.themes.slice(0, 5).map(t => ({
+        ...t,
+        recommendations: enforceOnePerCategory(t.recommendations)
+      }));
+      if (hasKey && savedDaily.geminiDate !== today && state.pinnedThemes.length < 5) {
+        runDailyGeminiRefresh(today);
+      }
+      return;
+    }
+
+    const prevThemes = savedDaily && Array.isArray(savedDaily.themes) ? savedDaily.themes : [];
+    state.displayedAiThemes = buildDailyFiveThemes(state.aiThemePool, prevThemes);
+    saveDailyThemesState(today, state.displayedAiThemes, savedDaily ? savedDaily.geminiDate : '');
+
+    if (hasKey && state.pinnedThemes.length < 5) {
+      runDailyGeminiRefresh(today);
+    }
+  }
+
+  async function runDailyGeminiRefresh(todayKey) {
+    const apiKey = getGeminiApiKey();
+    if (!apiKey || !state.records.length || state.isAnalyzingAi) return;
+
+    state.isAnalyzingAi = true;
+    if (state.tab === 'taste') renderTasteBoard();
+
+    const summaryRecords = state.records.slice(0, 60).map(r => ({
+      title: r.title,
+      category: r.category,
+      creator: r.creator,
+      status: r.status,
+      myRating: r.myRating,
+      sentiment: r.sentiment,
+      review: r.review
+    }));
+
+    const pinnedTitles = state.pinnedThemes.map(p => p.title);
+
+    const prompt = `당신은 영화·드라마·게임·책 큐레이션 AI입니다.
+아래 사용자의 취미 아카이브 기록을 분석해, 서로 다른 매력의 유니버스(취향 테마) 10개를 생성하세요.
+[규칙]
+1. 각 테마는 반드시 사용자의 기록 중 최소 1개 이상과 연결되어야 하며, matchedTitles 배열에 실제 기록된 작품 제목을 정확히 넣으세요.
+2. 이미 고정된 테마(${JSON.stringify(pinnedTitles)})와 중복되지 않는 새로운 관점의 테마로 구성하세요.
+3. 각 테마의 recommendations 배열에는 AI가 생각할 때 이 취향에 가장 잘 맞는 추천작을 **게임(game) 1개, 드라마(drama) 1개, 영화(movie) 1개, 책(book) 1개** 순서대로 정확히 4개만 넣으세요. (사용자가 이미 기록한 작품은 추천에서 제외)
+4. 모든 텍스트는 자연스러운 한국어로 작성하세요.
+
+[반환 JSON 스키마]
+{
+  "themes": [
+    {
+      "emoji": "🚀",
+      "title": "테마 제목 (15자 이내)",
+      "description": "이 테마를 좋아하는 이유 분석 코멘트 (2문장)",
+      "matchedTitles": ["기록된 작품명1", "기록된 작품명2"],
+      "recommendations": [
+        { "cat": "game", "title": "게임명", "creator": "개발사", "match": 97, "ott": "Steam", "meta": 90, "review": "추천 한줄평" },
+        { "cat": "drama", "title": "드라마명", "creator": "연출/제작", "match": 96, "ott": "넷플릭스", "rt": 95, "meta": 85, "review": "추천 한줄평" },
+        { "cat": "movie", "title": "영화명", "creator": "감독", "match": 98, "ott": "쿠팡플레이", "rt": 94, "meta": 88, "review": "추천 한줄평" },
+        { "cat": "book", "title": "책 제목", "creator": "작가", "match": 95, "ott": "종이책", "aladin": 9.4, "review": "추천 한줄평" }
+      ]
+    }
+  ]
+}
+
+[사용자 기록 데이터]
+${JSON.stringify(summaryRecords)}`;
+
+    try {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: {
+            responseMimeType: 'application/json',
+            temperature: 0.85
+          }
+        })
+      });
+
+      if (!res.ok) throw new Error(`API 오류 (${res.status})`);
+
+      const json = await res.json();
+      const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      const parsed = JSON.parse(rawText);
+      const list = Array.isArray(parsed.themes) ? parsed.themes : [];
+      if (!list.length) throw new Error('생성된 테마가 비어 있습니다.');
+
+      state.aiThemePool = list.map((t, idx) => ({
+        id: `gemini_theme_${todayKey}_${idx}`,
+        emoji: t.emoji || '✨',
+        title: String(t.title || `유니버스 ${idx + 1}`),
+        description: String(t.description || '기록된 작품들의 공통된 서사와 분위기를 AI가 분석한 맞춤 유니버스입니다.'),
+        matchedTitles: Array.isArray(t.matchedTitles) ? t.matchedTitles : [],
+        keywords: [],
+        recommendations: enforceOnePerCategory(t.recommendations)
+      }));
+
+      try {
+        localStorage.setItem(AI_THEMES_STORAGE, JSON.stringify(state.aiThemePool));
+      } catch (e) {}
+
+      state.displayedAiThemes = buildDailyFiveThemes(state.aiThemePool, []);
+      saveDailyThemesState(todayKey, state.displayedAiThemes, todayKey);
+      showToast('✨ 오늘의 AI 유니버스 5개가 업데이트되었습니다!');
+    } catch (err) {
+      console.error(err);
+    } finally {
+      state.isAnalyzingAi = false;
+      if (state.tab === 'taste') renderTasteBoard();
+    }
+  }
+
+
+  /* ===== RENDER TASTE BOARD ===== */
+  function renderTasteBoard() {
+    document.querySelectorAll('[data-taste-subtab]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.tasteSubtab === state.tasteSubtab);
+    });
+
+    document.getElementById('tasteThemesSection').classList.toggle('hidden', state.tasteSubtab !== 'themes');
+    document.getElementById('tasteStampbookSection').classList.toggle('hidden', state.tasteSubtab !== 'stampbook');
+
+    if (state.tasteSubtab === 'themes') {
+      updateAiEngineBadge();
+      const subEl = document.getElementById('tasteSubtitle');
+      if (subEl) {
+        subEl.textContent = state.isAnalyzingAi
+          ? '⏳ 오늘의 유니버스를 Gemini AI가 생성하고 있어요...'
+          : '매일 새로운 유니버스 5개를 추천해요 · 원하는 테마는 📌 고정';
+      }
+
+      if (!state.displayedAiThemes.length) {
+        state.displayedAiThemes = buildDailyFiveThemes(state.aiThemePool, []);
+      }
+
+      const grid = document.getElementById('themeGrid');
+      const themesToShow = state.displayedAiThemes.slice(0, 5);
+      if (!themesToShow.length) {
+        grid.innerHTML = `<div class="empty-state">기록이 쌓이면 AI가 자동으로 취향보드를 구성합니다.</div>`;
+        return;
+      }
+
+      grid.innerHTML = themesToShow.map((t, idx) => {
+        const matched = matchRecordsForTheme(t);
+        const tintCls = `theme-tint-${idx % 6}`;
+        const recs = enforceOnePerCategory(t.recommendations);
+        const pinned = isThemePinned(t.id);
+
+        const posterSources = [
+          ...matched.map(r => ({ title: r.title, category: r.category })),
+          ...recs.map(r => ({ title: r.title, category: r.cat }))
+        ].slice(0, 3);
+
+        const postersHtml = posterSources.map((p, pIdx) => {
+          const [c1, c2] = getPalette(p);
+          return `
+            <div class="fanned-poster-card pos-${pIdx}" style="background:linear-gradient(150deg, ${c1}, ${c2});">
+              <span class="fanned-poster-title">${escapeHtml(p.title)}</span>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div role="button" tabindex="0" class="modern-theme-card ${tintCls} ${pinned ? 'pinned' : ''}" data-theme-id="${escapeHtml(t.id)}">
+            <div class="modern-theme-left">
+              <div class="modern-theme-title">${escapeHtml(t.title)} ${t.emoji || '✨'}</div>
+              <div class="modern-theme-meta-row">
+                <span class="modern-theme-pill">${matched.length}개 작품 · 추천 4개</span>
+                <button type="button" class="theme-pin-btn ${pinned ? 'pinned' : ''}" data-pin-theme-id="${escapeHtml(t.id)}" title="${pinned ? '고정 해제' : '이 테마 고정하기'}">${pinned ? '📌 고정됨' : '📌 고정'}</button>
+              </div>
+              <div class="modern-theme-link">AI 추천 작품 보기 →</div>
+            </div>
+            <div class="fanned-posters">${postersHtml}</div>
+          </div>
+        `;
+      }).join('');
+      return;
+    }
+
+    // Stampbook: ONLY challenges with doneCount >= 2 and not yet completed (both official & hidden)
+    const allChallenges = evaluateStampbookChallenges(false);
+    const inProgressList = allChallenges
+      .filter(c => c.collectedCount >= 2 && !c.isComplete)
+      .sort((a, b) => b.pct - a.pct || a.remaining - b.remaining);
+    const completedCount = allChallenges.filter(c => c.isComplete).length;
+
+    document.getElementById('stampSummaryRow').innerHTML = `
+      <span class="stamp-summary-count">진행 중인 챌린지 ${inProgressList.length}개</span>
+      <button type="button" class="stamp-trophy-link" id="goTrophyTabBtn">🏆 획득한 트로피 ${completedCount}개 보기 ›</button>
+    `;
+
+    const listEl = document.getElementById('stampbookList');
+    if (!inProgressList.length) {
+      listEl.innerHTML = `<div class="empty-state">진행 중인 챌린지가 없습니다.<br />작품을 2편 이상 완료로 기록하면 챌린지가 자동으로 공개됩니다!</div>`;
+      return;
+    }
+
+    listEl.innerHTML = inProgressList.map(c => {
+      const footerText = `✨ ${c.remaining}작품 더 수집 시 [${escapeHtml(c.badge)}] 배지 획득!`;
+
+      const slotsHtml = c.slots.map(s => {
+        if (s.collected && s.record) {
+          const [c1, c2] = getPalette(s.record);
+          const sc = calcScore(s.record);
+          const sealLabel = sc > 0 ? `${sc}점<br/>CLEAR` : 'CLEAR';
+          return `
+            <div class="stamp-slot collected" style="background:linear-gradient(145deg, ${c1}, ${c2});">
+              <span class="clear-seal">${sealLabel}</span>
+              <div>
+                <div class="stamp-slot-name">${escapeHtml(s.title)}</div>
+                ${s.year ? `<div style="font-size:9.5px;color:rgba(255,255,255,0.78);margin-top:2px;">(${escapeHtml(s.year)})</div>` : ''}
+              </div>
+            </div>
+          `;
+        }
+
+        // Hidden uncollected slot: anonymized as 🔒 ??? and clickable for unlock toast
+        if (c.isHidden) {
+          return `
+            <button type="button" class="stamp-slot hidden-locked" data-hidden-locked="1" title="관람완료시 해금됩니다">
+              <span style="font-size:17px;">🔒</span>
+              <span style="font-size:12px;font-weight:900;">???</span>
+            </button>
+          `;
+        }
+
+        // Wishlisted official slot: tap again to remove from wishlist and restore locked state
+        if (s.isWish) {
+          return `
+            <button type="button" class="stamp-slot wish-added" data-stamp-unwish-title="${escapeHtml(s.title)}" title="터치하여 위시리스트 취소">
+              <span style="font-size:15px;font-weight:900;">✓</span>
+              <span style="font-size:11px;font-weight:800;line-height:1.3;word-break:keep-all;">위시리스트<br/>담기완료</span>
+            </button>
+          `;
+        }
+
+        // In-progress official slot
+        if (s.isInProgress) {
+          return `
+            <div class="stamp-slot in-progress-slot">
+              <span style="font-size:10.5px;font-weight:800;">▶ 진행 중</span>
+              <span class="stamp-slot-name">${escapeHtml(s.title)}</span>
+            </div>
+          `;
+        }
+
+        // Locked official slot: tap to add to Home wishlist
+        return `
+          <button type="button" class="stamp-slot locked" data-stamp-wish-title="${escapeHtml(s.title)}" data-stamp-wish-cat="${escapeHtml(c.category)}" title="터치하여 위시리스트에 담기">
+            <span style="font-size:16px;">🔒</span>
+            <span class="stamp-slot-name" style="color:var(--text-sub);">${escapeHtml(s.title)}</span>
+            ${s.year ? `<span style="font-size:9.5px;color:var(--text-muted);">(${escapeHtml(s.year)})</span>` : ''}
+          </button>
+        `;
+      }).join('');
+
+      return `
+        <div class="stamp-card ${c.isHidden ? 'hidden-challenge' : ''}">
+          <div class="stamp-card-head">
+            <div class="stamp-card-title">
+              <span>${c.emoji}</span>
+              <span>${escapeHtml(c.title)}</span>
+              ${c.isHidden ? '<span class="hidden-pill-tag">히든</span>' : ''}
+            </div>
+            <span class="stamp-card-progress">${c.totalCount}개 중 ${c.collectedCount}개 수집 · 달성률 ${c.pct}%</span>
+          </div>
+          <div class="stamp-bar-track">
+            <div class="stamp-bar-fill" style="width:${c.pct}%;"></div>
+          </div>
+          <div class="stamp-slots-grid">${slotsHtml}</div>
+          <div class="stamp-card-footer">
+            <span>${footerText}</span>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function openRecModal(themeId, initialTab) {
+    const themeObj = state.displayedAiThemes.find(t => t.id === themeId)
+      || state.aiThemePool.find(t => t.id === themeId)
+      || FALLBACK_AI_THEMES[0];
+    if (!themeObj) return;
+
+    state.activeThemeDetail = themeObj;
+    const matched = matchRecordsForTheme(themeObj);
+    state.themeModalTab = initialTab || (matched.length ? 'recorded' : 'recommended');
+    renderThemeDetailModal();
+    openModal('recModal');
+  }
+
+  function renderThemeDetailModal() {
+    const themeObj = state.activeThemeDetail;
+    if (!themeObj) return;
+
+    const matched = matchRecordsForTheme(themeObj);
+    const recs = enforceOnePerCategory(themeObj.recommendations);
+
+    const pinned = isThemePinned(themeObj.id);
+    document.getElementById('recThemePill').textContent = `유니버스 ${themeObj.emoji || '✨'}`;
+    document.getElementById('recModalTitle').textContent = themeObj.title;
+    document.getElementById('recAiInsight').textContent = themeObj.description || '기록된 작품들의 분위기와 서사를 AI가 분석한 맞춤형 취향 테마입니다.';
+
+    const modalPinBtn = document.getElementById('recModalPinBtn');
+    if (modalPinBtn) {
+      modalPinBtn.textContent = pinned ? '📌 고정됨' : '📌 고정';
+      modalPinBtn.classList.toggle('pinned', pinned);
+    }
+
+    const tabRecBtn = document.getElementById('tabRecordedBtn');
+    const tabRecommBtn = document.getElementById('tabRecommendedBtn');
+    tabRecBtn.textContent = '내 기록한 작품';
+    tabRecommBtn.textContent = 'AI 추천 작품';
+    tabRecBtn.classList.toggle('active', state.themeModalTab === 'recorded');
+    tabRecommBtn.classList.toggle('active', state.themeModalTab === 'recommended');
+
+    const bodyEl = document.getElementById('recModalBody');
+    if (state.themeModalTab === 'recorded') {
+      if (!matched.length) {
+        bodyEl.innerHTML = `<div class="empty-state" style="padding:28px 14px;">이 테마에 연결된 내 기록 작품이 아직 없습니다.<br />우측 <b>AI 추천 작품</b> 탭에서 추천작을 담아보세요!</div>`;
+        return;
+      }
+      bodyEl.innerHTML = `<div class="recorded-mini-grid">` + matched.map(r => {
+        const [c1, c2] = getPalette(r);
+        const sent = SENTIMENTS.find(s => s.id === r.sentiment);
+        const ratingStr = r.myRating > 0 ? `★ ${Number(r.myRating).toFixed(1)}` : `${calcScore(r) || '-'}점`;
+        return `
+          <div class="recorded-mini-card">
+            <div class="recorded-mini-poster" style="background:linear-gradient(150deg, ${c1}, ${c2});">
+              <span>${escapeHtml(r.title)}</span>
+            </div>
+            <div style="min-width:0;flex:1;">
+              <div style="font-size:12.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(r.title)}</div>
+              <div style="font-size:11px;font-weight:800;color:#D97706;margin-top:2px;">${ratingStr}</div>
+              ${sent ? `<span class="sentiment-sticker ${sent.cls}" style="display:inline-block;margin-top:4px;font-size:9.5px;padding:2px 6px;">${sent.label}</span>` : ''}
+              <div style="font-size:10px;color:var(--text-muted);margin-top:3px;">${(r.date || '').replace(/-/g, '.')}</div>
+            </div>
+          </div>
+        `;
+      }).join('') + `</div>`;
+    } else {
+      bodyEl.innerHTML = recs.map((item, idx) => {
+        const exists = state.records.some(r => normalizeTitleKey(r.title) === normalizeTitleKey(item.title));
+        const catLabel = CATEGORIES.find(c => c.id === item.cat)?.label || '';
+        return `
+          <div class="rec-item">
+            <div style="min-width:0;">
+              <div class="rec-badge-row">
+                <span class="rec-ott" style="background:var(--accent-soft);color:var(--accent-text);border:none;">${catLabel}</span>
+                <span class="rec-match">추천도 ${item.match}%</span>
+                <span class="rec-ott">${escapeHtml(item.ott)}</span>
+              </div>
+              <div style="font-size:14px;font-weight:800;">${escapeHtml(item.title)}</div>
+              <div style="font-size:11px;color:var(--text-sub);margin-top:1px;">${escapeHtml(item.creator || '')}</div>
+              <div style="font-size:11.5px;color:var(--text-muted);margin-top:3px;line-height:1.4;">${escapeHtml(item.review)}</div>
+            </div>
+            <button type="button" class="rec-add-btn ${exists ? 'added' : ''}" data-rec-idx="${idx}" ${exists ? 'disabled' : ''}>
+              ${exists ? '담김 ✓' : '+ 위시리스트'}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+  }
+
+  /* ===== OST PLAYER ===== */
+  function playOst(id) {
+    const rec = state.records.find(r => r.id === id);
+    if (!rec) return;
+    if (state.ostActiveId === id) {
+      state.ostIsPlaying = !state.ostIsPlaying;
+    } else {
+      state.ostActiveId = id;
+      state.ostIsPlaying = true;
+    }
+    renderOstPlayer();
+    renderHome();
+  }
+
+  function renderOstPlayer() {
+    const bar = document.getElementById('miniPlayerBar');
+    const rec = state.records.find(r => r.id === state.ostActiveId);
+    if (!rec) {
+      bar.classList.remove('show');
+      closeModal('ostModal');
+      document.getElementById('ostIframe').src = '';
+      return;
+    }
+    const trackName = rec.ostTitle || `${rec.title} OST`;
+    document.getElementById('miniPlayerTitle').textContent = trackName;
+    document.getElementById('miniPlayerSub').textContent = `${rec.title} OST`;
+    document.getElementById('miniToggleBtn').innerHTML = state.ostIsPlaying
+      ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect></svg>`
+      : `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"></polygon></svg>`;
+
+    bar.classList.toggle('show', !state.ostExpanded);
+
+    if (state.ostExpanded) {
+      document.getElementById('ostModalHeader').textContent = `🎧 지금 재생 중 · ${rec.title}`;
+      document.getElementById('ostTrackName').textContent = trackName;
+      document.getElementById('ostTrackSub').textContent = `${rec.creator || ''} · ${rec.title} OST`;
+      const ytId = extractYtId(rec.ostUrl);
+      const videoWrap = document.getElementById('ostVideoWrap');
+      const noLinkBox = document.getElementById('ostNoLinkBox');
+      const iframe = document.getElementById('ostIframe');
+      if (ytId) {
+        videoWrap.classList.remove('hidden');
+        noLinkBox.classList.add('hidden');
+        const targetSrc = `https://www.youtube.com/embed/${ytId}?autoplay=${state.ostIsPlaying ? 1 : 0}&rel=0`;
+        if (iframe.dataset.ytId !== ytId) {
+          iframe.src = targetSrc;
+          iframe.dataset.ytId = ytId;
+        }
+      } else {
+        videoWrap.classList.add('hidden');
+        noLinkBox.classList.remove('hidden');
+        iframe.src = '';
+        iframe.dataset.ytId = '';
+      }
+      openModal('ostModal');
+    } else {
+      closeModal('ostModal');
+    }
+  }
+
+  /* ===== RECORD FORM MODAL ===== */
+  function openRecordModal(editId) {
+    state.editingId = editId || null;
+    const rec = editId ? state.records.find(r => r.id === editId) : null;
+    document.getElementById('recordModalTitle').textContent = rec ? '기록 수정하기' : '새 취미 기록하기';
+
+    state.form.category = rec ? rec.category : (state.category !== 'all' ? state.category : 'movie');
+    state.form.sentiment = rec ? (rec.sentiment || '') : '';
+    state.form.ost = rec ? !!rec.ost : false;
+    state.form.series = rec ? !!rec.series : false;
+    state.form.perk = rec ? !!rec.perk : false;
+    state.form.filmAdapt = rec ? !!rec.filmAdapt : false;
+
+    const knownVenues = [...THEATERS, ...OTTS];
+    if (rec && rec.venue && !knownVenues.includes(rec.venue) && (rec.category === 'movie' || rec.category === 'drama')) {
+      state.form.venue = '__custom__';
+      document.getElementById('fVenueCustom').value = rec.venue;
+    } else {
+      state.form.venue = rec ? (rec.venue || 'CGV') : 'CGV';
+      document.getElementById('fVenueCustom').value = '';
+    }
+
+    document.getElementById('fTitle').value = rec ? rec.title : '';
+    document.getElementById('fCreator').value = rec ? (rec.creator || '') : '';
+    document.getElementById('fDate').value = rec ? (rec.date || '2026-12-31') : '2026-12-31';
+    document.getElementById('fTotal').value = rec && rec.total ? rec.total : (state.form.category === 'drama' ? 10 : 300);
+    document.getElementById('fMyRating').value = rec ? (rec.myRating || 0) : 4.0;
+    document.getElementById('fRt').value = rec && rec.rt !== null ? rec.rt : '';
+    document.getElementById('fMeta').value = rec && rec.meta !== null ? rec.meta : '';
+    document.getElementById('fMetaGame').value = rec && rec.meta !== null ? rec.meta : '';
+    document.getElementById('fAladin').value = rec && rec.aladin !== null ? rec.aladin : '';
+    document.getElementById('fOstTitle').value = rec ? (rec.ostTitle || '') : '';
+    document.getElementById('fOstUrl').value = rec ? (rec.ostUrl || '') : '';
+    document.getElementById('fReview').value = rec ? (rec.review || '') : '';
+    document.getElementById('fQuote').value = rec ? (rec.quote || '') : '';
+    document.getElementById('fMemo').value = rec ? (rec.memo || '') : '';
+    document.getElementById('fQuoteCounter').textContent = `${(rec?.quote || '').length}/34`;
+
+    renderFormUI();
+    openModal('recordModal');
+  }
+
+  function renderFormUI() {
+    const cat = state.form.category;
+
+    document.getElementById('formCatPills').innerHTML = CATEGORIES.filter(c => c.id !== 'all').map(c =>
+      `<button type="button" class="choice-pill ${cat === c.id ? 'active' : ''}" data-fcat="${c.id}">${c.label}</button>`
+    ).join('');
+
+    const totalWrap = document.getElementById('fTotalWrap');
+    if (cat === 'drama' || cat === 'book') {
+      totalWrap.classList.remove('hidden');
+      document.getElementById('fTotalLabel').textContent = cat === 'drama' ? '전체 화수' : '전체 페이지';
+    } else {
+      totalWrap.classList.add('hidden');
+    }
+
+    const venueLabel = document.getElementById('fVenueLabel');
+    if (cat === 'movie' || cat === 'drama') {
+      venueLabel.textContent = '관람처 선택 (영화관 / OTT)';
+      document.getElementById('fVenuePills').innerHTML = `
+        <div class="venue-row">
+          <span class="venue-group-label">영화관</span>
+          ${THEATERS.map(v => `<button type="button" class="choice-pill ${state.form.venue === v ? 'active' : ''}" data-fvenue="${v}">${v}</button>`).join('')}
+        </div>
+        <div class="venue-row">
+          <span class="venue-group-label ott">OTT</span>
+          ${OTTS.map(v => `<button type="button" class="choice-pill ${state.form.venue === v ? 'active' : ''}" data-fvenue="${v}">${v}</button>`).join('')}
+          <button type="button" class="choice-pill ${state.form.venue === '__custom__' ? 'active' : ''}" data-fvenue="__custom__">+ 직접 입력</button>
+        </div>
+      `;
+    } else if (cat === 'game') {
+      venueLabel.textContent = '플랫폼 선택';
+      document.getElementById('fVenuePills').innerHTML = `
+        <div class="venue-row">
+          ${GAME_PLATFORMS.map(v => `<button type="button" class="choice-pill ${state.form.venue === v ? 'active' : ''}" data-fvenue="${v}">${v}</button>`).join('')}
+          <button type="button" class="choice-pill ${state.form.venue === '__custom__' ? 'active' : ''}" data-fvenue="__custom__">+ 직접 입력</button>
+        </div>
+      `;
+    } else {
+      venueLabel.textContent = '도서 형태 / 플랫폼';
+      document.getElementById('fVenuePills').innerHTML = `
+        <div class="venue-row">
+          ${BOOK_PLATFORMS.map(v => `<button type="button" class="choice-pill ${state.form.venue === v ? 'active' : ''}" data-fvenue="${v}">${v}</button>`).join('')}
+          <button type="button" class="choice-pill ${state.form.venue === '__custom__' ? 'active' : ''}" data-fvenue="__custom__">+ 직접 입력</button>
+        </div>
+      `;
+    }
+    document.getElementById('fVenueCustom').classList.toggle('hidden', state.form.venue !== '__custom__');
+
+    document.getElementById('fMovieDramaScores').classList.toggle('hidden', !(cat === 'movie' || cat === 'drama'));
+    document.getElementById('fGameScores').classList.toggle('hidden', cat !== 'game');
+    document.getElementById('fBookScores').classList.toggle('hidden', cat !== 'book');
+
+    document.getElementById('fSentimentPills').innerHTML = SENTIMENTS.map(s =>
+      `<button type="button" class="choice-pill ${state.form.sentiment === s.id ? 'active' : ''}" data-fsent="${s.id}">${s.label}</button>`
+    ).join('');
+
+    let extraHtml = '';
+    if (cat === 'book') {
+      extraHtml += `<button type="button" class="choice-pill ${state.form.filmAdapt ? 'active' : ''}" data-fextra="filmAdapt">🎬 영화화</button>`;
+    } else {
+      extraHtml += `<button type="button" class="choice-pill ${state.form.ost ? 'active' : ''}" data-fextra="ost">🎧 귀호강</button>`;
+    }
+    extraHtml += `<button type="button" class="choice-pill ${state.form.series ? 'active' : ''}" data-fextra="series">🔗 시리즈</button>`;
+    if (cat === 'movie') {
+      extraHtml += `<button type="button" class="choice-pill ${state.form.perk ? 'active' : ''}" data-fextra="perk">🖼️ 특전 보유</button>`;
+    }
+    document.getElementById('fExtraPills').innerHTML = extraHtml;
+    document.getElementById('fOstBox').classList.toggle('hidden', !(cat !== 'book' && state.form.ost));
+
+    updateLiveScore();
+  }
+
+  function updateLiveScore() {
+    const my = Number(document.getElementById('fMyRating').value) || 0;
+    document.getElementById('fMyRatingVal').textContent = my > 0 ? `★ ${my.toFixed(1)}` : '★ 미평가';
+    const cat = state.form.category;
+    const temp = {
+      category: cat,
+      myRating: my,
+      rt: cat === 'movie' || cat === 'drama' ? document.getElementById('fRt').value : null,
+      meta: cat === 'game' ? document.getElementById('fMetaGame').value : (cat === 'movie' || cat === 'drama' ? document.getElementById('fMeta').value : null),
+      aladin: cat === 'book' ? document.getElementById('fAladin').value : null
+    };
+    document.getElementById('fLiveScore').textContent = calcScore(temp) || '-';
+  }
+
+  function saveRecordFromForm() {
+    const title = document.getElementById('fTitle').value.trim();
+    const review = document.getElementById('fReview').value.trim();
+    if (!title) { showToast('작품 제목을 입력해 주세요.'); return; }
+    if (!review) { showToast('한 줄 평을 입력해 주세요.'); return; }
+
+    const cat = state.form.category;
+    const existing = state.editingId ? state.records.find(r => r.id === state.editingId) : null;
+    const venue = state.form.venue === '__custom__'
+      ? document.getElementById('fVenueCustom').value.trim()
+      : (state.form.venue || (cat === 'game' ? 'Steam' : cat === 'book' ? '종이책' : 'CGV'));
+
+    const total = (cat === 'drama' || cat === 'book') ? Math.max(1, Number(document.getElementById('fTotal').value) || (cat === 'drama' ? 10 : 300)) : 0;
+    const data = {
+      id: existing ? existing.id : 'r_' + Date.now(),
+      category: cat,
+      status: existing ? existing.status : 'done',
+      title,
+      creator: document.getElementById('fCreator').value.trim(),
+      date: document.getElementById('fDate').value || '2026-12-31',
+      venue,
+      myRating: Number(document.getElementById('fMyRating').value) || 0,
+      rt: (cat === 'movie' || cat === 'drama') && document.getElementById('fRt').value !== '' ? Number(document.getElementById('fRt').value) : null,
+      meta: cat === 'game'
+        ? (document.getElementById('fMetaGame').value !== '' ? Number(document.getElementById('fMetaGame').value) : null)
+        : ((cat === 'movie' || cat === 'drama') && document.getElementById('fMeta').value !== '' ? Number(document.getElementById('fMeta').value) : null),
+      aladin: cat === 'book' && document.getElementById('fAladin').value !== '' ? Number(document.getElementById('fAladin').value) : null,
+      sentiment: state.form.sentiment,
+      ost: cat !== 'book' && state.form.ost,
+      filmAdapt: cat === 'book' && state.form.filmAdapt,
+      series: state.form.series,
+      perk: cat === 'movie' && state.form.perk,
+      ostTitle: cat !== 'book' && state.form.ost ? document.getElementById('fOstTitle').value.trim() : '',
+      ostUrl: cat !== 'book' && state.form.ost ? document.getElementById('fOstUrl').value.trim() : '',
+      review,
+      quote: document.getElementById('fQuote').value.trim().slice(0, 34),
+      memo: document.getElementById('fMemo').value.trim(),
+      progress: existing ? existing.progress : (cat === 'drama' ? 1 : 0),
+      total
+    };
+    data.theme = classifyTheme(data);
+
+    if (existing) {
+      const idx = state.records.findIndex(r => r.id === existing.id);
+      state.records[idx] = data;
+      showToast('기록이 수정되었습니다.');
+    } else {
+      state.records.unshift(data);
+      showToast(`저장 완료! [${data.theme}]에 자동 분류됨`);
+    }
+    saveRecords();
+    closeModal('recordModal');
+    evaluateStampbookChallenges(true);
+    renderAll();
+  }
+
+  /* ===== FILTER MODAL ===== */
+  function openFilterModal() {
+    state.tempFilter = {
+      category: state.category,
+      sort: state.sort,
+      year: state.year,
+      sentiment: state.sentiment,
+      extra: { ...state.extraFilters }
+    };
+    renderFilterModal();
+    openModal('filterModal');
+  }
+
+  function renderFilterModal() {
+    const tf = state.tempFilter;
+    document.getElementById('fltCatPills').innerHTML = CATEGORIES.map(c =>
+      `<button type="button" class="choice-pill ${tf.category === c.id ? 'active' : ''}" data-flt-cat="${c.id}">${c.label}</button>`
+    ).join('');
+
+    const sorts = [
+      { id: 'latest', label: '최신순' },
+      { id: 'score', label: '종합점수순' },
+      { id: 'myRating', label: '내 평점순' },
+      { id: 'title', label: '제목순' }
+    ];
+    document.getElementById('fltSortPills').innerHTML = sorts.map(s =>
+      `<button type="button" class="choice-pill ${tf.sort === s.id ? 'active' : ''}" data-flt-sort="${s.id}">${s.label}</button>`
+    ).join('');
+
+    const years = [{ id: 'all', label: '전체' }, { id: '2026', label: '2026' }, { id: '2025', label: '2025' }];
+    document.getElementById('fltYearPills').innerHTML = years.map(y =>
+      `<button type="button" class="choice-pill ${tf.year === y.id ? 'active' : ''}" data-flt-year="${y.id}">${y.label}</button>`
+    ).join('');
+
+    document.getElementById('fltSentPills').innerHTML = [
+      `<button type="button" class="choice-pill ${tf.sentiment === 'all' ? 'active' : ''}" data-flt-sent="all">전체</button>`,
+      ...SENTIMENTS.map(s => `<button type="button" class="choice-pill ${tf.sentiment === s.id ? 'active' : ''}" data-flt-sent="${s.id}">${s.label}</button>`)
+    ].join('');
+
+    const isBook = tf.category === 'book';
+    document.getElementById('fltExtraPills').innerHTML = `
+      ${isBook
+        ? `<button type="button" class="choice-pill ${tf.extra.filmAdapt ? 'active' : ''}" data-flt-extra="filmAdapt">🎬 영화화</button>`
+        : `<button type="button" class="choice-pill ${tf.extra.ost ? 'active' : ''}" data-flt-extra="ost">🎧 귀호강</button>`
+      }
+      <button type="button" class="choice-pill ${tf.extra.series ? 'active' : ''}" data-flt-extra="series">🔗 시리즈</button>
+      <button type="button" class="choice-pill ${tf.extra.perk ? 'active' : ''}" data-flt-extra="perk">🖼️ 특전 보유</button>
+    `;
+  }
+
+  /* ===== SETTINGS MODAL ===== */
+  function renderSettings() {
+    const bytes = new Blob([localStorage.getItem(STORAGE_KEY) || '']).size;
+    document.getElementById('storageUsageText').textContent = `${(bytes / 1024).toFixed(1)} KB (${state.records.length}개 기록)`;
+
+    const q = document.getElementById('settingsSearch').value.trim().toLowerCase();
+    const cat = document.getElementById('settingsCatFilter').value;
+    const list = state.records.filter(r => {
+      if (cat !== 'all' && r.category !== cat) return false;
+      if (q && !`${r.title} ${r.creator}`.toLowerCase().includes(q)) return false;
+      return true;
+    });
+
+    const el = document.getElementById('settingsList');
+    if (!list.length) {
+      el.innerHTML = `<div style="text-align:center;padding:24px;color:var(--text-muted);font-size:13px;">표시할 콘텐츠가 없습니다.</div>`;
+    } else {
+      el.innerHTML = list.map(r => {
+        const checked = state.settingsSelected.has(r.id);
+        const isConfirm = state.deleteConfirmId === r.id;
+        return `
+          <div class="settings-row">
+            <input type="checkbox" data-sel-id="${r.id}" ${checked ? 'checked' : ''} style="width:17px;height:17px;accent-color:var(--accent);" />
+            <div style="flex:1;min-width:0;">
+              <div style="font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(r.title)}</div>
+              <div style="font-size:11px;color:var(--text-muted);">${escapeHtml(r.creator || '-')} · ${r.date}</div>
+            </div>
+            <button type="button" class="btn-danger ${isConfirm ? 'confirm' : ''}" data-del-id="${r.id}">
+              ${isConfirm ? '삭제 확인' : '삭제'}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+    document.getElementById('deleteSelectedBtn').textContent = `선택 삭제 (${state.settingsSelected.size})`;
+  }
+
+  /* ===== WISHLIST SHOPPING CART ===== */
+  function getWishlistItems() {
+    return state.records.filter(r => r.status === 'wish');
+  }
+
+  function updateWishlistBadge() {
+    const items = getWishlistItems();
+    const badge = document.getElementById('wishlistBadge');
+    if (badge) {
+      badge.textContent = String(items.length);
+      badge.classList.toggle('hidden', items.length === 0);
+    }
+  }
+
+  function getWishlistSourceTag(r) {
+    const memo = String(r.memo || '');
+    const rev = String(r.review || '');
+    if (memo.includes('취향보드') || memo.includes('유니버스')) return 'AI 추천';
+    if (rev.includes('스탬프북') || memo.includes('챌린지')) return '챌린지';
+    return '';
+  }
+
+  function getWishlistExternalScore(r) {
+    if (r.category === 'book' && r.aladin !== null && r.aladin !== '') {
+      return `📘 ${Number(r.aladin).toFixed(1)}`;
+    }
+    if ((r.category === 'movie' || r.category === 'drama') && r.rt !== null && r.rt !== '') {
+      return `🍅 ${r.rt}%`;
+    }
+    if (r.meta !== null && r.meta !== '') {
+      return `Ⓜ️ ${r.meta}`;
+    }
+    return '';
+  }
+
+  function startWishlistRecords(ids) {
+    const idSet = new Set(ids);
+    const targets = state.records.filter(r => r.status === 'wish' && idSet.has(r.id));
+    if (!targets.length) return;
+
+    const today = getLocalTodayKey();
+    targets.forEach(r => {
+      r.status = 'in_progress';
+      r.date = today;
+      if (r.category === 'drama' && (!r.progress || r.progress < 1)) r.progress = 1;
+      if (r.category === 'book' && !r.progress) r.progress = 0;
+      state.wishlistSelected.delete(r.id);
+    });
+
+    saveRecords();
+    updateWishlistBadge();
+    closeModal('wishlistModal');
+    state.tab = 'home';
+    state.status = 'in_progress';
+    renderAll();
+
+    if (targets.length === 1) {
+      showToast(`▶ '${targets[0].title}' 감상을 시작합니다!`);
+    } else {
+      showToast(`▶ 선택한 ${targets.length}개 작품 감상을 시작합니다!`);
+    }
+  }
+
+  function renderWishlistModal() {
+    const allWish = getWishlistItems();
+    updateWishlistBadge();
+
+    // Clean stale selected IDs
+    const validIds = new Set(allWish.map(r => r.id));
+    Array.from(state.wishlistSelected).forEach(id => {
+      if (!validIds.has(id)) state.wishlistSelected.delete(id);
+    });
+
+    document.getElementById('wishlistModalTitle').textContent = `🛒 위시리스트 장바구니 (${allWish.length})`;
+
+    // Category filter pills
+    const catCounts = { all: allWish.length, movie: 0, drama: 0, game: 0, book: 0 };
+    allWish.forEach(r => { if (catCounts[r.category] !== undefined) catCounts[r.category]++; });
+    document.getElementById('wishCatRow').innerHTML = CATEGORIES.map(c =>
+      `<button type="button" class="cat-pill ${state.wishlistCat === c.id ? 'active' : ''}" data-wish-cat="${c.id}">${c.label} (${catCounts[c.id] || 0})</button>`
+    ).join('');
+
+    const filtered = state.wishlistCat === 'all'
+      ? allWish
+      : allWish.filter(r => r.category === state.wishlistCat);
+
+    // Select All checkbox state
+    const selectAllCb = document.getElementById('wishSelectAllCb');
+    if (selectAllCb) {
+      selectAllCb.checked = filtered.length > 0 && filtered.every(r => state.wishlistSelected.has(r.id));
+      selectAllCb.disabled = filtered.length === 0;
+    }
+
+    const delSelBtn = document.getElementById('wishDeleteSelBtn');
+    if (delSelBtn) {
+      const selCount = state.wishlistSelected.size;
+      delSelBtn.textContent = selCount > 0 ? `선택 삭제 (${selCount})` : '선택 삭제';
+      delSelBtn.classList.toggle('active', selCount > 0);
+    }
+
+    const startSelBtn = document.getElementById('wishStartSelBtn');
+    if (startSelBtn) {
+      const selCount = state.wishlistSelected.size;
+      startSelBtn.textContent = `🛒 선택한 ${selCount}개 작품 감상 시작하기`;
+    }
+
+    const listEl = document.getElementById('wishlistList');
+    if (!filtered.length) {
+      listEl.innerHTML = `<div class="empty-state" style="padding:36px 14px;">장바구니에 담긴 작품이 없습니다.<br /><b>취향보드</b>의 유니버스나 챌린지에서 마음에 드는 작품을 담아보세요!</div>`;
+      return;
+    }
+
+    const catEmojiMap = { movie: '🎬', drama: '📺', game: '🎮', book: '📚' };
+    const catNameMap = { movie: '영화', drama: '드라마', game: '게임', book: '책' };
+
+    listEl.innerHTML = filtered.map(r => {
+      const [c1, c2] = getPalette(r);
+      const checked = state.wishlistSelected.has(r.id);
+      const catEmoji = catEmojiMap[r.category] || '🎬';
+      const catName = catNameMap[r.category] || '작품';
+      const extScore = getWishlistExternalScore(r);
+      const srcTag = getWishlistSourceTag(r);
+
+      const metaParts = [`${catEmoji} ${catName}`];
+      if (r.venue) metaParts.push(escapeHtml(r.venue));
+      if (extScore) metaParts.push(extScore);
+
+      return `
+        <div class="wish-item ${checked ? 'selected' : ''}">
+          <input type="checkbox" class="wish-item-cb" data-wish-sel-id="${r.id}" ${checked ? 'checked' : ''} />
+          <div class="wish-thumb" style="background:linear-gradient(150deg, ${c1}, ${c2});">${catEmoji}</div>
+          <div class="wish-info">
+            <div class="wish-title">${escapeHtml(r.title)}</div>
+            <div class="wish-meta">
+              <span>${metaParts.join(' · ')}</span>
+              ${srcTag ? `<span class="wish-source-tag">🏷️ ${srcTag}</span>` : ''}
+            </div>
+          </div>
+          <div class="wish-actions">
+            <button type="button" class="wish-start-btn" data-wish-start-id="${r.id}">▶ 바로 시작</button>
+            <button type="button" class="wish-remove-btn" data-wish-del-id="${r.id}" aria-label="삭제">✕</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderAll() {
+    updateWishlistBadge();
+    document.getElementById('viewHome').classList.toggle('hidden', state.tab !== 'home');
+    document.getElementById('viewStats').classList.toggle('hidden', state.tab !== 'stats');
+    document.getElementById('viewTaste').classList.toggle('hidden', state.tab !== 'taste');
+    document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.tab === state.tab));
+
+    if (state.tab === 'home') renderHome();
+    if (state.tab === 'stats') renderStats();
+    if (state.tab === 'taste') renderTasteBoard();
+  }
+
+  /* ===== EVENT LISTENERS ===== */
+  function bindEvents() {
+    document.getElementById('themeToggleBtn').addEventListener('click', () => {
+      applyTheme(!document.body.classList.contains('dark'));
+    });
+    document.getElementById('openAddBtn').addEventListener('click', () => openRecordModal(null));
+    document.getElementById('openWishlistBtn').addEventListener('click', () => {
+      state.wishlistCat = 'all';
+      renderWishlistModal();
+      openModal('wishlistModal');
+    });
+    document.getElementById('wishSelectAllCb').addEventListener('change', e => {
+      const allWish = getWishlistItems();
+      const filtered = state.wishlistCat === 'all'
+        ? allWish
+        : allWish.filter(r => r.category === state.wishlistCat);
+      if (e.target.checked) {
+        filtered.forEach(r => state.wishlistSelected.add(r.id));
+      } else {
+        filtered.forEach(r => state.wishlistSelected.delete(r.id));
+      }
+      renderWishlistModal();
+    });
+    document.getElementById('wishDeleteSelBtn').addEventListener('click', () => {
+      if (!state.wishlistSelected.size) {
+        showToast('삭제할 작품을 먼저 선택해 주세요.');
+        return;
+      }
+      const cnt = state.wishlistSelected.size;
+      state.records = state.records.filter(r => !(r.status === 'wish' && state.wishlistSelected.has(r.id)));
+      state.wishlistSelected.clear();
+      saveRecords();
+      renderWishlistModal();
+      if (state.tab === 'taste') renderTasteBoard();
+      showToast(`장바구니에서 ${cnt}개 작품을 비웠습니다.`);
+    });
+    document.getElementById('wishCatRow').addEventListener('click', e => {
+      const btn = e.target.closest('[data-wish-cat]');
+      if (!btn) return;
+      state.wishlistCat = btn.dataset.wishCat;
+      renderWishlistModal();
+    });
+    document.getElementById('wishlistList').addEventListener('change', e => {
+      const cb = e.target.closest('[data-wish-sel-id]');
+      if (!cb) return;
+      const id = cb.dataset.wishSelId;
+      if (cb.checked) state.wishlistSelected.add(id);
+      else state.wishlistSelected.delete(id);
+      renderWishlistModal();
+    });
+    document.getElementById('wishlistList').addEventListener('click', e => {
+      const startBtn = e.target.closest('[data-wish-start-id]');
+      if (startBtn) {
+        startWishlistRecords([startBtn.dataset.wishStartId]);
+        return;
+      }
+      const delBtn = e.target.closest('[data-wish-del-id]');
+      if (delBtn) {
+        const id = delBtn.dataset.wishDelId;
+        state.records = state.records.filter(r => r.id !== id);
+        state.wishlistSelected.delete(id);
+        saveRecords();
+        renderWishlistModal();
+        if (state.tab === 'taste') renderTasteBoard();
+        showToast('위시리스트에서 삭제했습니다.');
+      }
+    });
+    document.getElementById('wishStartSelBtn').addEventListener('click', () => {
+      if (!state.wishlistSelected.size) {
+        showToast('감상을 시작할 작품을 체크해 주세요.');
+        return;
+      }
+      startWishlistRecords(Array.from(state.wishlistSelected));
+    });
+    document.getElementById('openSettingsBtn').addEventListener('click', () => {
+      state.settingsSelected.clear();
+      state.deleteConfirmId = null;
+      const keyInput = document.getElementById('geminiApiKeyInput');
+      if (keyInput) keyInput.value = getGeminiApiKey();
+      updateAiEngineBadge();
+      renderSettings();
+      openModal('settingsModal');
+    });
+
+    document.querySelectorAll('.nav-item').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.tab = btn.dataset.tab;
+        renderAll();
+      });
+    });
+
+    document.getElementById('catRow').addEventListener('click', e => {
+      const btn = e.target.closest('[data-cat]');
+      if (!btn) return;
+      state.category = btn.dataset.cat;
+      renderHome();
+    });
+    document.getElementById('statusBar').addEventListener('click', e => {
+      const btn = e.target.closest('[data-st]');
+      if (!btn) return;
+      state.status = btn.dataset.st;
+      renderHome();
+    });
+    document.getElementById('searchInput').addEventListener('input', e => {
+      state.search = e.target.value;
+      renderHome();
+    });
+    document.getElementById('openFilterBtn').addEventListener('click', openFilterModal);
+
+    document.getElementById('cardGrid').addEventListener('click', e => {
+      const actionBtn = e.target.closest('[data-action]');
+      if (actionBtn) {
+        e.stopPropagation();
+        const act = actionBtn.dataset.action;
+        const id = actionBtn.dataset.id;
+        const rec = state.records.find(r => r.id === id);
+        if (!rec) return;
+
+        if (act === 'cycleStatus') {
+          const order = ['in_progress', 'done', 'drop'];
+          const prev = rec.status;
+          const idx = order.indexOf(prev);
+          const next = order[(idx + 1) % order.length];
+          rec.status = next;
+          if (next === 'in_progress' && prev !== 'in_progress') {
+            if (rec.category === 'drama') rec.progress = 1;
+            if (rec.category === 'book') rec.progress = 0;
+          }
+          saveRecords();
+          if (next === 'done') evaluateStampbookChallenges(true);
+          renderHome();
+          showToast(`상태 변경: ${getStatusLabel(rec)}`);
+        } else if (act === 'start') {
+          rec.status = 'in_progress';
+          if (rec.category === 'drama') rec.progress = 1;
+          if (rec.category === 'book') rec.progress = 0;
+          saveRecords();
+          renderHome();
+          showToast(`'${rec.title}' 시작!`);
+        } else if (act === 'incDrama') {
+          const total = Math.max(1, Number(rec.total) || 10);
+          rec.progress = Math.min(total, (Number(rec.progress) || 0) + 1);
+          if (rec.progress >= total) {
+            rec.status = 'done';
+            showToast(`🎉 '${rec.title}' 완주 완료!`);
+            evaluateStampbookChallenges(true);
+          } else {
+            showToast(`${rec.progress}/${total}화 시청 완료`);
+          }
+          saveRecords();
+          renderHome();
+        } else if (act === 'editBookPage') {
+          state.pageId = rec.id;
+          document.getElementById('pageModalTitle').textContent = rec.title;
+          document.getElementById('pCurrent').value = rec.progress || 0;
+          document.getElementById('pTotal').value = rec.total || 300;
+          openModal('pageModal');
+        } else if (act === 'perk') {
+          rec.perk = !rec.perk;
+          saveRecords();
+          renderHome();
+          showToast(rec.perk ? '🖼️ 특전 보유로 표시됨' : '특전 보유 해제');
+        } else if (act === 'ost') {
+          playOst(rec.id);
+        } else if (act === 'openMemo') {
+          state.memoId = rec.id;
+          document.getElementById('memoModalTitle').textContent = rec.title;
+          document.getElementById('memoModalSub').textContent = `${rec.creator || ''} · ${rec.venue || ''}`;
+          document.getElementById('memoReviewPreview').textContent = rec.review || '등록된 한 줄 평이 없습니다.';
+          document.getElementById('memoTextarea').value = rec.memo || '';
+          openModal('memoModal');
+        }
+        return;
+      }
+
+      const scene = e.target.closest('[data-flip-id]');
+      if (scene) {
+        const id = scene.dataset.flipId;
+        if (state.flippedIds.has(id)) state.flippedIds.delete(id);
+        else state.flippedIds.add(id);
+        scene.querySelector('.flip-card').classList.toggle('flipped', state.flippedIds.has(id));
+      }
+    });
+
+    document.getElementById('memoSaveBtn').addEventListener('click', () => {
+      const rec = state.records.find(r => r.id === state.memoId);
+      if (rec) {
+        rec.memo = document.getElementById('memoTextarea').value.trim();
+        saveRecords();
+        showToast('상세 메모가 저장되었습니다.');
+      }
+      closeModal('memoModal');
+    });
+    document.getElementById('memoEditFullBtn').addEventListener('click', () => {
+      const id = state.memoId;
+      closeModal('memoModal');
+      openRecordModal(id);
+    });
+
+    document.getElementById('savePageBtn').addEventListener('click', () => {
+      const rec = state.records.find(r => r.id === state.pageId);
+      if (rec) {
+        const total = Math.max(1, Number(document.getElementById('pTotal').value) || 300);
+        const cur = Math.max(0, Math.min(total, Number(document.getElementById('pCurrent').value) || 0));
+        rec.total = total;
+        rec.progress = cur;
+        if (cur >= total) {
+          rec.status = 'done';
+          showToast(`🎉 '${rec.title}' 완독 완료!`);
+          evaluateStampbookChallenges(true);
+        } else {
+          showToast(`${cur}/${total}p 업데이트 완료`);
+        }
+        saveRecords();
+        renderHome();
+      }
+      closeModal('pageModal');
+    });
+
+    document.getElementById('formCatPills').addEventListener('click', e => {
+      const btn = e.target.closest('[data-fcat]');
+      if (!btn) return;
+      state.form.category = btn.dataset.fcat;
+      renderFormUI();
+    });
+    document.getElementById('fVenuePills').addEventListener('click', e => {
+      const btn = e.target.closest('[data-fvenue]');
+      if (!btn) return;
+      state.form.venue = btn.dataset.fvenue;
+      renderFormUI();
+    });
+    document.getElementById('fSentimentPills').addEventListener('click', e => {
+      const btn = e.target.closest('[data-fsent]');
+      if (!btn) return;
+      state.form.sentiment = state.form.sentiment === btn.dataset.fsent ? '' : btn.dataset.fsent;
+      renderFormUI();
+    });
+    document.getElementById('fExtraPills').addEventListener('click', e => {
+      const btn = e.target.closest('[data-fextra]');
+      if (!btn) return;
+      const k = btn.dataset.fextra;
+      state.form[k] = !state.form[k];
+      renderFormUI();
+    });
+    ['fMyRating', 'fRt', 'fMeta', 'fMetaGame', 'fAladin'].forEach(id => {
+      document.getElementById(id).addEventListener('input', updateLiveScore);
+    });
+    document.getElementById('fQuote').addEventListener('input', e => {
+      document.getElementById('fQuoteCounter').textContent = `${e.target.value.length}/34`;
+    });
+    document.getElementById('aladinLookupBtn').addEventListener('click', () => {
+      const title = document.getElementById('fTitle').value.trim();
+      const presets = { '프로젝트 헤일메리': 9.6, '마션': 9.4, '삼체': 9.2, '소년이 온다': 9.8 };
+      const score = presets[title] || Number((8.6 + Math.random() * 1.1).toFixed(1));
+      document.getElementById('fAladin').value = score;
+      updateLiveScore();
+      showToast(`📘 알라딘 평점 ${score} 자동 입력됨`);
+    });
+    document.getElementById('ostYtSearchBtn').addEventListener('click', () => {
+      const q = `${document.getElementById('fTitle').value.trim()} OST`;
+      window.open(`https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`, '_blank', 'noopener');
+    });
+    document.getElementById('saveRecordBtn').addEventListener('click', saveRecordFromForm);
+
+    document.getElementById('filterModal').addEventListener('click', e => {
+      const c = e.target.closest('[data-flt-cat]');
+      if (c) { state.tempFilter.category = c.dataset.fltCat; renderFilterModal(); return; }
+      const s = e.target.closest('[data-flt-sort]');
+      if (s) { state.tempFilter.sort = s.dataset.fltSort; renderFilterModal(); return; }
+      const y = e.target.closest('[data-flt-year]');
+      if (y) { state.tempFilter.year = y.dataset.fltYear; renderFilterModal(); return; }
+      const se = e.target.closest('[data-flt-sent]');
+      if (se) { state.tempFilter.sentiment = se.dataset.fltSent; renderFilterModal(); return; }
+      const ex = e.target.closest('[data-flt-extra]');
+      if (ex) {
+        const k = ex.dataset.fltExtra;
+        state.tempFilter.extra[k] = !state.tempFilter.extra[k];
+        renderFilterModal();
+      }
+    });
+    document.getElementById('resetFilterBtn').addEventListener('click', () => {
+      state.tempFilter = {
+        category: 'all', sort: 'latest', year: 'all', sentiment: 'all',
+        extra: { ost: false, filmAdapt: false, series: false, perk: false }
+      };
+      renderFilterModal();
+    });
+    document.getElementById('applyFilterBtn').addEventListener('click', () => {
+      state.category = state.tempFilter.category;
+      state.sort = state.tempFilter.sort;
+      state.year = state.tempFilter.year;
+      state.sentiment = state.tempFilter.sentiment;
+      state.extraFilters = { ...state.tempFilter.extra };
+      closeModal('filterModal');
+      renderHome();
+    });
+
+    document.getElementById('miniPlayerMeta').addEventListener('click', () => {
+      state.ostExpanded = true;
+      renderOstPlayer();
+    });
+    document.getElementById('miniToggleBtn').addEventListener('click', () => {
+      state.ostIsPlaying = !state.ostIsPlaying;
+      renderOstPlayer();
+      renderHome();
+    });
+    document.getElementById('miniCloseBtn').addEventListener('click', () => {
+      state.ostActiveId = null;
+      state.ostIsPlaying = false;
+      state.ostExpanded = false;
+      renderOstPlayer();
+      renderHome();
+    });
+    document.getElementById('ostMinimizeBtn').addEventListener('click', () => {
+      state.ostExpanded = false;
+      renderOstPlayer();
+    });
+    document.getElementById('ostModalCloseBtn').addEventListener('click', () => {
+      state.ostExpanded = false;
+      renderOstPlayer();
+    });
+    document.getElementById('ostOpenYtBtn').addEventListener('click', () => {
+      const rec = state.records.find(r => r.id === state.ostActiveId);
+      if (!rec) return;
+      const url = rec.ostUrl || `https://www.youtube.com/results?search_query=${encodeURIComponent(rec.title + ' OST')}`;
+      window.open(url, '_blank', 'noopener');
+    });
+
+    // Stats Subtabs & Interactions
+    document.querySelectorAll('.subtab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.statsSubtab = btn.dataset.subtab;
+        renderStats();
+      });
+    });
+    document.getElementById('statsContent').addEventListener('click', e => {
+      const periodPill = e.target.closest('[data-period]');
+      if (periodPill) {
+        state.statsPeriod = periodPill.dataset.period;
+        renderStats();
+        return;
+      }
+      const trophyBtn = e.target.closest('[data-trophy-cert]');
+      if (trophyBtn) {
+        const ch = evaluateStampbookChallenges(false).find(item => item.id === trophyBtn.dataset.trophyCert);
+        const serial = Number(trophyBtn.dataset.trophySerial) || 1;
+        if (ch) openCertModal(ch, serial);
+        return;
+      }
+      const creatorCard = e.target.closest('[data-creator]');
+      if (creatorCard) {
+        openCreatorDossier(creatorCard.dataset.creator);
+      }
+    });
+
+    // Taste Board Subtabs & Stampbook Interactions
+    document.querySelectorAll('[data-taste-subtab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.tasteSubtab = btn.dataset.tasteSubtab;
+        renderTasteBoard();
+      });
+    });
+    document.getElementById('stampSummaryRow').addEventListener('click', e => {
+      if (e.target.closest('#goTrophyTabBtn')) {
+        state.tab = 'stats';
+        state.statsSubtab = 'trophies';
+        renderAll();
+      }
+    });
+    document.getElementById('stampbookList').addEventListener('click', e => {
+      const hiddenLocked = e.target.closest('[data-hidden-locked]');
+      if (hiddenLocked) {
+        showToast('관람완료시 해금됩니다');
+        return;
+      }
+
+      const unwishSlot = e.target.closest('[data-stamp-unwish-title]');
+      if (unwishSlot) {
+        const title = unwishSlot.dataset.stampUnwishTitle;
+        const key = normalizeTitleKey(title);
+        const beforeLen = state.records.length;
+        state.records = state.records.filter(r => !(r.status === 'wish' && normalizeTitleKey(r.title) === key));
+        if (state.records.length !== beforeLen) {
+          saveRecords();
+          renderTasteBoard();
+          showToast('위시리스트에서 취소되었습니다');
+        }
+        return;
+      }
+
+      const wishSlot = e.target.closest('[data-stamp-wish-title]');
+      if (!wishSlot) return;
+      const title = wishSlot.dataset.stampWishTitle;
+      const rawCat = wishSlot.dataset.stampWishCat;
+      const existing = state.records.find(r => normalizeTitleKey(r.title) === normalizeTitleKey(title));
+      if (existing) return;
+
+      const catMap = { '영화': 'movie', '드라마': 'drama', '게임': 'game', '책': 'book' };
+      const cat = catMap[rawCat] || 'movie';
+      const today = new Date().toISOString().slice(0, 10);
+      const newRec = {
+        id: 'r_' + Date.now(),
+        category: cat,
+        status: 'wish',
+        title,
+        creator: '',
+        date: today,
+        venue: cat === 'game' ? 'Steam' : (cat === 'book' ? '종이책' : 'CGV'),
+        myRating: 0,
+        rt: null,
+        meta: null,
+        aladin: null,
+        sentiment: '',
+        ost: false,
+        series: true,
+        perk: false,
+        filmAdapt: false,
+        ostTitle: '',
+        ostUrl: '',
+        review: '스탬프북에서 담은 예정 작품',
+        quote: '',
+        memo: '',
+        progress: 0,
+        total: cat === 'drama' ? 10 : (cat === 'book' ? 300 : 0)
+      };
+      newRec.theme = classifyTheme(newRec);
+      state.records.unshift(newRec);
+      saveRecords();
+      updateWishlistBadge();
+      renderTasteBoard();
+      showToast('🛒 위시리스트 장바구니에 담겼습니다!');
+    });
+    document.getElementById('ticketFlipScene').addEventListener('click', () => {
+      setTicketFlipped(!state.ticketFlipped);
+    });
+
+    document.getElementById('themeGrid').addEventListener('click', e => {
+      const pinBtn = e.target.closest('[data-pin-theme-id]');
+      if (pinBtn) {
+        e.stopPropagation();
+        togglePinTheme(pinBtn.dataset.pinThemeId);
+        return;
+      }
+      const card = e.target.closest('[data-theme-id]');
+      if (card) openRecModal(card.dataset.themeId);
+    });
+    document.getElementById('recModalPinBtn').addEventListener('click', () => {
+      if (state.activeThemeDetail) togglePinTheme(state.activeThemeDetail.id);
+    });
+    document.querySelectorAll('[data-theme-modal-tab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.themeModalTab = btn.dataset.themeModalTab;
+        renderThemeDetailModal();
+      });
+    });
+    document.getElementById('recModalBody').addEventListener('click', e => {
+      const btn = e.target.closest('[data-rec-idx]');
+      if (!btn || btn.disabled || !state.activeThemeDetail) return;
+      const recs = enforceOnePerCategory(state.activeThemeDetail.recommendations);
+      const item = recs[Number(btn.dataset.recIdx)];
+      if (!item) return;
+      const newRec = {
+        id: 'r_' + Date.now(),
+        category: item.cat,
+        status: 'wish',
+        title: item.title,
+        creator: item.creator,
+        date: '2026-12-31',
+        venue: item.ott,
+        myRating: 0,
+        rt: item.rt ?? null,
+        meta: item.meta ?? null,
+        aladin: item.aladin ?? null,
+        sentiment: '',
+        ost: false,
+        series: false,
+        perk: false,
+        filmAdapt: false,
+        ostTitle: '',
+        ostUrl: '',
+        review: item.review,
+        quote: '',
+        memo: 'AI 취향보드 추천으로 위시리스트에 추가됨.',
+        progress: 0,
+        total: item.cat === 'drama' ? 10 : (item.cat === 'book' ? 350 : 0)
+      };
+      newRec.theme = classifyTheme(newRec);
+      state.records.unshift(newRec);
+      saveRecords();
+      btn.textContent = '담김 ✓';
+      btn.classList.add('added');
+      btn.disabled = true;
+      updateWishlistBadge();
+      renderThemeDetailModal();
+      if (state.tab === 'taste') renderTasteBoard();
+      showToast('🛒 위시리스트 장바구니에 담겼습니다!');
+    });
+
+    document.getElementById('saveGeminiKeyBtn').addEventListener('click', () => {
+      const val = document.getElementById('geminiApiKeyInput').value.trim();
+      try {
+        if (val) localStorage.setItem(GEMINI_KEY_STORAGE, val);
+        else localStorage.removeItem(GEMINI_KEY_STORAGE);
+      } catch (e) {}
+      updateAiEngineBadge();
+      showToast(val ? '🤖 Gemini API 키가 저장되었습니다.' : 'Gemini API 키가 해제되었습니다.');
+      if (val) {
+        const today = getLocalTodayKey();
+        const savedDaily = loadDailyThemesState();
+        if (!savedDaily || savedDaily.geminiDate !== today) {
+          runDailyGeminiRefresh(today);
+        }
+      }
+    });
+
+    // Settings Modal
+    document.getElementById('settingsSearch').addEventListener('input', renderSettings);
+    document.getElementById('settingsCatFilter').addEventListener('change', renderSettings);
+    document.getElementById('settingsList').addEventListener('change', e => {
+      const cb = e.target.closest('[data-sel-id]');
+      if (!cb) return;
+      if (cb.checked) state.settingsSelected.add(cb.dataset.selId);
+      else state.settingsSelected.delete(cb.dataset.selId);
+      document.getElementById('deleteSelectedBtn').textContent = `선택 삭제 (${state.settingsSelected.size})`;
+    });
+    document.getElementById('settingsList').addEventListener('click', e => {
+      const del = e.target.closest('[data-del-id]');
+      if (!del) return;
+      const id = del.dataset.delId;
+      if (state.deleteConfirmId === id) {
+        state.records = state.records.filter(r => r.id !== id);
+        state.settingsSelected.delete(id);
+        state.deleteConfirmId = null;
+        saveRecords();
+        renderSettings();
+        renderAll();
+        showToast('콘텐츠가 삭제되었습니다.');
+      } else {
+        state.deleteConfirmId = id;
+        renderSettings();
+      }
+    });
+    document.getElementById('deleteSelectedBtn').addEventListener('click', () => {
+      if (!state.settingsSelected.size) { showToast('삭제할 항목을 선택해 주세요.'); return; }
+      state.records = state.records.filter(r => !state.settingsSelected.has(r.id));
+      const cnt = state.settingsSelected.size;
+      state.settingsSelected.clear();
+      saveRecords();
+      renderSettings();
+      renderAll();
+      showToast(`${cnt}개 콘텐츠가 삭제되었습니다.`);
+    });
+    document.getElementById('restoreSampleBtn').addEventListener('click', () => {
+      state.records = SAMPLE_RECORDS.map(r => ({ ...r, theme: classifyTheme(r) }));
+      state.settingsSelected.clear();
+      saveRecords();
+      renderSettings();
+      renderAll();
+      showToast('샘플 데이터가 복원되었습니다.');
+    });
+
+    // Generic Modal Close
+    document.querySelectorAll('[data-close]').forEach(btn => {
+      btn.addEventListener('click', () => closeModal(btn.dataset.close));
+    });
+    document.querySelectorAll('.modal-backdrop, .ticket-modal-backdrop').forEach(bg => {
+      bg.addEventListener('click', e => {
+        if (e.target === bg) {
+          if (bg.id === 'ostModal') {
+            state.ostExpanded = false;
+            renderOstPlayer();
+          } else {
+            bg.classList.add('hidden');
+          }
+        }
+      });
+    });
+  }
+
+  /* ===== INIT ===== */
+  window.addEventListener('DOMContentLoaded', () => {
+    applyTheme(localStorage.getItem(THEME_KEY) === 'dark');
+    loadRecords();
+    loadAiThemes();
+    updateAiEngineBadge();
+    evaluateStampbookChallenges(false);
+    loadExternalChallengeCatalog();
+    bindEvents();
+    renderAll();
+  });
+})();
+// cache-sync v7
+// build-v10
