@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>취미 아카이브</title>
-  <link rel="stylesheet" href="./style.css?v=11" />
+  <link rel="stylesheet" href="./style.css?v=12" />
 </head>
 <body>
   <div class="app-shell">
@@ -27,7 +27,6 @@
             <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
           </svg>
         </button>
-        <button type="button" id="themeToggleBtn" class="icon-btn" aria-label="테마 전환"></button>
         <button type="button" id="openWishlistBtn" class="icon-btn cart-icon-btn" aria-label="위시리스트 장바구니">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="9" cy="21" r="1"></circle>
@@ -71,7 +70,7 @@
         <div class="subtab-bar">
           <button type="button" class="subtab-btn active" data-subtab="awards">🏆 시상식 · 월별</button>
           <button type="button" class="subtab-btn" data-subtab="creators">🎬 크리에이터</button>
-          <button type="button" class="subtab-btn" data-subtab="trophies">🏆 트로피</button>
+          <button type="button" class="subtab-btn" data-subtab="trophies">🎟️ 수집품</button>
         </div>
         <div id="statsContent"></div>
       </section>
@@ -405,6 +404,40 @@
         <button type="button" class="sheet-close" data-close="settingsModal">✕</button>
       </div>
       <div class="sheet-body">
+        <!-- 화면 & 기기 최적화 설정 -->
+        <div class="display-settings-card">
+          <div class="display-settings-head">
+            <span style="font-size:12.5px;font-weight:800;color:var(--text-main);">🖥️ 화면 · 기기 맞춤 설정</span>
+            <button type="button" id="resetDisplaySettingsBtn" class="reset-display-btn">설정 초기화</button>
+          </div>
+
+          <div class="display-setting-row">
+            <span class="display-setting-lbl">화면 테마</span>
+            <div class="seg-control" id="themeModeSeg">
+              <button type="button" class="seg-btn active" data-theme-opt="light">☀️ 라이트</button>
+              <button type="button" class="seg-btn" data-theme-opt="dark">🌙 야간모드</button>
+            </div>
+          </div>
+
+          <div class="display-setting-row">
+            <span class="display-setting-lbl">기기 레이아웃</span>
+            <div class="seg-control" id="deviceModeSeg">
+              <button type="button" class="seg-btn active" data-device-opt="auto">자동</button>
+              <button type="button" class="seg-btn" data-device-opt="phone">📱 휴대폰</button>
+              <button type="button" class="seg-btn" data-device-opt="tablet">📟 아이패드</button>
+              <button type="button" class="seg-btn" data-device-opt="desktop">💻 컴퓨터</button>
+            </div>
+          </div>
+
+          <div class="display-setting-row" style="flex-direction:column;align-items:stretch;gap:6px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span class="display-setting-lbl">화면 비율 리사이징</span>
+              <span id="uiScaleValText" style="font-size:12px;font-weight:800;color:var(--accent);">100%</span>
+            </div>
+            <input type="range" id="uiScaleSlider" class="range-slider" min="85" max="125" step="5" value="100" />
+          </div>
+        </div>
+
         <div style="background:var(--accent-soft);border:1px solid rgba(79,70,229,0.22);border-radius:14px;padding:12px 13px;display:flex;flex-direction:column;gap:8px;">
           <div style="display:flex;justify-content:space-between;align-items:center;">
             <span style="font-size:12.5px;font-weight:800;color:var(--accent-text);">🤖 Gemini AI 연동 (취향 테마 분석)</span>
@@ -511,10 +544,9 @@
       </div>
     </div>
 
-    <div class="ticket-variant-bar" role="group" aria-label="티켓 일러스트 선택">
-      <span class="ticket-variant-label">일러스트</span>
-      <button type="button" class="ticket-variant-btn active" data-ticket-variant="1">Art 1</button>
-      <button type="button" class="ticket-variant-btn" data-ticket-variant="2">Art 2</button>
+    <div class="ticket-variant-bar" role="group" aria-label="티켓 버전 선택">
+      <button type="button" class="ticket-variant-btn active" data-ticket-variant="1">버전 1</button>
+      <button type="button" class="ticket-variant-btn" data-ticket-variant="2">버전 2</button>
     </div>
 
     <div class="ticket-modal-actions">
@@ -550,6 +582,6 @@
   <!-- TOAST -->
   <div id="toast" class="toast"></div>
 
-  <script src="./app.js?v=16"></script>
+  <script src="./app.js?v=17"></script>
 </body>
 </html>
