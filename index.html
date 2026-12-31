@@ -3,8 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>취미 아카이브</title>
-  <link rel="stylesheet" href="./style.css?v=12" />
+  <title>나의 아카이브</title>
+  <meta name="application-name" content="나의 아카이브" />
+  <meta name="apple-mobile-web-app-title" content="나의 아카이브" />
+  <meta name="theme-color" content="#FACC15" />
+  <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAYAAABS3GwHAAADa0lEQVR42u3d0VnjSBCFUXV9whlAIjj/CCARnAE8mCdewbaE3d33nAR2Vl2/qsXMzralU59vz+eFaRyOp9bjr6sZdpKjaIae5BiaoSc5hmbwSQ6hGXySQ2gGn+QQyvAziv+YrTL8JEfQDD7JV6Iy/CRvgzL8JEdQhp/kCMrwkxxBGX6SIyjDT3IEZfhJjqAMP8kRlEdFstqrJBhxC5ThJzmCMvwkR+AbAN8A3v6kbgEbABvA25/ULWADYAN4+5O6BWwAbACID8D1h8RrkA2ADQDRAbj+kHoNsgGwAUAAIADI0nwAYwOAAEAAIAAQAAgABAACAAHAZNYRf9FPrx9OrlNf7y8CMPi5fs5olBDK8JN8XuVhknxu5SGSfH7l4ZF8jn4MSrRuA/D2twVsABAACAAEAAIAAYAAQAAgABAACAAEAAIAAcCgAYz2twsw5nnaANgA3hqknmN5eCSfX3mIJJ9beZgkn9c64kP1H8wb/MgAbANir0AgABAACAAEAAKADdaZ/+X8fsF+Zv3R82rwueaZzhbCavBJDqEMP8nPuxwGyc+9HALJz9+PQYk2dADe/s7BBoDEALz9nYcNAAIAAYAAQAAgABAACAB+s3oE+3jEn4/3m4E2QOzwP/KfKwC6GUIRCCB++EQggPihE4EAQAAgABAACODf9PabUH5TTACxQ2f4BRA7fIZfALERGP7t/GE4w2gDgABAACAAEAAIAAQAAgABgABAACAAEAAIAAQAAgABgABAACAAEAAIAAQAAgABbOH/iOI8bABIDsAWcA42ACQHYAt4/vEbQASee/wVSASe9y3WGQ/F39Vv8CMDEILBF4BrEYnfACAAEAAIAC4L4HA8NY+BRIfjqdkAuAKBAEAAEBiAD2ESP4BtAGwAjwABuAYReP2xAbABPAIE4BpE4PXHBsAG+KsQmPXtbwNgA1xaCsz29rcBsAGuLQZmefv/uQFEwMzDf9EVSATMOvy+AfANsFdJMNrb/6oNIAJmG/6rr0AiYKbhv+kbQATMMvw3fwSLgBmG/+YARMAMw78pABEw+vBvDkAEjDz8y7Isuw7v59vz2bEwwuDvtgFsA0Yd/t0DEAEjDf/uVyBXIkYZ/LsEIAR6v03c9boiBHq7Rj/svi4Gevh27OKDVQyG/lG6/YmNKAz7PXwDNjNPnNCBtyMAAAAASUVORK5CYII=" />
+  <link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAYAAABS3GwHAAADa0lEQVR42u3d0VnjSBCFUXV9whlAIjj/CCARnAE8mCdewbaE3d33nAR2Vl2/qsXMzralU59vz+eFaRyOp9bjr6sZdpKjaIae5BiaoSc5hmbwSQ6hGXySQ2gGn+QQyvAziv+YrTL8JEfQDD7JV6Iy/CRvgzL8JEdQhp/kCMrwkxxBGX6SIyjDT3IEZfhJjqAMP8kRlEdFstqrJBhxC5ThJzmCMvwkR+AbAN8A3v6kbgEbABvA25/ULWADYAN4+5O6BWwAbACID8D1h8RrkA2ADQDRAbj+kHoNsgGwAUAAIADI0nwAYwOAAEAAIAAQAAgABAACAAHAZNYRf9FPrx9OrlNf7y8CMPi5fs5olBDK8JN8XuVhknxu5SGSfH7l4ZF8jn4MSrRuA/D2twVsABAACAAEAAIAAYAAQAAgABAACAAEAAIAAcCgAYz2twsw5nnaANgA3hqknmN5eCSfX3mIJJ9beZgkn9c64kP1H8wb/MgAbANir0AgABAACAAEAAKADdaZ/+X8fsF+Zv3R82rwueaZzhbCavBJDqEMP8nPuxwGyc+9HALJz9+PQYk2dADe/s7BBoDEALz9nYcNAAIAAYAAQAAgABAACAB+s3oE+3jEn4/3m4E2QOzwP/KfKwC6GUIRCCB++EQggPihE4EAQAAgABAACODf9PabUH5TTACxQ2f4BRA7fIZfALERGP7t/GE4w2gDgABAACAAEAAIAAQAAgABgABAACAAEAAIAAQAAgABgABAACAAEAAIAAQAAgABbOH/iOI8bABIDsAWcA42ACQHYAt4/vEbQASee/wVSASe9y3WGQ/F39Vv8CMDEILBF4BrEYnfACAAEAAIAC4L4HA8NY+BRIfjqdkAuAKBAEAAEBiAD2ESP4BtAGwAjwABuAYReP2xAbABPAIE4BpE4PXHBsAG+KsQmPXtbwNgA1xaCsz29rcBsAGuLQZmefv/uQFEwMzDf9EVSATMOvy+AfANsFdJMNrb/6oNIAJmG/6rr0AiYKbhv+kbQATMMvw3fwSLgBmG/+YARMAMw78pABEw+vBvDkAEjDz8y7Isuw7v59vz2bEwwuDvtgFsA0Yd/t0DEAEjDf/uVyBXIkYZ/LsEIAR6v03c9boiBHq7Rj/svi4Gevh27OKDVQyG/lG6/YmNKAz7PXwDNjNPnNCBtyMAAAAASUVORK5CYII=" />
+  <link rel="stylesheet" href="./style.css?v=13" />
 </head>
 <body>
   <div class="app-shell">
@@ -12,13 +17,15 @@
     <header class="top-header">
       <div class="brand">
         <div class="brand-icon" aria-hidden="true">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="4" width="18" height="4" rx="1"></rect>
-            <path d="M5 8v11a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8"></path>
-            <line x1="10" y1="13" x2="14" y2="13"></line>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <rect x="3" y="4.5" width="18" height="4.2" rx="1.4" fill="#FFFFFF"></rect>
+            <path d="M4.6 10.1H19.4V17.6C19.4 18.8 18.4 19.8 17.2 19.8H6.8C5.6 19.8 4.6 18.8 4.6 17.6V10.1Z" fill="#FFFFFF"></path>
+            <rect x="9.4" y="12.6" width="5.2" height="1.9" rx="0.95" fill="#FACC15"></rect>
           </svg>
         </div>
-        <span class="brand-title">취미 아카이브</span>
+        <span class="brand-title">나의 아카이브</span>
+        <div id="headerTierBadges" class="header-tier-badges"></div>
+        <div id="tierPopover" class="tier-popover hidden" role="status" aria-live="polite"></div>
       </div>
       <div class="header-actions">
         <button type="button" id="openSettingsBtn" class="icon-btn" aria-label="설정">
@@ -582,6 +589,6 @@
   <!-- TOAST -->
   <div id="toast" class="toast"></div>
 
-  <script src="./app.js?v=17"></script>
+  <script src="./app.js?v=18"></script>
 </body>
 </html>
