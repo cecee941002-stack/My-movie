@@ -1014,8 +1014,8 @@
     });
 
     const rawList = [
-      ...state.challengeCatalog.official.map((c, idx) => ({ ...c, isHidden: false, catalogNo: idx + 1 })),
-      ...state.challengeCatalog.hidden.slice(0, 30).map((c, idx) => ({ ...c, isHidden: true, catalogNo: idx + 1 }))
+      ...state.challengeCatalog.official.slice(0, 300).map((c, idx) => ({ ...c, isHidden: false, catalogNo: idx + 1 })),
+      ...state.challengeCatalog.hidden.slice(0, 50).map((c, idx) => ({ ...c, isHidden: true, catalogNo: idx + 1 }))
     ];
 
     const evaluated = rawList.map(ch => {
@@ -1406,8 +1406,7 @@
     ctx.restore();
   }
 
-  function renderTicketFront(challenge, serialNo, artImg, variant) {
-    const canvas = document.getElementById('certCanvasFront');
+  function renderTicketFrontToCanvas(canvas, challenge, serialNo, artImg, variant) {
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     const w = canvas.width;
@@ -1542,6 +1541,65 @@
     ctx.strokeStyle = 'rgba(243, 217, 139, 0.68)';
     ctx.lineWidth = 2.4;
     ctx.stroke();
+  }
+
+  function renderTicketFront(challenge, serialNo, artImg, variant) {
+    const canvas = document.getElementById('certCanvasFront');
+    if (!canvas) return;
+    renderTicketFrontToCanvas(canvas, challenge, serialNo, artImg, variant);
+  }
+
+  const miniTicketThumbCache = new Map();
+
+  function buildMiniTicketThumbDataUrl(challenge, serialNo, artImg, variant) {
+    const off = document.createElement('canvas');
+    off.width = 160;
+    off.height = 280;
+    renderTicketFrontToCanvas(off, challenge, serialNo, artImg, variant);
+    return off.toDataURL('image/png');
+  }
+
+  function hydrateMiniTicketThumbnails() {
+    const imgs = document.querySelectorAll('img[data-mini-ticket-ch]');
+    if (!imgs.length) return;
+    const artCache = getTicketArtCache();
+    const allEv = evaluateStampbookChallenges(false);
+    const chMap = new Map(allEv.map(c => [c.id, c]));
+
+    imgs.forEach(imgEl => {
+      const chId = imgEl.dataset.miniTicketCh;
+      const serialNo = Number(imgEl.dataset.miniTicketSerial) || 1;
+      const ch = chMap.get(chId);
+      if (!ch) return;
+
+      const prefVar = getSavedTicketVariant(ch.id);
+      const cachedArtUrl = artCache[getTicketArtCacheKey(ch.id, prefVar)] || (prefVar === 1 ? artCache[ch.id] : '') || '';
+      const memKey = `${ch.id}|${prefVar}|${cachedArtUrl ? cachedArtUrl.slice(0, 48) : 'fb'}`;
+
+      if (miniTicketThumbCache.has(memKey)) {
+        imgEl.src = miniTicketThumbCache.get(memKey);
+        return;
+      }
+
+      if (cachedArtUrl) {
+        const rawImg = new Image();
+        rawImg.onload = () => {
+          const thumbUrl = buildMiniTicketThumbDataUrl(ch, serialNo, rawImg, prefVar);
+          miniTicketThumbCache.set(memKey, thumbUrl);
+          imgEl.src = thumbUrl;
+        };
+        rawImg.onerror = () => {
+          const thumbUrl = buildMiniTicketThumbDataUrl(ch, serialNo, null, prefVar);
+          miniTicketThumbCache.set(memKey, thumbUrl);
+          imgEl.src = thumbUrl;
+        };
+        rawImg.src = cachedArtUrl;
+      } else {
+        const thumbUrl = buildMiniTicketThumbDataUrl(ch, serialNo, null, prefVar);
+        miniTicketThumbCache.set(memKey, thumbUrl);
+        imgEl.src = thumbUrl;
+      }
+    });
   }
 
   function renderTicketBack(challenge, serialNo) {
@@ -1850,6 +1908,9 @@
         generateTicketIllustration(challenge, serialNo, v);
       }
     }
+    if (state.tab === 'stats' && state.statsSubtab === 'trophies') {
+      hydrateMiniTicketThumbnails();
+    }
   }
 
   function setTicketFlipped(isFlipped) {
@@ -2054,45 +2115,48 @@
         `;
       }).join('');
     } else {
-      // 300-slot Ticket Collection Binder: 10 columns x 5 rows = 50 per page, 6 pages total
+      // 350-slot Ticket Collection Binder: Official 300 (1P~6P) + Hidden 50 (7P = 히든)
       const allEvaluated = evaluateStampbookChallenges(false);
-      const officialList = allEvaluated.filter(c => !c.isHidden);
-      const hiddenList = allEvaluated.filter(c => c.isHidden).slice(0, 30);
+      const officialList = allEvaluated.filter(c => !c.isHidden).slice(0, 300);
+      const hiddenList = allEvaluated.filter(c => c.isHidden).slice(0, 50);
 
-      // Build 300 fixed binder slots: 1..270 official, 271..300 hidden (HIDDEN.01 ~ HIDDEN.30)
-      const binderSlots = [];
-      for (let i = 0; i < 270; i++) {
-        binderSlots.push({
-          slotIndex: i + 1,
-          codeLabel: String(i + 1).padStart(3, '0'),
-          isHidden: false,
-          serialNo: i + 1,
-          challenge: officialList[i] || null
-        });
-      }
-      for (let h = 0; h < 30; h++) {
-        binderSlots.push({
-          slotIndex: 270 + h + 1,
-          codeLabel: `H.${String(h + 1).padStart(2, '0')}`,
-          isHidden: true,
-          serialNo: h + 1,
-          challenge: hiddenList[h] || null
-        });
-      }
+      const officialCompleted = officialList.filter(c => c.isComplete).length;
+      const hiddenCompleted = hiddenList.filter(c => c.isComplete).length;
 
-      const completedCount = allEvaluated.filter(c => c.isComplete).length;
-      const totalPages = 6;
+      const totalPages = 7; // 1P~6P: Official 300, 7P: Hidden 50
       const perPage = 50; // 10 cols x 5 rows
       const curPage = Math.min(totalPages, Math.max(1, Number(state.trophyPage) || 1));
-      const startIdx = (curPage - 1) * perPage;
-      const pageSlots = binderSlots.slice(startIdx, startIdx + perPage);
-      const artCache = getTicketArtCache();
+      const isHiddenPage = curPage === 7;
+
+      const pageSlots = [];
+      if (!isHiddenPage) {
+        const baseIdx = (curPage - 1) * perPage;
+        for (let i = 0; i < perPage; i++) {
+          const num = baseIdx + i + 1;
+          pageSlots.push({
+            codeLabel: String(num).padStart(3, '0'),
+            isHidden: false,
+            serialNo: num,
+            challenge: officialList[num - 1] || null
+          });
+        }
+      } else {
+        for (let h = 0; h < 50; h++) {
+          const num = h + 1;
+          pageSlots.push({
+            codeLabel: `H.${String(num).padStart(2, '0')}`,
+            isHidden: true,
+            serialNo: num,
+            challenge: hiddenList[h] || null
+          });
+        }
+      }
 
       const headerHtml = `
         <div class="trophy-header-bar">
           <div class="trophy-header-left">
             <span>🎟️</span>
-            <span>오리지널 티켓 컬렉션 ${completedCount} / 300</span>
+            <span>공식 ${officialCompleted}/300 · 히든 ${hiddenCompleted}/50</span>
           </div>
           <span class="trophy-header-hint">수집 티켓 터치 시 확대</span>
         </div>
@@ -2100,38 +2164,32 @@
 
       const pagerHtml = `
         <div class="ticket-binder-pager" role="tablist" aria-label="티켓 컬렉션 페이지">
-          ${Array.from({ length: totalPages }, (_, idx) => {
+          ${Array.from({ length: 6 }, (_, idx) => {
             const p = idx + 1;
-            const pStart = idx * perPage;
-            const pCollected = binderSlots
-              .slice(pStart, pStart + perPage)
-              .filter(s => s.challenge && s.challenge.isComplete).length;
-            return `<button type="button" class="binder-page-btn ${curPage === p ? 'active' : ''}" data-trophy-page="${p}">${p}P${pCollected > 0 ? ` (${pCollected})` : ''}</button>`;
+            return `<button type="button" class="binder-page-btn ${curPage === p ? 'active' : ''}" data-trophy-page="${p}">${p}P</button>`;
           }).join('')}
+          <button type="button" class="binder-page-btn hidden-tab ${isHiddenPage ? 'active' : ''}" data-trophy-page="7">히든</button>
         </div>
       `;
 
-      const rangeLabel = curPage === 6
-        ? 'NO. 251 ~ 270 · HIDDEN.01 ~ 30'
-        : `NO. ${String(startIdx + 1).padStart(3, '0')} ~ ${String(startIdx + perPage).padStart(3, '0')}`;
+      const pageTitleText = isHiddenPage
+        ? 'HIDDEN COLLECTION (10 × 5)'
+        : `PAGE ${curPage} / 6 (10 × 5)`;
+      const rangeLabel = isHiddenPage
+        ? 'HIDDEN.01 ~ HIDDEN.50'
+        : `NO. ${String((curPage - 1) * perPage + 1).padStart(3, '0')} ~ ${String(curPage * perPage).padStart(3, '0')}`;
 
       const slotsHtml = pageSlots.map(slot => {
         const ch = slot.challenge;
         if (ch && ch.isComplete) {
-          const [c1, c2] = getPalette({ category: ch.category === '게임' ? 'game' : ch.category === '책' ? 'book' : 'movie', title: ch.title });
-          const prefVar = getSavedTicketVariant(ch.id);
-          const cachedArt = artCache[getTicketArtCacheKey(ch.id, prefVar)] || artCache[ch.id] || '';
-          const artInner = cachedArt
-            ? `<img src="${cachedArt}" alt="${escapeHtml(ch.badge)}" />`
-            : `<span class="mini-ticket-emoji">${ch.emoji}</span>`;
+          const serial = ch.catalogNo || slot.serialNo;
           return `
             <button type="button"
               class="mini-ticket-slot collected ${slot.isHidden ? 'hidden-ticket' : ''}"
               data-trophy-cert="${escapeHtml(ch.id)}"
-              data-trophy-serial="${ch.catalogNo || slot.serialNo}"
+              data-trophy-serial="${serial}"
               title="[${escapeHtml(ch.badge)}] ${escapeHtml(ch.title)}">
-              <div class="mini-ticket-art" style="background:linear-gradient(155deg, ${c1}, ${c2});">${artInner}</div>
-              <div class="mini-ticket-stub">${slot.codeLabel}</div>
+              <img class="mini-ticket-full-img" data-mini-ticket-ch="${escapeHtml(ch.id)}" data-mini-ticket-serial="${serial}" alt="[${escapeHtml(ch.badge)}]" />
             </button>
           `;
         }
@@ -2156,12 +2214,14 @@
         ${pagerHtml}
         <div class="ticket-binder-sheet">
           <div class="binder-sheet-meta">
-            <span>PAGE ${curPage} / ${totalPages} (10 × 5)</span>
+            <span>${pageTitleText}</span>
             <span class="binder-sheet-range">${rangeLabel}</span>
           </div>
           <div class="ticket-binder-grid">${slotsHtml}</div>
         </div>
       `;
+
+      hydrateMiniTicketThumbnails();
     }
   }
 
@@ -3951,3 +4011,4 @@ ${JSON.stringify(summaryRecords)}`;
 // build-v13
 // build-v14
 // build-v15
+// build-v16
