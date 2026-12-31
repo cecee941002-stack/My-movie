@@ -640,6 +640,7 @@
     isGeneratingTicketArt: false,
     statsSubtab: 'awards',
     statsPeriod: 'all',
+    trophyPage: 1,
     category: 'all',
     status: 'all',
     search: '',
@@ -1813,6 +1814,9 @@
       ) {
         renderTicketFront(challenge, serialNo, img, v);
       }
+      if (state.tab === 'stats' && state.statsSubtab === 'trophies') {
+        renderStats();
+      }
       showToast(`🎨 Art ${v} 티켓 일러스트가 완성되었습니다!`);
     } catch (err) {
       console.error(err);
@@ -2050,35 +2054,114 @@
         `;
       }).join('');
     } else {
-      // Sleek, compact Trophy Room header + 2-column badge grid
-      const completedChallenges = evaluateStampbookChallenges(false).filter(c => c.isComplete);
+      // 300-slot Ticket Collection Binder: 10 columns x 5 rows = 50 per page, 6 pages total
+      const allEvaluated = evaluateStampbookChallenges(false);
+      const officialList = allEvaluated.filter(c => !c.isHidden);
+      const hiddenList = allEvaluated.filter(c => c.isHidden).slice(0, 30);
+
+      // Build 300 fixed binder slots: 1..270 official, 271..300 hidden (HIDDEN.01 ~ HIDDEN.30)
+      const binderSlots = [];
+      for (let i = 0; i < 270; i++) {
+        binderSlots.push({
+          slotIndex: i + 1,
+          codeLabel: String(i + 1).padStart(3, '0'),
+          isHidden: false,
+          serialNo: i + 1,
+          challenge: officialList[i] || null
+        });
+      }
+      for (let h = 0; h < 30; h++) {
+        binderSlots.push({
+          slotIndex: 270 + h + 1,
+          codeLabel: `H.${String(h + 1).padStart(2, '0')}`,
+          isHidden: true,
+          serialNo: h + 1,
+          challenge: hiddenList[h] || null
+        });
+      }
+
+      const completedCount = allEvaluated.filter(c => c.isComplete).length;
+      const totalPages = 6;
+      const perPage = 50; // 10 cols x 5 rows
+      const curPage = Math.min(totalPages, Math.max(1, Number(state.trophyPage) || 1));
+      const startIdx = (curPage - 1) * perPage;
+      const pageSlots = binderSlots.slice(startIdx, startIdx + perPage);
+      const artCache = getTicketArtCache();
+
       const headerHtml = `
         <div class="trophy-header-bar">
           <div class="trophy-header-left">
-            <span>🏆</span>
-            <span>획득한 트로피 ${completedChallenges.length}개</span>
+            <span>🎟️</span>
+            <span>오리지널 티켓 컬렉션 ${completedCount} / 300</span>
           </div>
-          <span class="trophy-header-hint">터치 시 티켓 발급</span>
+          <span class="trophy-header-hint">수집 티켓 터치 시 확대</span>
         </div>
       `;
-      if (!completedChallenges.length) {
-        container.innerHTML = headerHtml + `<div class="empty-state">아직 획득한 트로피가 없습니다.<br />취향보드의 스탬프북 챌린지를 완주해 보세요!</div>`;
-        return;
-      }
-      container.innerHTML = headerHtml + `<div class="trophy-grid">` + completedChallenges.map((c, idx) => `
-        <button type="button" class="trophy-card" data-trophy-cert="${escapeHtml(c.id)}" data-trophy-serial="${c.catalogNo || (idx + 1)}">
-          <div class="trophy-card-top">
-            <span class="trophy-emoji">${c.emoji}</span>
-            <span class="trophy-date-pill">${escapeHtml(c.completedDate)}</span>
+
+      const pagerHtml = `
+        <div class="ticket-binder-pager" role="tablist" aria-label="티켓 컬렉션 페이지">
+          ${Array.from({ length: totalPages }, (_, idx) => {
+            const p = idx + 1;
+            const pStart = idx * perPage;
+            const pCollected = binderSlots
+              .slice(pStart, pStart + perPage)
+              .filter(s => s.challenge && s.challenge.isComplete).length;
+            return `<button type="button" class="binder-page-btn ${curPage === p ? 'active' : ''}" data-trophy-page="${p}">${p}P${pCollected > 0 ? ` (${pCollected})` : ''}</button>`;
+          }).join('')}
+        </div>
+      `;
+
+      const rangeLabel = curPage === 6
+        ? 'NO. 251 ~ 270 · HIDDEN.01 ~ 30'
+        : `NO. ${String(startIdx + 1).padStart(3, '0')} ~ ${String(startIdx + perPage).padStart(3, '0')}`;
+
+      const slotsHtml = pageSlots.map(slot => {
+        const ch = slot.challenge;
+        if (ch && ch.isComplete) {
+          const [c1, c2] = getPalette({ category: ch.category === '게임' ? 'game' : ch.category === '책' ? 'book' : 'movie', title: ch.title });
+          const prefVar = getSavedTicketVariant(ch.id);
+          const cachedArt = artCache[getTicketArtCacheKey(ch.id, prefVar)] || artCache[ch.id] || '';
+          const artInner = cachedArt
+            ? `<img src="${cachedArt}" alt="${escapeHtml(ch.badge)}" />`
+            : `<span class="mini-ticket-emoji">${ch.emoji}</span>`;
+          return `
+            <button type="button"
+              class="mini-ticket-slot collected ${slot.isHidden ? 'hidden-ticket' : ''}"
+              data-trophy-cert="${escapeHtml(ch.id)}"
+              data-trophy-serial="${ch.catalogNo || slot.serialNo}"
+              title="[${escapeHtml(ch.badge)}] ${escapeHtml(ch.title)}">
+              <div class="mini-ticket-art" style="background:linear-gradient(155deg, ${c1}, ${c2});">${artInner}</div>
+              <div class="mini-ticket-stub">${slot.codeLabel}</div>
+            </button>
+          `;
+        }
+
+        const lockedHint = !ch
+          ? `슬롯 ${slot.codeLabel} · 미등록`
+          : (slot.isHidden ? '히든 챌린지 · 조건 달성 시 해금' : `${ch.title} (${ch.collectedCount}/${ch.totalCount})`);
+
+        return `
+          <button type="button"
+            class="mini-ticket-slot empty"
+            data-empty-slot-hint="${escapeHtml(lockedHint)}"
+            title="${escapeHtml(lockedHint)}">
+            <span class="mini-ticket-num">${slot.codeLabel}</span>
+            <span class="mini-ticket-perf"></span>
+          </button>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        ${headerHtml}
+        ${pagerHtml}
+        <div class="ticket-binder-sheet">
+          <div class="binder-sheet-meta">
+            <span>PAGE ${curPage} / ${totalPages} (10 × 5)</span>
+            <span class="binder-sheet-range">${rangeLabel}</span>
           </div>
-          <div class="trophy-badge-title">🏅 [${escapeHtml(c.badge)}]</div>
-          <div class="trophy-series-name">${escapeHtml(c.title)}</div>
-          <div class="trophy-meta-row">
-            <span>평균 ${c.avgScore}점</span>
-            <span style="color:var(--accent);">티켓 보기 ›</span>
-          </div>
-        </button>
-      `).join('') + `</div>`;
+          <div class="ticket-binder-grid">${slotsHtml}</div>
+        </div>
+      `;
     }
   }
 
@@ -3592,6 +3675,17 @@ ${JSON.stringify(summaryRecords)}`;
         renderStats();
         return;
       }
+      const pageBtn = e.target.closest('[data-trophy-page]');
+      if (pageBtn) {
+        state.trophyPage = Number(pageBtn.dataset.trophyPage) || 1;
+        renderStats();
+        return;
+      }
+      const emptySlot = e.target.closest('[data-empty-slot-hint]');
+      if (emptySlot) {
+        showToast(`🎟️ ${emptySlot.dataset.emptySlotHint}`);
+        return;
+      }
       const trophyBtn = e.target.closest('[data-trophy-cert]');
       if (trophyBtn) {
         const ch = evaluateStampbookChallenges(false).find(item => item.id === trophyBtn.dataset.trophyCert);
@@ -3856,3 +3950,4 @@ ${JSON.stringify(summaryRecords)}`;
 // build-v12
 // build-v13
 // build-v14
+// build-v15
