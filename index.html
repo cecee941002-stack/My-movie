@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>취미 아카이브</title>
-  <link rel="stylesheet" href="./style.css?v=2" />
+  <link rel="stylesheet" href="./style.css?v=3" />
 </head>
 <body>
   <div class="app-shell">
@@ -79,14 +79,10 @@
           <div class="taste-header">
             <div style="min-width:0;flex:1;">
               <div style="display:flex;align-items:center;gap:6px;">
-                <span style="font-size:16px;font-weight:800;">AI 취향보드</span>
+                <span style="font-size:16px;font-weight:800;">취향보드</span>
                 <span id="aiEngineBadge" class="ai-engine-badge">기본 AI</span>
               </div>
-              <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">내가 기록한 작품들을 AI가 분석해 테마로 묶었어요</div>
-            </div>
-            <div style="display:flex;gap:6px;flex-shrink:0;">
-              <button type="button" id="shuffleThemesBtn" class="ai-reclass-btn" title="랜덤 5개 다시 뽑기">🔄 랜덤 5개</button>
-              <button type="button" id="aiReclassBtn" class="ai-reclass-btn primary">🤖 AI 분석</button>
+              <div id="tasteSubtitle" style="font-size:12px;color:var(--text-muted);margin-top:2px;">매일 새로운 유니버스 5개를 추천해요 · 원하는 테마는 📌 고정</div>
             </div>
           </div>
           <div id="themeGrid" class="modern-theme-list"></div>
@@ -449,17 +445,19 @@
       <div class="sheet-handle"></div>
       <div class="sheet-header" style="border-bottom:none;padding-bottom:6px;">
         <div>
-          <span id="recThemePill" class="theme-detail-pill">유니버스</span>
-          <div id="recModalTitle" class="sheet-title" style="font-size:18px;margin-top:5px;">테마 제목</div>
-          <div id="recModalSub" style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">내 기록 0개 · AI 추천 4개</div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span id="recThemePill" class="theme-detail-pill">유니버스</span>
+            <button type="button" id="recModalPinBtn" class="theme-pin-btn">📌 고정</button>
+          </div>
+          <div id="recModalTitle" class="sheet-title" style="font-size:18px;margin-top:6px;">테마 제목</div>
         </div>
         <button type="button" class="sheet-close" data-close="recModal">✕</button>
       </div>
       <div class="sheet-body" style="padding-top:6px;">
         <div id="recAiInsight" class="theme-insight-box"></div>
         <div class="theme-modal-tabs">
-          <button type="button" class="theme-modal-tab active" data-theme-modal-tab="recorded" id="tabRecordedBtn">내 기록한 작품 (0)</button>
-          <button type="button" class="theme-modal-tab" data-theme-modal-tab="recommended" id="tabRecommendedBtn">AI 추천 작품 (4)</button>
+          <button type="button" class="theme-modal-tab active" data-theme-modal-tab="recorded" id="tabRecordedBtn">내 기록한 작품</button>
+          <button type="button" class="theme-modal-tab" data-theme-modal-tab="recommended" id="tabRecommendedBtn">AI 추천 작품</button>
         </div>
         <div id="recModalBody" style="display:flex;flex-direction:column;gap:10px;"></div>
       </div>
@@ -497,6 +495,6 @@
   <!-- TOAST -->
   <div id="toast" class="toast"></div>
 
-  <script src="./app.js?v=3"></script>
+  <script src="./app.js?v=4"></script>
 </body>
 </html>
