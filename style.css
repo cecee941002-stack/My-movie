@@ -76,17 +76,18 @@ button { cursor: pointer; }
   justify-content: space-between;
   gap: 8px;
 }
-.brand { display: flex; align-items: center; gap: 9px; }
+.brand { display: flex; align-items: center; gap: 8px; position: relative; min-width: 0; }
 .brand-icon {
   width: 34px;
   height: 34px;
   border-radius: 11px;
-  background: linear-gradient(135deg, #4F46E5, #6366F1);
-  color: #fff;
+  background: #FACC15;
+  color: #FFFFFF;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 10px rgba(79, 70, 229, 0.28);
+  flex-shrink: 0;
+  box-shadow: 0 3px 9px rgba(250, 204, 21, 0.42);
 }
 .brand-title { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; }
 .header-actions { display: flex; align-items: center; gap: 7px; }
@@ -355,14 +356,15 @@ body.dark .cat-pill.active { background: #4F46E5; border-color: #4F46E5; }
 }
 
 .score-box {
-  width: 50px;
-  height: 50px;
-  border-radius: 14px;
+  width: 56px;
+  height: 56px;
+  border-radius: 15px;
   background: #10B981;
   color: #FFFFFF;
-  font-size: 24px;
+  font-size: 30px;
   font-weight: 900;
-  letter-spacing: -0.03em;
+  line-height: 1;
+  letter-spacing: -0.04em;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2684,4 +2686,69 @@ body.device-desktop .mini-ticket-num {
 .seg-btn.active {
   background: var(--accent);
   color: #FFFFFF;
+}
+
+/* ===== HEADER TIER TICKET & HIDDEN KEY MICRO-BADGES (80% SCALE) ===== */
+.header-tier-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: -2px;
+  flex-shrink: 0;
+}
+.tier-badge-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  border-radius: 6px;
+  background: transparent;
+  line-height: 1;
+  transition: transform 0.14s ease;
+}
+.tier-badge-btn:active {
+  transform: scale(0.86);
+}
+.tier-badge-btn svg {
+  display: block;
+}
+
+.tier-popover {
+  position: absolute;
+  top: calc(100% + 7px);
+  left: 42px;
+  z-index: 55;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 11px;
+  background: #FFFFFF;
+  border: 1px solid var(--border);
+  color: #111827;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.16);
+  animation: tierPopIn 0.16s ease;
+}
+.tier-popover.is-hidden-pop {
+  background: #1E293B;
+  border-color: #334155;
+  color: #F8FAFC;
+}
+body.dark .tier-popover {
+  background: #1F2937;
+  border-color: #374151;
+  color: #F9FAFB;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+}
+body.dark .tier-popover.is-hidden-pop {
+  background: #0F172A;
+  border-color: #475569;
+  color: #FDE68A;
+}
+@keyframes tierPopIn {
+  from { opacity: 0; transform: translateY(-4px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
