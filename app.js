@@ -3,6 +3,8 @@
 
   const STORAGE_KEY = 'hobby_archive_final_v1';
   const THEME_KEY = 'hobby_archive_theme_v1';
+  const DEVICE_MODE_KEY = 'hobby_archive_device_mode_v1';
+  const UI_SCALE_KEY = 'hobby_archive_ui_scale_v1';
   const GEMINI_KEY_STORAGE = 'hobby_archive_gemini_key_v1';
   const AI_THEMES_STORAGE = 'hobby_archive_ai_themes_v1';
   const AI_DAILY_STORAGE = 'hobby_archive_ai_daily_v1';
@@ -784,13 +786,50 @@
     if (el) el.classList.add('hidden');
   }
 
-  /* ===== THEME ===== */
+  /* ===== THEME & DEVICE RESPONSIVE DISPLAY ===== */
+  function detectAutoDevice() {
+    const w = window.innerWidth || document.documentElement.clientWidth || 390;
+    if (w >= 1024) return 'desktop';
+    if (w >= 680) return 'tablet';
+    return 'phone';
+  }
+
   function applyTheme(isDark) {
     document.body.classList.toggle('dark', isDark);
     try { localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light'); } catch (e) {}
-    document.getElementById('themeToggleBtn').innerHTML = isDark
-      ? `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>`
-      : `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>`;
+    syncDisplaySettingsUI();
+  }
+
+  function applyDeviceMode(mode) {
+    const valid = ['auto', 'phone', 'tablet', 'desktop'].includes(mode) ? mode : 'auto';
+    try { localStorage.setItem(DEVICE_MODE_KEY, valid); } catch (e) {}
+    const resolved = valid === 'auto' ? detectAutoDevice() : valid;
+    document.body.classList.remove('device-phone', 'device-tablet', 'device-desktop');
+    document.body.classList.add(`device-${resolved}`);
+    syncDisplaySettingsUI();
+  }
+
+  function applyUiScale(pct) {
+    const num = Math.min(125, Math.max(85, Number(pct) || 100));
+    try { localStorage.setItem(UI_SCALE_KEY, String(num)); } catch (e) {}
+    document.documentElement.style.zoom = num === 100 ? '' : `${num}%`;
+    syncDisplaySettingsUI();
+  }
+
+  function syncDisplaySettingsUI() {
+    const isDark = document.body.classList.contains('dark');
+    document.querySelectorAll('[data-theme-opt]').forEach(btn => {
+      btn.classList.toggle('active', (btn.dataset.themeOpt === 'dark') === isDark);
+    });
+    const savedDevice = localStorage.getItem(DEVICE_MODE_KEY) || 'auto';
+    document.querySelectorAll('[data-device-opt]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.deviceOpt === savedDevice);
+    });
+    const savedScale = Number(localStorage.getItem(UI_SCALE_KEY)) || 100;
+    const slider = document.getElementById('uiScaleSlider');
+    const valText = document.getElementById('uiScaleValText');
+    if (slider) slider.value = String(savedScale);
+    if (valText) valText.textContent = `${savedScale}%`;
   }
 
   /* ===== FILTERING & HOME ===== */
@@ -1875,7 +1914,7 @@
       if (state.tab === 'stats' && state.statsSubtab === 'trophies') {
         renderStats();
       }
-      showToast(`🎨 Art ${v} 티켓 일러스트가 완성되었습니다!`);
+      showToast(`🎨 버전 ${v} 티켓 일러스트가 완성되었습니다!`);
     } catch (err) {
       console.error(err);
       showToast(`⚠️ AI 이미지 생성 실패: ${err.message || '결제 연동 및 API 키를 확인해 주세요'}`);
@@ -2172,9 +2211,6 @@
         </div>
       `;
 
-      const pageTitleText = isHiddenPage
-        ? 'HIDDEN COLLECTION (10 × 5)'
-        : `PAGE ${curPage} / 6 (10 × 5)`;
       const rangeLabel = isHiddenPage
         ? 'HIDDEN.01 ~ HIDDEN.50'
         : `NO. ${String((curPage - 1) * perPage + 1).padStart(3, '0')} ~ ${String(curPage * perPage).padStart(3, '0')}`;
@@ -2214,7 +2250,6 @@
         ${pagerHtml}
         <div class="ticket-binder-sheet">
           <div class="binder-sheet-meta">
-            <span>${pageTitleText}</span>
             <span class="binder-sheet-range">${rangeLabel}</span>
           </div>
           <div class="ticket-binder-grid">${slotsHtml}</div>
@@ -2726,7 +2761,7 @@ ${JSON.stringify(summaryRecords)}`;
 
     document.getElementById('stampSummaryRow').innerHTML = `
       <span class="stamp-summary-count">진행 중인 챌린지 ${inProgressList.length}개</span>
-      <button type="button" class="stamp-trophy-link" id="goTrophyTabBtn">🏆 획득한 트로피 ${completedCount}개 보기 ›</button>
+      <button type="button" class="stamp-trophy-link" id="goTrophyTabBtn">🎟️ 획득한 수집품 ${completedCount}개 보기 ›</button>
     `;
 
     const listEl = document.getElementById('stampbookList');
@@ -3395,8 +3430,32 @@ ${JSON.stringify(summaryRecords)}`;
 
   /* ===== EVENT LISTENERS ===== */
   function bindEvents() {
-    document.getElementById('themeToggleBtn').addEventListener('click', () => {
-      applyTheme(!document.body.classList.contains('dark'));
+    document.querySelectorAll('[data-theme-opt]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        applyTheme(btn.dataset.themeOpt === 'dark');
+      });
+    });
+    document.querySelectorAll('[data-device-opt]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const mode = btn.dataset.deviceOpt;
+        applyDeviceMode(mode);
+        const labelMap = { auto: '자동 맞춤', phone: '휴대폰', tablet: '아이패드', desktop: '컴퓨터' };
+        showToast(`🖥️ 화면 레이아웃: ${labelMap[mode] || mode}`);
+      });
+    });
+    document.getElementById('uiScaleSlider').addEventListener('input', e => {
+      applyUiScale(e.target.value);
+    });
+    document.getElementById('resetDisplaySettingsBtn').addEventListener('click', () => {
+      applyTheme(false);
+      applyDeviceMode('auto');
+      applyUiScale(100);
+      showToast('✨ 화면 및 기기 설정이 초기화되었습니다.');
+    });
+    window.addEventListener('resize', () => {
+      if ((localStorage.getItem(DEVICE_MODE_KEY) || 'auto') === 'auto') {
+        applyDeviceMode('auto');
+      }
     });
     document.getElementById('openAddBtn').addEventListener('click', () => openRecordModal(null));
     document.getElementById('openWishlistBtn').addEventListener('click', () => {
@@ -3470,6 +3529,7 @@ ${JSON.stringify(summaryRecords)}`;
     document.getElementById('openSettingsBtn').addEventListener('click', () => {
       state.settingsSelected.clear();
       state.deleteConfirmId = null;
+      syncDisplaySettingsUI();
       const keyInput = document.getElementById('geminiApiKeyInput');
       if (keyInput) keyInput.value = getGeminiApiKey();
       updateAiEngineBadge();
@@ -3995,6 +4055,8 @@ ${JSON.stringify(summaryRecords)}`;
   /* ===== INIT ===== */
   window.addEventListener('DOMContentLoaded', () => {
     applyTheme(localStorage.getItem(THEME_KEY) === 'dark');
+    applyDeviceMode(localStorage.getItem(DEVICE_MODE_KEY) || 'auto');
+    applyUiScale(Number(localStorage.getItem(UI_SCALE_KEY)) || 100);
     loadRecords();
     loadAiThemes();
     updateAiEngineBadge();
@@ -4012,3 +4074,4 @@ ${JSON.stringify(summaryRecords)}`;
 // build-v14
 // build-v15
 // build-v16
+// build-v17
