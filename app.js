@@ -5,6 +5,8 @@
   const THEME_KEY = 'hobby_archive_theme_v1';
   const GEMINI_KEY_STORAGE = 'hobby_archive_gemini_key_v1';
   const AI_THEMES_STORAGE = 'hobby_archive_ai_themes_v1';
+  const AI_DAILY_STORAGE = 'hobby_archive_ai_daily_v1';
+  const AI_PINNED_STORAGE = 'hobby_archive_ai_pinned_v1';
 
   const CATEGORIES = [
     { id: 'all', label: '전체' },
@@ -576,6 +578,7 @@
     tempFilter: null,
     aiThemePool: [],
     displayedAiThemes: [],
+    pinnedThemes: [],
     isAnalyzingAi: false,
     activeThemeDetail: null,
     themeModalTab: 'recorded'
@@ -1537,7 +1540,15 @@
     openModal('creatorModal');
   }
 
-  /* ===== REAL GEMINI AI & RANDOM-10 THEME ENGINE ===== */
+  /* ===== DAILY AUTO-ROTATION & PINNED UNIVERSE ENGINE ===== */
+  function getLocalTodayKey() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
   function getGeminiApiKey() {
     try { return (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim(); } catch (e) { return ''; }
   }
@@ -1546,7 +1557,7 @@
     const hasKey = !!getGeminiApiKey();
     const badge = document.getElementById('aiEngineBadge');
     if (badge) {
-      badge.textContent = hasKey ? 'Gemini AI 연결됨' : '기본 AI';
+      badge.textContent = hasKey ? 'Gemini AI · 매일 갱신' : '매일 자동 갱신';
       badge.classList.toggle('live', hasKey);
     }
     const statusEl = document.getElementById('geminiKeyStatus');
@@ -1597,16 +1608,87 @@
     });
   }
 
-  function shuffleAndPickThemes() {
-    const pool = state.aiThemePool.length ? state.aiThemePool : FALLBACK_AI_THEMES;
-    // Prefer themes that match at least 1 user record; fill from remaining pool if fewer than 10
-    const withMatches = [];
-    const withoutMatches = [];
-    pool.forEach(t => {
-      const matched = matchRecordsForTheme(t);
-      if (matched.length > 0) withMatches.push(t);
-      else withoutMatches.push(t);
-    });
+  function loadPinnedThemes() {
+    try {
+      const raw = localStorage.getItem(AI_PINNED_STORAGE);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          state.pinnedThemes = parsed.slice(0, 5).map(t => ({
+            ...t,
+            recommendations: enforceOnePerCategory(t.recommendations)
+          }));
+          return;
+        }
+      }
+    } catch (e) {}
+    state.pinnedThemes = [];
+  }
+
+  function savePinnedThemes() {
+    try {
+      localStorage.setItem(AI_PINNED_STORAGE, JSON.stringify(state.pinnedThemes.slice(0, 5)));
+    } catch (e) {}
+  }
+
+  function isThemePinned(themeId) {
+    return state.pinnedThemes.some(p => p.id === themeId);
+  }
+
+  function togglePinTheme(themeId) {
+    const idx = state.pinnedThemes.findIndex(p => p.id === themeId);
+    if (idx >= 0) {
+      state.pinnedThemes.splice(idx, 1);
+      savePinnedThemes();
+      showToast('📌 고정이 해제되었습니다. 내일 새 유니버스로 바뀝니다.');
+    } else {
+      if (state.pinnedThemes.length >= 5) {
+        showToast('최대 5개까지 고정할 수 있습니다.');
+        return;
+      }
+      const target = state.displayedAiThemes.find(t => t.id === themeId)
+        || state.aiThemePool.find(t => t.id === themeId);
+      if (!target) return;
+      state.pinnedThemes.push({
+        ...target,
+        recommendations: enforceOnePerCategory(target.recommendations)
+      });
+      savePinnedThemes();
+      showToast('📌 유니버스가 고정되었습니다. 내일도 유지됩니다!');
+    }
+    if (state.activeThemeDetail && state.activeThemeDetail.id === themeId) {
+      renderThemeDetailModal();
+    }
+    if (state.tab === 'taste') renderTasteBoard();
+  }
+
+  function saveDailyThemesState(dateKey, themes, geminiDate) {
+    try {
+      localStorage.setItem(AI_DAILY_STORAGE, JSON.stringify({
+        date: dateKey,
+        themes: themes.slice(0, 5),
+        geminiDate: geminiDate || ''
+      }));
+    } catch (e) {}
+  }
+
+  function loadDailyThemesState() {
+    try {
+      const raw = localStorage.getItem(AI_DAILY_STORAGE);
+      if (raw) return JSON.parse(raw);
+    } catch (e) {}
+    return null;
+  }
+
+  function buildDailyFiveThemes(pool, prevThemes) {
+    const pinned = state.pinnedThemes.slice(0, 5);
+    const pinnedIdSet = new Set(pinned.map(p => p.id));
+    const pinnedTitleSet = new Set(pinned.map(p => normalizeTitleKey(p.title)));
+    const prevIdSet = new Set((prevThemes || []).map(p => p.id));
+
+    const candidates = (pool || []).filter(t =>
+      t && !pinnedIdSet.has(t.id) && !pinnedTitleSet.has(normalizeTitleKey(t.title))
+    );
 
     const shuffle = arr => {
       const copy = [...arr];
@@ -1617,48 +1699,78 @@
       return copy;
     };
 
-    const prioritized = [...shuffle(withMatches), ...shuffle(withoutMatches)];
-    state.displayedAiThemes = prioritized.slice(0, 5);
+    const freshMatched = [];
+    const freshOther = [];
+    const repeatPool = [];
+    candidates.forEach(t => {
+      const hasMatch = matchRecordsForTheme(t).length > 0;
+      if (prevIdSet.has(t.id)) {
+        repeatPool.push(t);
+      } else if (hasMatch) {
+        freshMatched.push(t);
+      } else {
+        freshOther.push(t);
+      }
+    });
+
+    const ordered = [...shuffle(freshMatched), ...shuffle(freshOther), ...shuffle(repeatPool)];
+    const needed = Math.max(0, 5 - pinned.length);
+    return [...pinned, ...ordered.slice(0, needed)];
   }
 
   function loadAiThemes() {
+    loadPinnedThemes();
+
+    let loadedPool = null;
     try {
       const raw = localStorage.getItem(AI_THEMES_STORAGE);
       if (raw) {
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed) && parsed.length) {
-          state.aiThemePool = parsed.map((t, idx) => ({
+          loadedPool = parsed.map((t, idx) => ({
             ...t,
             id: t.id || `ai_theme_${idx}`,
             recommendations: enforceOnePerCategory(t.recommendations)
           }));
-          shuffleAndPickThemes();
-          return;
         }
       }
     } catch (e) {}
-    state.aiThemePool = FALLBACK_AI_THEMES.map(t => ({
+
+    state.aiThemePool = loadedPool || FALLBACK_AI_THEMES.map(t => ({
       ...t,
       recommendations: enforceOnePerCategory(t.recommendations)
     }));
-    shuffleAndPickThemes();
+
+    const today = getLocalTodayKey();
+    const savedDaily = loadDailyThemesState();
+    const hasKey = !!getGeminiApiKey();
+
+    if (savedDaily && savedDaily.date === today && Array.isArray(savedDaily.themes) && savedDaily.themes.length) {
+      state.displayedAiThemes = savedDaily.themes.slice(0, 5).map(t => ({
+        ...t,
+        recommendations: enforceOnePerCategory(t.recommendations)
+      }));
+      if (hasKey && savedDaily.geminiDate !== today && state.pinnedThemes.length < 5) {
+        runDailyGeminiRefresh(today);
+      }
+      return;
+    }
+
+    const prevThemes = savedDaily && Array.isArray(savedDaily.themes) ? savedDaily.themes : [];
+    state.displayedAiThemes = buildDailyFiveThemes(state.aiThemePool, prevThemes);
+    saveDailyThemesState(today, state.displayedAiThemes, savedDaily ? savedDaily.geminiDate : '');
+
+    if (hasKey && state.pinnedThemes.length < 5) {
+      runDailyGeminiRefresh(today);
+    }
   }
 
-  async function runRealGeminiAnalysis() {
+  async function runDailyGeminiRefresh(todayKey) {
     const apiKey = getGeminiApiKey();
-    if (!apiKey) {
-      shuffleAndPickThemes();
-      renderTasteBoard();
-      showToast('⚙️ 설정에서 Gemini API 키를 등록하면 실제 AI가 직접 분석합니다!');
-      return;
-    }
-    if (!state.records.length) {
-      showToast('분석할 작품 기록이 없습니다.');
-      return;
-    }
+    if (!apiKey || !state.records.length || state.isAnalyzingAi) return;
 
     state.isAnalyzingAi = true;
-    renderTasteBoard();
+    if (state.tab === 'taste') renderTasteBoard();
 
     const summaryRecords = state.records.slice(0, 60).map(r => ({
       title: r.title,
@@ -1670,12 +1782,15 @@
       review: r.review
     }));
 
+    const pinnedTitles = state.pinnedThemes.map(p => p.title);
+
     const prompt = `당신은 영화·드라마·게임·책 큐레이션 AI입니다.
-아래 사용자의 취미 아카이브 기록을 분석해, 서로 다른 매력의 취향 테마 14개를 생성하세요.
+아래 사용자의 취미 아카이브 기록을 분석해, 서로 다른 매력의 유니버스(취향 테마) 10개를 생성하세요.
 [규칙]
 1. 각 테마는 반드시 사용자의 기록 중 최소 1개 이상과 연결되어야 하며, matchedTitles 배열에 실제 기록된 작품 제목을 정확히 넣으세요.
-2. 각 테마의 recommendations 배열에는 AI가 생각할 때 이 취향에 가장 잘 맞는 추천작을 **게임(game) 1개, 드라마(drama) 1개, 영화(movie) 1개, 책(book) 1개** 순서대로 정확히 4개만 넣으세요. (사용자가 이미 기록한 작품은 추천에서 제외)
-3. 모든 텍스트는 자연스러운 한국어로 작성하세요.
+2. 이미 고정된 테마(${JSON.stringify(pinnedTitles)})와 중복되지 않는 새로운 관점의 테마로 구성하세요.
+3. 각 테마의 recommendations 배열에는 AI가 생각할 때 이 취향에 가장 잘 맞는 추천작을 **게임(game) 1개, 드라마(drama) 1개, 영화(movie) 1개, 책(book) 1개** 순서대로 정확히 4개만 넣으세요. (사용자가 이미 기록한 작품은 추천에서 제외)
+4. 모든 텍스트는 자연스러운 한국어로 작성하세요.
 
 [반환 JSON 스키마]
 {
@@ -1711,10 +1826,7 @@ ${JSON.stringify(summaryRecords)}`;
         })
       });
 
-      if (!res.ok) {
-        const errText = await res.text();
-        throw new Error(`API 오류 (${res.status}): ${errText.slice(0, 80)}`);
-      }
+      if (!res.ok) throw new Error(`API 오류 (${res.status})`);
 
       const json = await res.json();
       const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text || '';
@@ -1723,10 +1835,10 @@ ${JSON.stringify(summaryRecords)}`;
       if (!list.length) throw new Error('생성된 테마가 비어 있습니다.');
 
       state.aiThemePool = list.map((t, idx) => ({
-        id: `gemini_theme_${Date.now()}_${idx}`,
+        id: `gemini_theme_${todayKey}_${idx}`,
         emoji: t.emoji || '✨',
         title: String(t.title || `유니버스 ${idx + 1}`),
-        description: String(t.description || '기록된 작품들의 공통된 서사와 분위기를 AI가 분석한 맞춤 테마입니다.'),
+        description: String(t.description || '기록된 작품들의 공통된 서사와 분위기를 AI가 분석한 맞춤 유니버스입니다.'),
         matchedTitles: Array.isArray(t.matchedTitles) ? t.matchedTitles : [],
         keywords: [],
         recommendations: enforceOnePerCategory(t.recommendations)
@@ -1736,15 +1848,14 @@ ${JSON.stringify(summaryRecords)}`;
         localStorage.setItem(AI_THEMES_STORAGE, JSON.stringify(state.aiThemePool));
       } catch (e) {}
 
-      shuffleAndPickThemes();
-      showToast(`🤖 Gemini AI가 ${state.aiThemePool.length}개 테마를 분석해 5개를 표시했습니다!`);
+      state.displayedAiThemes = buildDailyFiveThemes(state.aiThemePool, []);
+      saveDailyThemesState(todayKey, state.displayedAiThemes, todayKey);
+      showToast('✨ 오늘의 AI 유니버스 5개가 업데이트되었습니다!');
     } catch (err) {
       console.error(err);
-      shuffleAndPickThemes();
-      showToast('AI 분석 중 오류가 발생해 기본 유니버스 5개를 새로고침했습니다.');
     } finally {
       state.isAnalyzingAi = false;
-      renderTasteBoard();
+      if (state.tab === 'taste') renderTasteBoard();
     }
   }
 
@@ -1760,16 +1871,15 @@ ${JSON.stringify(summaryRecords)}`;
 
     if (state.tasteSubtab === 'themes') {
       updateAiEngineBadge();
-      const shuffleBtn = document.getElementById('shuffleThemesBtn');
-      const reclassBtn = document.getElementById('aiReclassBtn');
-      if (shuffleBtn) shuffleBtn.disabled = state.isAnalyzingAi;
-      if (reclassBtn) {
-        reclassBtn.disabled = state.isAnalyzingAi;
-        reclassBtn.textContent = state.isAnalyzingAi ? '⏳ 분석 중...' : '🤖 AI 분석';
+      const subEl = document.getElementById('tasteSubtitle');
+      if (subEl) {
+        subEl.textContent = state.isAnalyzingAi
+          ? '⏳ 오늘의 유니버스를 Gemini AI가 생성하고 있어요...'
+          : '매일 새로운 유니버스 5개를 추천해요 · 원하는 테마는 📌 고정';
       }
 
       if (!state.displayedAiThemes.length) {
-        shuffleAndPickThemes();
+        state.displayedAiThemes = buildDailyFiveThemes(state.aiThemePool, []);
       }
 
       const grid = document.getElementById('themeGrid');
@@ -1783,18 +1893,8 @@ ${JSON.stringify(summaryRecords)}`;
         const matched = matchRecordsForTheme(t);
         const tintCls = `theme-tint-${idx % 6}`;
         const recs = enforceOnePerCategory(t.recommendations);
+        const pinned = isThemePinned(t.id);
 
-        // Chips: show recorded titles first, then fill up to 3 chips with top picks
-        const chipTitles = [
-          ...matched.map(r => r.title),
-          ...recs.map(r => r.title)
-        ].filter((v, i, a) => v && a.indexOf(v) === i).slice(0, 3);
-
-        const chipsHtml = chipTitles
-          .map(title => `<span class="modern-work-chip">${escapeHtml(title)}</span>`)
-          .join('');
-
-        // Fanned 3 mini posters on the right (from matched records + recommendations)
         const posterSources = [
           ...matched.map(r => ({ title: r.title, category: r.category })),
           ...recs.map(r => ({ title: r.title, category: r.cat }))
@@ -1810,15 +1910,17 @@ ${JSON.stringify(summaryRecords)}`;
         }).join('');
 
         return `
-          <button type="button" class="modern-theme-card ${tintCls}" data-theme-id="${escapeHtml(t.id)}">
+          <div role="button" tabindex="0" class="modern-theme-card ${tintCls} ${pinned ? 'pinned' : ''}" data-theme-id="${escapeHtml(t.id)}">
             <div class="modern-theme-left">
               <div class="modern-theme-title">${escapeHtml(t.title)} ${t.emoji || '✨'}</div>
-              <span class="modern-theme-pill">${matched.length}개 작품 · 추천 4개</span>
-              <div class="modern-theme-chips">${chipsHtml}</div>
+              <div class="modern-theme-meta-row">
+                <span class="modern-theme-pill">${matched.length}개 작품 · 추천 4개</span>
+                <button type="button" class="theme-pin-btn ${pinned ? 'pinned' : ''}" data-pin-theme-id="${escapeHtml(t.id)}" title="${pinned ? '고정 해제' : '이 테마 고정하기'}">${pinned ? '📌 고정됨' : '📌 고정'}</button>
+              </div>
               <div class="modern-theme-link">AI 추천 작품 보기 →</div>
             </div>
             <div class="fanned-posters">${postersHtml}</div>
-          </button>
+          </div>
         `;
       }).join('');
       return;
@@ -1943,22 +2045,28 @@ ${JSON.stringify(summaryRecords)}`;
     const matched = matchRecordsForTheme(themeObj);
     const recs = enforceOnePerCategory(themeObj.recommendations);
 
+    const pinned = isThemePinned(themeObj.id);
     document.getElementById('recThemePill').textContent = `유니버스 ${themeObj.emoji || '✨'}`;
     document.getElementById('recModalTitle').textContent = themeObj.title;
-    document.getElementById('recModalSub').textContent = `내 기록 ${matched.length}개 · AI 추천 4개 (분야별 1선)`;
     document.getElementById('recAiInsight').textContent = themeObj.description || '기록된 작품들의 분위기와 서사를 AI가 분석한 맞춤형 취향 테마입니다.';
+
+    const modalPinBtn = document.getElementById('recModalPinBtn');
+    if (modalPinBtn) {
+      modalPinBtn.textContent = pinned ? '📌 고정됨' : '📌 고정';
+      modalPinBtn.classList.toggle('pinned', pinned);
+    }
 
     const tabRecBtn = document.getElementById('tabRecordedBtn');
     const tabRecommBtn = document.getElementById('tabRecommendedBtn');
-    tabRecBtn.textContent = `내 기록한 작품 (${matched.length})`;
-    tabRecommBtn.textContent = `AI 추천 작품 (4)`;
+    tabRecBtn.textContent = '내 기록한 작품';
+    tabRecommBtn.textContent = 'AI 추천 작품';
     tabRecBtn.classList.toggle('active', state.themeModalTab === 'recorded');
     tabRecommBtn.classList.toggle('active', state.themeModalTab === 'recommended');
 
     const bodyEl = document.getElementById('recModalBody');
     if (state.themeModalTab === 'recorded') {
       if (!matched.length) {
-        bodyEl.innerHTML = `<div class="empty-state" style="padding:28px 14px;">이 테마에 연결된 내 기록 작품이 아직 없습니다.<br />우측 <b>AI 추천 작품 (4)</b> 탭에서 추천작을 담아보세요!</div>`;
+        bodyEl.innerHTML = `<div class="empty-state" style="padding:28px 14px;">이 테마에 연결된 내 기록 작품이 아직 없습니다.<br />우측 <b>AI 추천 작품</b> 탭에서 추천작을 담아보세요!</div>`;
         return;
       }
       bodyEl.innerHTML = `<div class="recorded-mini-grid">` + matched.map(r => {
@@ -2717,17 +2825,18 @@ ${JSON.stringify(summaryRecords)}`;
       showToast('🎫 오리지널 티켓 이미지가 저장되었습니다.');
     });
 
-    document.getElementById('shuffleThemesBtn').addEventListener('click', () => {
-      shuffleAndPickThemes();
-      renderTasteBoard();
-      showToast('🔄 랜덤 5개 유니버스로 새로고침했습니다.');
-    });
-    document.getElementById('aiReclassBtn').addEventListener('click', () => {
-      runRealGeminiAnalysis();
-    });
     document.getElementById('themeGrid').addEventListener('click', e => {
+      const pinBtn = e.target.closest('[data-pin-theme-id]');
+      if (pinBtn) {
+        e.stopPropagation();
+        togglePinTheme(pinBtn.dataset.pinThemeId);
+        return;
+      }
       const card = e.target.closest('[data-theme-id]');
       if (card) openRecModal(card.dataset.themeId);
+    });
+    document.getElementById('recModalPinBtn').addEventListener('click', () => {
+      if (state.activeThemeDetail) togglePinTheme(state.activeThemeDetail.id);
     });
     document.querySelectorAll('[data-theme-modal-tab]').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -2785,6 +2894,13 @@ ${JSON.stringify(summaryRecords)}`;
       } catch (e) {}
       updateAiEngineBadge();
       showToast(val ? '🤖 Gemini API 키가 저장되었습니다.' : 'Gemini API 키가 해제되었습니다.');
+      if (val) {
+        const today = getLocalTodayKey();
+        const savedDaily = loadDailyThemesState();
+        if (!savedDaily || savedDaily.geminiDate !== today) {
+          runDailyGeminiRefresh(today);
+        }
+      }
     });
 
     // Settings Modal
