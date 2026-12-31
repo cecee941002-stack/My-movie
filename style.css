@@ -2051,3 +2051,43 @@ body.dark .theme-modal-tab.active {
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+
+/* Universe Card Meta Row & Pin Toggle */
+.modern-theme-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.theme-pin-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2.5px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  color: var(--text-sub);
+  font-size: 10.5px;
+  font-weight: 800;
+  transition: transform 0.12s, background 0.15s, color 0.15s, border-color 0.15s;
+}
+.theme-pin-btn:active { transform: scale(0.92); }
+.theme-pin-btn.pinned {
+  background: #111827;
+  border-color: #111827;
+  color: #FDE047;
+}
+body.dark .theme-pin-btn {
+  background: rgba(15, 23, 42, 0.52);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #CBD5E1;
+}
+body.dark .theme-pin-btn.pinned {
+  background: #4F46E5;
+  border-color: #818CF8;
+  color: #FFFFFF;
+}
+.modern-theme-card.pinned {
+  box-shadow: 0 4px 14px rgba(79, 70, 229, 0.14);
+}
