@@ -11,6 +11,8 @@
   const AI_PINNED_STORAGE = 'hobby_archive_ai_pinned_v1';
   const TICKET_ART_STORAGE = 'hobby_archive_ticket_art_v1';
   const TICKET_ART_CHOICE_STORAGE = 'hobby_archive_ticket_art_choice_v1';
+  const PROXY_URL_STORAGE = 'hobby_archive_proxy_url_v1';
+  const DEFAULT_PROXY_URL = 'https://script.google.com/macros/s/AKfycbwLZjleO3p7E0uPptPT87FhkWzM72isvuoHcyauRg313qVHWuRRh1UgeWP_076jab1DUw/exec';
 
   const CATEGORIES = [
     { id: 'all', label: '전체' },
@@ -668,7 +670,8 @@
       ost: false,
       series: false,
       perk: false,
-      filmAdapt: false
+      filmAdapt: false,
+      poster: ''
     },
     tempFilter: null,
     aiThemePool: [],
@@ -950,6 +953,7 @@
         <div class="flip-scene" data-flip-id="${r.id}">
           <div class="flip-card ${isFlipped ? 'flipped' : ''}">
             <div class="card-face card-front" style="background:linear-gradient(145deg, ${c1}, ${c2});">
+              ${r.poster ? `<img class="card-poster-img" src="${escapeHtml(r.poster)}" alt="${escapeHtml(r.title)}" loading="lazy" onerror="this.remove();" />` : ''}
               <div class="poster-bg-art">
                 <svg width="100%" height="100%" viewBox="0 0 180 280" preserveAspectRatio="none">
                   <circle cx="135" cy="95" r="56" fill="none" stroke="#fff" stroke-width="1.5" />
@@ -2999,6 +3003,125 @@ ${JSON.stringify(summaryRecords)}`;
     }
   }
 
+  function getProxyUrl() {
+    try {
+      const saved = (localStorage.getItem(PROXY_URL_STORAGE) || '').trim();
+      return saved || DEFAULT_PROXY_URL;
+    } catch (e) {
+      return DEFAULT_PROXY_URL;
+    }
+  }
+
+  function updateProxyUrlStatus() {
+    const el = document.getElementById('proxyUrlStatus');
+    if (!el) return;
+    const url = getProxyUrl();
+    el.textContent = url ? '✓ 연결됨' : '미설정';
+    el.style.color = url ? '#059669' : 'var(--text-muted)';
+  }
+
+  function updatePosterPreviewUI(url, statusText) {
+    const img = document.getElementById('fPosterPreview');
+    const ph = document.getElementById('fPosterPlaceholder');
+    const st = document.getElementById('fAutoFetchStatus');
+    state.form.poster = (url || '').trim();
+    if (img && ph) {
+      if (state.form.poster) {
+        img.src = state.form.poster;
+        img.classList.remove('hidden');
+        ph.classList.add('hidden');
+      } else {
+        img.src = '';
+        img.classList.add('hidden');
+        ph.classList.remove('hidden');
+      }
+    }
+    if (st && statusText) st.textContent = statusText;
+  }
+
+  function applyFetchedCandidate(item) {
+    if (!item) return;
+    const cat = state.form.category;
+    if (item.title) document.getElementById('fTitle').value = item.title;
+    if (item.creator) document.getElementById('fCreator').value = item.creator;
+    if (item.year) {
+      const curDate = document.getElementById('fDate').value || '2026-12-31';
+      const rest = curDate.slice(4) || '-12-31';
+      document.getElementById('fDate').value = `${item.year}${rest}`;
+    }
+    if (item.total && (cat === 'drama' || cat === 'book')) {
+      document.getElementById('fTotal').value = item.total;
+    }
+    if (cat === 'movie' || cat === 'drama') {
+      if (typeof item.rt === 'number') document.getElementById('fRt').value = item.rt;
+      if (typeof item.meta === 'number') document.getElementById('fMeta').value = item.meta;
+    } else if (cat === 'game') {
+      if (typeof item.meta === 'number') document.getElementById('fMetaGame').value = item.meta;
+    } else if (cat === 'book') {
+      if (typeof item.aladin === 'number') document.getElementById('fAladin').value = item.aladin;
+    }
+    updatePosterPreviewUI(item.poster || '', `✓ '${item.title}' 정보 적용 완료`);
+    updateLiveScore();
+    document.getElementById('autoFetchCandidates').classList.add('hidden');
+    showToast('✨ 포스터와 정보가 자동 입력되었습니다!');
+  }
+
+  async function runAutoFetchMetadata() {
+    const q = document.getElementById('fTitle').value.trim();
+    if (!q) {
+      showToast('먼저 작품 제목을 입력해 주세요.');
+      return;
+    }
+    const proxyUrl = getProxyUrl();
+    if (!proxyUrl) {
+      showToast('설정에서 중계 서버 URL을 확인해 주세요.');
+      return;
+    }
+    const btn = document.getElementById('autoFetchBtn');
+    const candBox = document.getElementById('autoFetchCandidates');
+    btn.disabled = true;
+    btn.textContent = '검색 중...';
+    updatePosterPreviewUI(state.form.poster, '중계 서버에서 정보를 불러오는 중입니다...');
+
+    try {
+      const url = `${proxyUrl}?cat=${encodeURIComponent(state.form.category)}&q=${encodeURIComponent(q)}`;
+      const res = await fetch(url);
+      const data = await res.json();
+      if (!data || !data.ok || !Array.isArray(data.items) || !data.items.length) {
+        throw new Error((data && data.error) || '검색 결과가 없습니다.');
+      }
+      if (data.items.length === 1) {
+        applyFetchedCandidate(data.items[0]);
+      } else {
+        candBox.innerHTML = data.items.map((it, idx) => {
+          const scores = [];
+          if (typeof it.rt === 'number') scores.push(`🍅 ${it.rt}%`);
+          if (typeof it.meta === 'number') scores.push(`Ⓜ️ ${it.meta}`);
+          if (typeof it.aladin === 'number') scores.push(`📘 ${it.aladin}`);
+          const sub = [it.year, it.creator, scores.join(' · ')].filter(Boolean).join(' · ');
+          return `
+            <button type="button" class="auto-cand-item" data-cand-idx="${idx}">
+              <img class="auto-cand-thumb" src="${escapeHtml(it.poster || '')}" alt="" onerror="this.style.visibility='hidden';" />
+              <div class="auto-cand-info">
+                <div class="auto-cand-title">${escapeHtml(it.title || '')}</div>
+                <div class="auto-cand-sub">${escapeHtml(sub || '선택하여 적용')}</div>
+              </div>
+            </button>
+          `;
+        }).join('');
+        candBox._items = data.items;
+        candBox.classList.remove('hidden');
+        updatePosterPreviewUI(state.form.poster, `${data.items.length}개 후보 중 하나를 선택해 주세요.`);
+      }
+    } catch (err) {
+      updatePosterPreviewUI(state.form.poster, `⚠️ ${err.message || '불러오기 실패'}`);
+      showToast(`⚠️ ${err.message || '자동 검색 실패'}`);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '🔍 자동 검색';
+    }
+  }
+
   /* ===== RECORD FORM MODAL ===== */
   function openRecordModal(editId) {
     state.editingId = editId || null;
@@ -3038,6 +3161,11 @@ ${JSON.stringify(summaryRecords)}`;
     document.getElementById('fQuoteCounter').textContent = `${(rec?.quote || '').length}/34`;
 
     renderFormUI();
+    document.getElementById('autoFetchCandidates').classList.add('hidden');
+    updatePosterPreviewUI(
+      rec && rec.poster ? rec.poster : '',
+      rec && rec.poster ? '저장된 포스터가 연결되어 있습니다.' : '제목 입력 후 검색하면 포스터와 평점이 자동으로 채워집니다.'
+    );
     openModal('recordModal');
   }
 
@@ -3164,6 +3292,7 @@ ${JSON.stringify(summaryRecords)}`;
       review,
       quote: document.getElementById('fQuote').value.trim().slice(0, 34),
       memo: document.getElementById('fMemo').value.trim(),
+      poster: state.form.poster || (existing ? existing.poster : '') || '',
       progress: existing ? existing.progress : (cat === 'drama' ? 1 : 0),
       total
     };
@@ -3640,6 +3769,9 @@ ${JSON.stringify(summaryRecords)}`;
       syncDisplaySettingsUI();
       const keyInput = document.getElementById('geminiApiKeyInput');
       if (keyInput) keyInput.value = getGeminiApiKey();
+      const proxyInput = document.getElementById('proxyUrlInput');
+      if (proxyInput) proxyInput.value = getProxyUrl();
+      updateProxyUrlStatus();
       updateAiEngineBadge();
       renderSettings();
       openModal('settingsModal');
@@ -4079,6 +4211,27 @@ ${JSON.stringify(summaryRecords)}`;
       showToast('🛒 위시리스트 장바구니에 담겼습니다!');
     });
 
+    document.getElementById('autoFetchBtn').addEventListener('click', runAutoFetchMetadata);
+    document.getElementById('clearPosterBtn').addEventListener('click', () => {
+      updatePosterPreviewUI('', '포스터가 제거되었습니다.');
+    });
+    document.getElementById('autoFetchCandidates').addEventListener('click', e => {
+      const btn = e.target.closest('[data-cand-idx]');
+      if (!btn) return;
+      const box = document.getElementById('autoFetchCandidates');
+      const items = box._items || [];
+      const item = items[Number(btn.dataset.candIdx)];
+      if (item) applyFetchedCandidate(item);
+    });
+    document.getElementById('saveProxyUrlBtn').addEventListener('click', () => {
+      const val = document.getElementById('proxyUrlInput').value.trim();
+      try {
+        if (val) localStorage.setItem(PROXY_URL_STORAGE, val);
+        else localStorage.removeItem(PROXY_URL_STORAGE);
+      } catch (e) {}
+      updateProxyUrlStatus();
+      showToast('🌐 중계 서버 URL이 저장되었습니다.');
+    });
     document.getElementById('saveGeminiKeyBtn').addEventListener('click', () => {
       const val = document.getElementById('geminiApiKeyInput').value.trim();
       try {
@@ -4184,3 +4337,4 @@ ${JSON.stringify(summaryRecords)}`;
 // build-v16
 // build-v17
 // build-v18
+// build-v19
