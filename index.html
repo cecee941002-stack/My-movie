@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>취미 아카이브</title>
+  <link rel="stylesheet" href="./style.css?v=1" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- TOP STICKY HEADER -->
+    <header class="top-header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="4" rx="1"></rect>
+            <path d="M5 8v11a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8"></path>
+            <line x1="10" y1="13" x2="14" y2="13"></line>
+          </svg>
+        </div>
+        <span class="brand-title">취미 아카이브</span>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="openSettingsBtn" class="icon-btn" aria-label="설정">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+        <button type="button" id="themeToggleBtn" class="icon-btn" aria-label="테마 전환"></button>
+        <button type="button" id="openAddBtn" class="add-pill-btn">+ 기록하기</button>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+      <!-- TAB 1: HOME -->
+      <section id="viewHome">
+        <div id="catRow" class="cat-row"></div>
+        <div id="statusBar" class="status-bar"></div>
+        <div class="search-row">
+          <div class="search-box">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--text-muted);flex-shrink:0;">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="text" id="searchInput" placeholder="제목, 감독·작가, #태그 검색..." />
+          </div>
+          <button type="button" id="openFilterBtn" class="filter-btn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="4" y1="6" x2="20" y2="6"></line>
+              <line x1="7" y1="12" x2="17" y2="12"></line>
+              <line x1="10" y1="18" x2="14" y2="18"></line>
+            </svg>
+            필터
+          </button>
+        </div>
+        <div id="cardGrid" class="card-grid"></div>
+      </section>
+
+      <!-- TAB 2: STATS -->
+      <section id="viewStats" class="hidden">
+        <div class="subtab-bar">
+          <button type="button" class="subtab-btn active" data-subtab="awards">🏆 시상식 · 월별</button>
+          <button type="button" class="subtab-btn" data-subtab="creators">🎬 크리에이터</button>
+          <button type="button" class="subtab-btn" data-subtab="trophies">🏆 트로피</button>
+        </div>
+        <div id="statsContent"></div>
+      </section>
+
+      <!-- TAB 3: TASTE BOARD -->
+      <section id="viewTaste" class="hidden">
+        <div class="taste-subtab-bar">
+          <button type="button" class="taste-subtab-btn" data-taste-subtab="themes">AI 취향 테마</button>
+          <button type="button" class="taste-subtab-btn active" data-taste-subtab="stampbook">🏆 챌린지</button>
+        </div>
+
+        <div id="tasteThemesSection" class="hidden">
+          <div class="taste-header">
+            <div>
+              <div style="font-size:16px;font-weight:800;">AI 취향보드</div>
+              <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">기록된 작품을 분석해 자동으로 테마를 묶어줍니다.</div>
+            </div>
+            <button type="button" id="aiReclassBtn" class="ai-reclass-btn">🤖 AI 전체 재분류</button>
+          </div>
+          <div id="themeGrid" class="theme-grid"></div>
+        </div>
+
+        <div id="tasteStampbookSection">
+          <div id="stampSummaryRow" class="stamp-summary-row"></div>
+          <div id="stampbookList"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- FLOATING MINI MUSIC BAR -->
+    <div id="miniPlayerBar" class="mini-player-bar">
+      <div class="mini-player-accent"></div>
+      <div class="mini-player-inner">
+        <div id="miniPlayerThumb" class="mini-player-thumb" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18V5l12-2v13"></path>
+            <circle cx="6" cy="18" r="3"></circle>
+            <circle cx="18" cy="16" r="3"></circle>
+          </svg>
+        </div>
+        <div id="miniPlayerMeta" class="mini-player-meta">
+          <div id="miniPlayerTitle" class="mini-player-title">OST 제목</div>
+          <div id="miniPlayerSub" class="mini-player-sub">작품명 OST</div>
+        </div>
+        <div class="mini-player-controls">
+          <button type="button" id="miniToggleBtn" class="mini-ctrl-btn" aria-label="재생/일시정지"></button>
+          <button type="button" id="miniCloseBtn" class="mini-ctrl-btn" aria-label="닫기">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOTTOM STICKY 3-TAB NAV -->
+    <nav class="bottom-nav">
+      <button type="button" class="nav-item active" data-tab="home">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 10.5L12 3l9 7.5"></path>
+          <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"></path>
+        </svg>
+        홈
+      </button>
+      <button type="button" class="nav-item" data-tab="stats">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="20" x2="18" y2="10"></line>
+          <line x1="12" y1="20" x2="12" y2="4"></line>
+          <line x1="6" y1="20" x2="6" y2="14"></line>
+        </svg>
+        통계
+      </button>
+      <button type="button" class="nav-item" data-tab="taste">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+          <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+          <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+          <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+        </svg>
+        취향보드
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL 1: ADD / EDIT RECORD -->
+  <div id="recordModal" class="modal-backdrop hidden">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <span id="recordModalTitle" class="sheet-title">새 취미 기록하기</span>
+        <button type="button" class="sheet-close" data-close="recordModal">✕</button>
+      </div>
+      <div class="sheet-body">
+        <div>
+          <div class="field-label">분야</div>
+          <div id="formCatPills" class="pill-wrap"></div>
+        </div>
+
+        <div class="two-col">
+          <div>
+            <div class="field-label">제목 *</div>
+            <input type="text" id="fTitle" class="text-input" placeholder="작품 제목" />
+          </div>
+          <div>
+            <div class="field-label">감독·작가·개발사</div>
+            <input type="text" id="fCreator" class="text-input" placeholder="크리에이터" />
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div>
+            <div class="field-label">날짜</div>
+            <input type="date" id="fDate" class="text-input" />
+          </div>
+          <div id="fTotalWrap" class="hidden">
+            <div id="fTotalLabel" class="field-label">전체 화수</div>
+            <input type="number" id="fTotal" class="text-input" min="1" placeholder="10" />
+          </div>
+        </div>
+
+        <div id="fVenueSection">
+          <div id="fVenueLabel" class="field-label">관람처 선택 (영화관 / OTT)</div>
+          <div id="fVenuePills" class="venue-rows"></div>
+          <input type="text" id="fVenueCustom" class="text-input hidden" style="margin-top:8px;" placeholder="관람처 직접 입력" />
+        </div>
+
+        <div class="rating-box">
+          <div class="field-label" style="margin-bottom:0;">
+            <span>내 평점 (0 = 미평가)</span>
+            <span id="fMyRatingVal" style="color:#D97706;font-size:13px;">★ 4.0</span>
+          </div>
+          <input type="range" id="fMyRating" class="range-slider" min="0" max="5" step="0.1" value="4.0" />
+
+          <div id="fMovieDramaScores" class="two-col">
+            <div>
+              <div class="field-label">🍅 로튼토마토 %</div>
+              <input type="number" id="fRt" class="text-input" min="0" max="100" placeholder="0~100" />
+            </div>
+            <div>
+              <div class="field-label">Ⓜ️ 메타크리틱</div>
+              <input type="number" id="fMeta" class="text-input" min="0" max="100" placeholder="0~100" />
+            </div>
+          </div>
+
+          <div id="fGameScores" class="hidden">
+            <div class="field-label">Ⓜ️ 메타크리틱</div>
+            <input type="number" id="fMetaGame" class="text-input" min="0" max="100" placeholder="0~100" />
+          </div>
+
+          <div id="fBookScores" class="hidden">
+            <div class="field-label">📘 알라딘 평점 (0~10)</div>
+            <div style="display:flex;gap:8px;">
+              <input type="number" id="fAladin" class="text-input" min="0" max="10" step="0.1" placeholder="예: 9.4" />
+              <button type="button" id="aladinLookupBtn" class="aladin-btn">🔍 알라딘 평점 조회</button>
+            </div>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;padding-top:4px;border-top:1px solid var(--border);">
+            <span style="color:var(--text-muted);">실시간 예상 점수</span>
+            <span id="fLiveScore" style="color:#10B981;font-size:14px;font-weight:900;">80</span>
+          </div>
+        </div>
+
+        <div>
+          <div class="field-label">감상 평가</div>
+          <div id="fSentimentPills" class="pill-wrap"></div>
+        </div>
+
+        <div>
+          <div class="field-label">추가 태그 (중복 선택)</div>
+          <div id="fExtraPills" class="pill-wrap"></div>
+        </div>
+
+        <div id="fOstBox" class="ost-input-box hidden">
+          <div class="field-label" style="margin-bottom:0;color:var(--accent-text);">
+            <span>🎵 대표 OST (유튜브 링크 · 선택)</span>
+            <button type="button" id="ostYtSearchBtn" style="font-size:11.5px;font-weight:800;color:var(--accent);">🔍 유튜브 검색</button>
+          </div>
+          <input type="text" id="fOstTitle" class="text-input" placeholder="OST 곡 제목 (예: Can You Hear The Music)" />
+          <input type="url" id="fOstUrl" class="text-input" placeholder="https://youtu.be/... 또는 유튜브 URL" />
+        </div>
+
+        <div>
+          <div class="field-label">한 줄 평 *</div>
+          <input type="text" id="fReview" class="text-input" placeholder="작품에 대한 솔직한 한 줄 감상" />
+        </div>
+
+        <div>
+          <div class="field-label">
+            <span>인생 대사 (선택)</span>
+            <span id="fQuoteCounter" style="font-size:11px;color:var(--text-muted);">0/34</span>
+          </div>
+          <input type="text" id="fQuote" class="text-input" maxlength="34" placeholder="기억에 남는 대사나 문장 (최대 34자)" />
+        </div>
+
+        <div>
+          <div class="field-label">상세 메모</div>
+          <textarea id="fMemo" class="textarea-input" placeholder="자유롭게 감상이나 메모를 남겨보세요."></textarea>
+        </div>
+      </div>
+      <div class="sheet-footer">
+        <button type="button" class="btn-secondary" data-close="recordModal">취소</button>
+        <button type="button" id="saveRecordBtn" class="btn-primary">저장하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: DETAIL MEMO -->
+  <div id="memoModal" class="modal-backdrop center hidden">
+    <div class="sheet">
+      <div class="sheet-header">
+        <div>
+          <div id="memoModalTitle" class="sheet-title">작품명</div>
+          <div id="memoModalSub" style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">메타 정보</div>
+        </div>
+        <button type="button" class="sheet-close" data-close="memoModal">✕</button>
+      </div>
+      <div class="sheet-body">
+        <div id="memoReviewPreview" style="background:var(--bg-review);border:1px solid var(--border-review);padding:10px 12px;border-radius:12px;font-size:12.5px;line-height:1.5;"></div>
+        <div>
+          <div class="field-label">상세 메모 (바로 수정 가능)</div>
+          <textarea id="memoTextarea" class="textarea-input" style="min-height:120px;" placeholder="상세 메모를 입력하세요..."></textarea>
+        </div>
+      </div>
+      <div class="sheet-footer">
+        <button type="button" id="memoEditFullBtn" class="btn-secondary">정보 수정</button>
+        <button type="button" id="memoSaveBtn" class="btn-primary">메모 저장</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: BOOK PAGE PROGRESS -->
+  <div id="pageModal" class="modal-backdrop center hidden">
+    <div class="sheet">
+      <div class="sheet-header">
+        <span id="pageModalTitle" class="sheet-title">독서 진행률</span>
+        <button type="button" class="sheet-close" data-close="pageModal">✕</button>
+      </div>
+      <div class="sheet-body">
+        <div class="two-col">
+          <div>
+            <div class="field-label">현재 페이지 (p)</div>
+            <input type="number" id="pCurrent" class="text-input" min="0" />
+          </div>
+          <div>
+            <div class="field-label">전체 페이지 (p)</div>
+            <input type="number" id="pTotal" class="text-input" min="1" />
+          </div>
+        </div>
+      </div>
+      <div class="sheet-footer">
+        <button type="button" class="btn-secondary" data-close="pageModal">취소</button>
+        <button type="button" id="savePageBtn" class="btn-primary">업데이트</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: FILTER SHEET -->
+  <div id="filterModal" class="modal-backdrop hidden">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <span class="sheet-title">상세 필터 및 정렬</span>
+        <button type="button" class="sheet-close" data-close="filterModal">✕</button>
+      </div>
+      <div class="sheet-body">
+        <div>
+          <div class="field-label">분야</div>
+          <div id="fltCatPills" class="pill-wrap"></div>
+        </div>
+        <div>
+          <div class="field-label">정렬</div>
+          <div id="fltSortPills" class="pill-wrap"></div>
+        </div>
+        <div>
+          <div class="field-label">연도</div>
+          <div id="fltYearPills" class="pill-wrap"></div>
+        </div>
+        <div>
+          <div class="field-label">감상 평가</div>
+          <div id="fltSentPills" class="pill-wrap"></div>
+        </div>
+        <div>
+          <div class="field-label">추가 필터 (중복)</div>
+          <div id="fltExtraPills" class="pill-wrap"></div>
+        </div>
+      </div>
+      <div class="sheet-footer">
+        <button type="button" id="resetFilterBtn" class="btn-secondary">초기화</button>
+        <button type="button" id="applyFilterBtn" class="btn-primary">적용하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 5: EXPANDED OST PLAYER -->
+  <div id="ostModal" class="modal-backdrop hidden">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <span id="ostModalHeader" class="sheet-title">🎧 지금 재생 중</span>
+        <button type="button" id="ostModalCloseBtn" class="sheet-close">✕</button>
+      </div>
+      <div class="sheet-body">
+        <div id="ostVideoWrap" class="ost-video-wrap hidden">
+          <iframe id="ostIframe" src="" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+        </div>
+        <div id="ostNoLinkBox" class="ost-empty-box hidden">
+          등록된 유튜브 OST 링크가 없습니다.<br />아래 버튼으로 유튜브에서 바로 검색해 보세요.
+        </div>
+        <div style="text-align:center;">
+          <div id="ostTrackName" style="font-size:15.5px;font-weight:800;"></div>
+          <div id="ostTrackSub" style="font-size:12px;color:var(--text-muted);margin-top:3px;"></div>
+        </div>
+      </div>
+      <div class="sheet-footer">
+        <button type="button" id="ostOpenYtBtn" class="btn-secondary">유튜브에서 열기</button>
+        <button type="button" id="ostMinimizeBtn" class="btn-primary">미니 모드로 접기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 6: SETTINGS & CONTENT MANAGEMENT -->
+  <div id="settingsModal" class="modal-backdrop hidden">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <span class="sheet-title">⚙️ 설정 및 콘텐츠 관리</span>
+        <button type="button" class="sheet-close" data-close="settingsModal">✕</button>
+      </div>
+      <div class="sheet-body">
+        <div style="background:var(--bg-soft);border-radius:12px;padding:11px 13px;display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div style="font-size:12px;font-weight:700;color:var(--text-muted);">로컬 저장소 사용량</div>
+            <div id="storageUsageText" style="font-size:15px;font-weight:800;margin-top:2px;">0 KB</div>
+          </div>
+          <button type="button" id="restoreSampleBtn" class="choice-pill" style="font-size:11.5px;">샘플 데이터 복원</button>
+        </div>
+
+        <div class="search-row" style="margin-top:0;">
+          <div class="search-box">
+            <input type="text" id="settingsSearch" placeholder="관리할 작품 검색..." />
+          </div>
+          <select id="settingsCatFilter" class="text-input" style="width:94px;padding:0 8px;height:40px;">
+            <option value="all">전체</option>
+            <option value="movie">영화</option>
+            <option value="drama">드라마</option>
+            <option value="game">게임</option>
+            <option value="book">책</option>
+          </select>
+        </div>
+
+        <div id="settingsList" style="max-height:290px;overflow-y:auto;"></div>
+      </div>
+      <div class="sheet-footer">
+        <button type="button" id="deleteSelectedBtn" class="btn-secondary" style="color:#DC2626;">선택 삭제 (0)</button>
+        <button type="button" class="btn-primary" data-close="settingsModal">완료</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 7: AI THEME RECOMMENDATIONS -->
+  <div id="recModal" class="modal-backdrop hidden">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <span id="recModalTitle" class="sheet-title">AI 추천 작품</span>
+        <button type="button" class="sheet-close" data-close="recModal">✕</button>
+      </div>
+      <div id="recModalBody" class="sheet-body"></div>
+      <div class="sheet-footer">
+        <button type="button" class="btn-primary" data-close="recModal">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 8: CREATOR PROFILE DOSSIER -->
+  <div id="creatorModal" class="modal-backdrop center hidden">
+    <div class="sheet">
+      <div class="sheet-header">
+        <span class="sheet-title">프로필</span>
+        <button type="button" class="sheet-close" data-close="creatorModal">✕</button>
+      </div>
+      <div id="creatorModalBody" class="sheet-body"></div>
+      <div class="sheet-footer">
+        <button type="button" class="btn-primary" data-close="creatorModal">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 9: ORIGINAL TICKET CERTIFICATE -->
+  <div id="certModal" class="ticket-modal-backdrop hidden">
+    <div class="ticket-canvas-wrap">
+      <canvas id="certCanvas" class="ticket-canvas" width="640" height="1120"></canvas>
+    </div>
+    <div class="ticket-modal-actions">
+      <button type="button" class="ticket-close-btn" data-close="certModal">닫기</button>
+      <button type="button" id="downloadCertBtn" class="ticket-save-btn">🎫 오리지널 티켓 저장하기</button>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast"></div>
+
+  <script src="./app.js?v=1"></script>
+</body>
+
+</html>
