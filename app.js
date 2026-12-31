@@ -570,6 +570,8 @@
     ostExpanded: false,
     settingsSelected: new Set(),
     deleteConfirmId: null,
+    wishlistCat: 'all',
+    wishlistSelected: new Set(),
     form: {
       category: 'movie',
       venue: 'CGV',
@@ -708,6 +710,7 @@
   function getFilteredRecords(ignoreStatus) {
     const q = state.search.trim().toLowerCase();
     const list = state.records.filter(r => {
+      if (r.status === 'wish') return false;
       if (state.category !== 'all' && r.category !== state.category) return false;
       if (!ignoreStatus && state.status !== 'all' && r.status !== state.status) return false;
       if (state.year !== 'all' && !(r.date || '').startsWith(state.year)) return false;
@@ -737,14 +740,14 @@
       `<button type="button" class="cat-pill ${state.category === c.id ? 'active' : ''}" data-cat="${c.id}">${c.label}</button>`
     ).join('');
 
+    if (state.status === 'wish') state.status = 'all';
     const baseList = getFilteredRecords(true);
-    const counts = { all: baseList.length, done: 0, in_progress: 0, wish: 0, drop: 0 };
+    const counts = { all: baseList.length, done: 0, in_progress: 0, drop: 0 };
     baseList.forEach(r => { if (counts[r.status] !== undefined) counts[r.status]++; });
     const statusTabs = [
       { id: 'all', label: '전체' },
       { id: 'done', label: '완료' },
       { id: 'in_progress', label: '진행중' },
-      { id: 'wish', label: '예정' },
       { id: 'drop', label: '하차' }
     ];
     document.getElementById('statusBar').innerHTML = statusTabs.map(s =>
@@ -2892,7 +2895,155 @@ ${JSON.stringify(summaryRecords)}`;
     document.getElementById('deleteSelectedBtn').textContent = `선택 삭제 (${state.settingsSelected.size})`;
   }
 
+  /* ===== WISHLIST SHOPPING CART ===== */
+  function getWishlistItems() {
+    return state.records.filter(r => r.status === 'wish');
+  }
+
+  function updateWishlistBadge() {
+    const items = getWishlistItems();
+    const badge = document.getElementById('wishlistBadge');
+    if (badge) {
+      badge.textContent = String(items.length);
+      badge.classList.toggle('hidden', items.length === 0);
+    }
+  }
+
+  function getWishlistSourceTag(r) {
+    const memo = String(r.memo || '');
+    const rev = String(r.review || '');
+    if (memo.includes('취향보드') || memo.includes('유니버스')) return 'AI 추천';
+    if (rev.includes('스탬프북') || memo.includes('챌린지')) return '챌린지';
+    return '';
+  }
+
+  function getWishlistExternalScore(r) {
+    if (r.category === 'book' && r.aladin !== null && r.aladin !== '') {
+      return `📘 ${Number(r.aladin).toFixed(1)}`;
+    }
+    if ((r.category === 'movie' || r.category === 'drama') && r.rt !== null && r.rt !== '') {
+      return `🍅 ${r.rt}%`;
+    }
+    if (r.meta !== null && r.meta !== '') {
+      return `Ⓜ️ ${r.meta}`;
+    }
+    return '';
+  }
+
+  function startWishlistRecords(ids) {
+    const idSet = new Set(ids);
+    const targets = state.records.filter(r => r.status === 'wish' && idSet.has(r.id));
+    if (!targets.length) return;
+
+    const today = getLocalTodayKey();
+    targets.forEach(r => {
+      r.status = 'in_progress';
+      r.date = today;
+      if (r.category === 'drama' && (!r.progress || r.progress < 1)) r.progress = 1;
+      if (r.category === 'book' && !r.progress) r.progress = 0;
+      state.wishlistSelected.delete(r.id);
+    });
+
+    saveRecords();
+    updateWishlistBadge();
+    closeModal('wishlistModal');
+    state.tab = 'home';
+    state.status = 'in_progress';
+    renderAll();
+
+    if (targets.length === 1) {
+      showToast(`▶ '${targets[0].title}' 감상을 시작합니다!`);
+    } else {
+      showToast(`▶ 선택한 ${targets.length}개 작품 감상을 시작합니다!`);
+    }
+  }
+
+  function renderWishlistModal() {
+    const allWish = getWishlistItems();
+    updateWishlistBadge();
+
+    // Clean stale selected IDs
+    const validIds = new Set(allWish.map(r => r.id));
+    Array.from(state.wishlistSelected).forEach(id => {
+      if (!validIds.has(id)) state.wishlistSelected.delete(id);
+    });
+
+    document.getElementById('wishlistModalTitle').textContent = `🛒 위시리스트 장바구니 (${allWish.length})`;
+
+    // Category filter pills
+    const catCounts = { all: allWish.length, movie: 0, drama: 0, game: 0, book: 0 };
+    allWish.forEach(r => { if (catCounts[r.category] !== undefined) catCounts[r.category]++; });
+    document.getElementById('wishCatRow').innerHTML = CATEGORIES.map(c =>
+      `<button type="button" class="cat-pill ${state.wishlistCat === c.id ? 'active' : ''}" data-wish-cat="${c.id}">${c.label} (${catCounts[c.id] || 0})</button>`
+    ).join('');
+
+    const filtered = state.wishlistCat === 'all'
+      ? allWish
+      : allWish.filter(r => r.category === state.wishlistCat);
+
+    // Select All checkbox state
+    const selectAllCb = document.getElementById('wishSelectAllCb');
+    if (selectAllCb) {
+      selectAllCb.checked = filtered.length > 0 && filtered.every(r => state.wishlistSelected.has(r.id));
+      selectAllCb.disabled = filtered.length === 0;
+    }
+
+    const delSelBtn = document.getElementById('wishDeleteSelBtn');
+    if (delSelBtn) {
+      const selCount = state.wishlistSelected.size;
+      delSelBtn.textContent = selCount > 0 ? `선택 삭제 (${selCount})` : '선택 삭제';
+      delSelBtn.classList.toggle('active', selCount > 0);
+    }
+
+    const startSelBtn = document.getElementById('wishStartSelBtn');
+    if (startSelBtn) {
+      const selCount = state.wishlistSelected.size;
+      startSelBtn.textContent = `🛒 선택한 ${selCount}개 작품 감상 시작하기`;
+    }
+
+    const listEl = document.getElementById('wishlistList');
+    if (!filtered.length) {
+      listEl.innerHTML = `<div class="empty-state" style="padding:36px 14px;">장바구니에 담긴 작품이 없습니다.<br /><b>취향보드</b>의 유니버스나 챌린지에서 마음에 드는 작품을 담아보세요!</div>`;
+      return;
+    }
+
+    const catEmojiMap = { movie: '🎬', drama: '📺', game: '🎮', book: '📚' };
+    const catNameMap = { movie: '영화', drama: '드라마', game: '게임', book: '책' };
+
+    listEl.innerHTML = filtered.map(r => {
+      const [c1, c2] = getPalette(r);
+      const checked = state.wishlistSelected.has(r.id);
+      const catEmoji = catEmojiMap[r.category] || '🎬';
+      const catName = catNameMap[r.category] || '작품';
+      const extScore = getWishlistExternalScore(r);
+      const srcTag = getWishlistSourceTag(r);
+
+      const metaParts = [`${catEmoji} ${catName}`];
+      if (r.venue) metaParts.push(escapeHtml(r.venue));
+      if (extScore) metaParts.push(extScore);
+
+      return `
+        <div class="wish-item ${checked ? 'selected' : ''}">
+          <input type="checkbox" class="wish-item-cb" data-wish-sel-id="${r.id}" ${checked ? 'checked' : ''} />
+          <div class="wish-thumb" style="background:linear-gradient(150deg, ${c1}, ${c2});">${catEmoji}</div>
+          <div class="wish-info">
+            <div class="wish-title">${escapeHtml(r.title)}</div>
+            <div class="wish-meta">
+              <span>${metaParts.join(' · ')}</span>
+              ${srcTag ? `<span class="wish-source-tag">🏷️ ${srcTag}</span>` : ''}
+            </div>
+          </div>
+          <div class="wish-actions">
+            <button type="button" class="wish-start-btn" data-wish-start-id="${r.id}">▶ 바로 시작</button>
+            <button type="button" class="wish-remove-btn" data-wish-del-id="${r.id}" aria-label="삭제">✕</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
   function renderAll() {
+    updateWishlistBadge();
     document.getElementById('viewHome').classList.toggle('hidden', state.tab !== 'home');
     document.getElementById('viewStats').classList.toggle('hidden', state.tab !== 'stats');
     document.getElementById('viewTaste').classList.toggle('hidden', state.tab !== 'taste');
@@ -2909,6 +3060,74 @@ ${JSON.stringify(summaryRecords)}`;
       applyTheme(!document.body.classList.contains('dark'));
     });
     document.getElementById('openAddBtn').addEventListener('click', () => openRecordModal(null));
+    document.getElementById('openWishlistBtn').addEventListener('click', () => {
+      state.wishlistCat = 'all';
+      renderWishlistModal();
+      openModal('wishlistModal');
+    });
+    document.getElementById('wishSelectAllCb').addEventListener('change', e => {
+      const allWish = getWishlistItems();
+      const filtered = state.wishlistCat === 'all'
+        ? allWish
+        : allWish.filter(r => r.category === state.wishlistCat);
+      if (e.target.checked) {
+        filtered.forEach(r => state.wishlistSelected.add(r.id));
+      } else {
+        filtered.forEach(r => state.wishlistSelected.delete(r.id));
+      }
+      renderWishlistModal();
+    });
+    document.getElementById('wishDeleteSelBtn').addEventListener('click', () => {
+      if (!state.wishlistSelected.size) {
+        showToast('삭제할 작품을 먼저 선택해 주세요.');
+        return;
+      }
+      const cnt = state.wishlistSelected.size;
+      state.records = state.records.filter(r => !(r.status === 'wish' && state.wishlistSelected.has(r.id)));
+      state.wishlistSelected.clear();
+      saveRecords();
+      renderWishlistModal();
+      if (state.tab === 'taste') renderTasteBoard();
+      showToast(`장바구니에서 ${cnt}개 작품을 비웠습니다.`);
+    });
+    document.getElementById('wishCatRow').addEventListener('click', e => {
+      const btn = e.target.closest('[data-wish-cat]');
+      if (!btn) return;
+      state.wishlistCat = btn.dataset.wishCat;
+      renderWishlistModal();
+    });
+    document.getElementById('wishlistList').addEventListener('change', e => {
+      const cb = e.target.closest('[data-wish-sel-id]');
+      if (!cb) return;
+      const id = cb.dataset.wishSelId;
+      if (cb.checked) state.wishlistSelected.add(id);
+      else state.wishlistSelected.delete(id);
+      renderWishlistModal();
+    });
+    document.getElementById('wishlistList').addEventListener('click', e => {
+      const startBtn = e.target.closest('[data-wish-start-id]');
+      if (startBtn) {
+        startWishlistRecords([startBtn.dataset.wishStartId]);
+        return;
+      }
+      const delBtn = e.target.closest('[data-wish-del-id]');
+      if (delBtn) {
+        const id = delBtn.dataset.wishDelId;
+        state.records = state.records.filter(r => r.id !== id);
+        state.wishlistSelected.delete(id);
+        saveRecords();
+        renderWishlistModal();
+        if (state.tab === 'taste') renderTasteBoard();
+        showToast('위시리스트에서 삭제했습니다.');
+      }
+    });
+    document.getElementById('wishStartSelBtn').addEventListener('click', () => {
+      if (!state.wishlistSelected.size) {
+        showToast('감상을 시작할 작품을 체크해 주세요.');
+        return;
+      }
+      startWishlistRecords(Array.from(state.wishlistSelected));
+    });
     document.getElementById('openSettingsBtn').addEventListener('click', () => {
       state.settingsSelected.clear();
       state.deleteConfirmId = null;
@@ -2954,11 +3173,12 @@ ${JSON.stringify(summaryRecords)}`;
         if (!rec) return;
 
         if (act === 'cycleStatus') {
-          const order = ['wish', 'in_progress', 'done', 'drop'];
+          const order = ['in_progress', 'done', 'drop'];
           const prev = rec.status;
-          const next = order[(order.indexOf(prev) + 1) % order.length];
+          const idx = order.indexOf(prev);
+          const next = order[(idx + 1) % order.length];
           rec.status = next;
-          if (next === 'in_progress' && (prev === 'done' || prev === 'wish' || prev === 'drop')) {
+          if (next === 'in_progress' && prev !== 'in_progress') {
             if (rec.category === 'drama') rec.progress = 1;
             if (rec.category === 'book') rec.progress = 0;
           }
@@ -3262,8 +3482,9 @@ ${JSON.stringify(summaryRecords)}`;
       newRec.theme = classifyTheme(newRec);
       state.records.unshift(newRec);
       saveRecords();
+      updateWishlistBadge();
       renderTasteBoard();
-      showToast('위시리스트 담기완료');
+      showToast('🛒 위시리스트 장바구니에 담겼습니다!');
     });
     document.getElementById('ticketFlipScene').addEventListener('click', () => {
       setTicketFlipped(!state.ticketFlipped);
@@ -3325,9 +3546,10 @@ ${JSON.stringify(summaryRecords)}`;
       btn.textContent = '담김 ✓';
       btn.classList.add('added');
       btn.disabled = true;
+      updateWishlistBadge();
       renderThemeDetailModal();
       if (state.tab === 'taste') renderTasteBoard();
-      showToast('위시리스트 담기완료');
+      showToast('🛒 위시리스트 장바구니에 담겼습니다!');
     });
 
     document.getElementById('saveGeminiKeyBtn').addEventListener('click', () => {
