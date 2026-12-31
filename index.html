@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>취미 아카이브</title>
-  <link rel="stylesheet" href="./style.css?v=1" />
+  <link rel="stylesheet" href="./style.css?v=2" />
 </head>
 <body>
   <div class="app-shell">
@@ -77,13 +77,19 @@
 
         <div id="tasteThemesSection" class="hidden">
           <div class="taste-header">
-            <div>
-              <div style="font-size:16px;font-weight:800;">AI 취향보드</div>
-              <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">기록된 작품을 분석해 자동으로 테마를 묶어줍니다.</div>
+            <div style="min-width:0;flex:1;">
+              <div style="display:flex;align-items:center;gap:6px;">
+                <span style="font-size:16px;font-weight:800;">AI 취향보드</span>
+                <span id="aiEngineBadge" class="ai-engine-badge">기본 AI</span>
+              </div>
+              <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">내가 기록한 작품들을 AI가 분석해 테마로 묶었어요</div>
             </div>
-            <button type="button" id="aiReclassBtn" class="ai-reclass-btn">🤖 AI 전체 재분류</button>
+            <div style="display:flex;gap:6px;flex-shrink:0;">
+              <button type="button" id="shuffleThemesBtn" class="ai-reclass-btn" title="랜덤 10개 다시 뽑기">🔄 랜덤 10개</button>
+              <button type="button" id="aiReclassBtn" class="ai-reclass-btn primary">🤖 AI 분석</button>
+            </div>
           </div>
-          <div id="themeGrid" class="theme-grid"></div>
+          <div id="themeGrid" class="modern-theme-list"></div>
         </div>
 
         <div id="tasteStampbookSection">
@@ -395,6 +401,18 @@
         <button type="button" class="sheet-close" data-close="settingsModal">✕</button>
       </div>
       <div class="sheet-body">
+        <div style="background:var(--accent-soft);border:1px solid rgba(79,70,229,0.22);border-radius:14px;padding:12px 13px;display:flex;flex-direction:column;gap:8px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:12.5px;font-weight:800;color:var(--accent-text);">🤖 Gemini AI 연동 (취향 테마 분석)</span>
+            <span id="geminiKeyStatus" style="font-size:11px;font-weight:800;color:var(--text-muted);">미설정</span>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <input type="password" id="geminiApiKeyInput" class="text-input" style="background:var(--bg-card);height:38px;font-size:12.5px;" placeholder="AIza... Gemini API 키 입력" />
+            <button type="button" id="saveGeminiKeyBtn" class="aladin-btn" style="height:38px;padding:0 13px;background:var(--accent);">저장</button>
+          </div>
+          <div style="font-size:11px;color:var(--text-muted);line-height:1.4;">API 키를 저장하면 내 기록 전체를 Gemini AI가 직접 분석해 맞춤형 취향 테마와 분야별 추천작을 생성합니다.</div>
+        </div>
+
         <div style="background:var(--bg-soft);border-radius:12px;padding:11px 13px;display:flex;justify-content:space-between;align-items:center;">
           <div>
             <div style="font-size:12px;font-weight:700;color:var(--text-muted);">로컬 저장소 사용량</div>
@@ -425,15 +443,26 @@
     </div>
   </div>
 
-  <!-- MODAL 7: AI THEME RECOMMENDATIONS -->
+  <!-- MODAL 7: AI THEME DETAIL & RECOMMENDATIONS -->
   <div id="recModal" class="modal-backdrop hidden">
     <div class="sheet">
       <div class="sheet-handle"></div>
-      <div class="sheet-header">
-        <span id="recModalTitle" class="sheet-title">AI 추천 작품</span>
+      <div class="sheet-header" style="border-bottom:none;padding-bottom:6px;">
+        <div>
+          <span id="recThemePill" class="theme-detail-pill">AI 취향 테마</span>
+          <div id="recModalTitle" class="sheet-title" style="font-size:18px;margin-top:5px;">테마 제목</div>
+          <div id="recModalSub" style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">내 기록 0개 · AI 추천 4개</div>
+        </div>
         <button type="button" class="sheet-close" data-close="recModal">✕</button>
       </div>
-      <div id="recModalBody" class="sheet-body"></div>
+      <div class="sheet-body" style="padding-top:6px;">
+        <div id="recAiInsight" class="theme-insight-box"></div>
+        <div class="theme-modal-tabs">
+          <button type="button" class="theme-modal-tab active" data-theme-modal-tab="recorded" id="tabRecordedBtn">내 기록한 작품 (0)</button>
+          <button type="button" class="theme-modal-tab" data-theme-modal-tab="recommended" id="tabRecommendedBtn">AI 추천 작품 (4)</button>
+        </div>
+        <div id="recModalBody" style="display:flex;flex-direction:column;gap:10px;"></div>
+      </div>
       <div class="sheet-footer">
         <button type="button" class="btn-primary" data-close="recModal">닫기</button>
       </div>
@@ -468,7 +497,7 @@
   <!-- TOAST -->
   <div id="toast" class="toast"></div>
 
-  <script src="./app.js?v=1"></script>
+  <script src="./app.js?v=2"></script>
 </body>
 
 </html>
