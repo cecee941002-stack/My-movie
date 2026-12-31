@@ -2372,26 +2372,39 @@ body.dark .wish-source-tag {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 4px;
+  gap: 3px;
   background: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: 13px;
-  padding: 5px;
+  padding: 4px;
   margin-bottom: 10px;
   box-shadow: var(--shadow-sm);
 }
 .binder-page-btn {
   flex: 1;
+  min-width: 0;
   height: 30px;
+  padding: 0 2px;
   border-radius: 9px;
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 800;
   color: var(--text-muted);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 2px;
+  white-space: nowrap;
   transition: all 0.15s;
+}
+.binder-page-btn.hidden-tab {
+  flex: 1.25;
+  color: #2563EB;
+}
+body.dark .binder-page-btn.hidden-tab {
+  color: #93C5FD;
+}
+.binder-page-btn.hidden-tab.active {
+  background: #1D4ED8;
+  color: #FFFFFF;
 }
 .binder-page-btn.active {
   background: #111827;
@@ -2484,55 +2497,28 @@ body.dark .binder-page-btn.active {
   margin-bottom: 24%;
 }
 
-/* Collected ticket thumbnail */
+/* Collected full Original Ticket miniature */
 .mini-ticket-slot.collected {
-  border: 1px solid rgba(243, 217, 139, 0.85);
-  box-shadow: 0 2px 7px rgba(243, 217, 139, 0.28);
+  border: none;
+  background: transparent;
+  box-shadow: 0 2px 7px rgba(243, 217, 139, 0.34);
   cursor: pointer;
   padding: 0;
-  background: #1E160E;
+}
+.mini-ticket-slot.collected::before,
+.mini-ticket-slot.collected::after {
+  display: none;
 }
 .mini-ticket-slot.collected:active {
-  transform: scale(1.08);
+  transform: scale(1.1);
   z-index: 5;
 }
-.mini-ticket-art {
-  width: 100%;
-  height: 74%;
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-}
-.mini-ticket-art img {
+.mini-ticket-full-img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   display: block;
 }
-.mini-ticket-emoji {
-  font-size: 13px;
-  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.65));
-}
-.mini-ticket-stub {
-  width: 100%;
-  height: 26%;
-  background: #1A130B;
-  border-top: 1px dashed rgba(243, 217, 139, 0.65);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #F8E7B9;
-  font-size: 6.5px;
-  font-weight: 900;
-  letter-spacing: -0.03em;
-}
 .mini-ticket-slot.collected.hidden-ticket {
-  border-color: rgba(147, 197, 253, 0.85);
-  box-shadow: 0 2px 7px rgba(59, 130, 246, 0.32);
-}
-.mini-ticket-slot.collected.hidden-ticket .mini-ticket-stub {
-  background: #0F1C36;
-  color: #93C5FD;
+  box-shadow: 0 2px 7px rgba(59, 130, 246, 0.38);
 }
