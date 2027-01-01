@@ -4528,6 +4528,8 @@ ${JSON.stringify(summaryRecords)}`;
       accModal.classList.toggle('auth-forced', !isLoggedIn);
       if (!isLoggedIn) {
         accModal.classList.remove('hidden');
+      } else {
+        accModal.classList.add('hidden');
       }
     }
   }
@@ -5529,7 +5531,7 @@ ${JSON.stringify(summaryRecords)}`;
       closeModal('memoModal');
       openRecordModal(id);
     });
-    document.getElementById('memoDeleteBtn')?.addEventListener('click', () => {
+    function handleMemoCardDelete() {
       const id = state.memoId;
       const rec = state.records.find(r => r.id === id);
       if (!rec) return;
@@ -5568,6 +5570,11 @@ ${JSON.stringify(summaryRecords)}`;
       closeModal('memoModal');
       renderAll();
       showToast(`'${rec.title}' 카드가 삭제되었습니다.`);
+    }
+    document.getElementById('memoModal').addEventListener('click', e => {
+      if (e.target.closest('#memoDeleteBtn')) {
+        handleMemoCardDelete();
+      }
     });
 
     document.getElementById('savePageBtn').addEventListener('click', () => {
@@ -6089,4 +6096,4 @@ ${JSON.stringify(summaryRecords)}`;
   if (document.readyState !== 'loading') bootApp();
 })();
 // cache-sync v8
-// build-v44
+// build-v45
