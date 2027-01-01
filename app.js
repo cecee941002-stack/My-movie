@@ -678,6 +678,7 @@
       series: false,
       perk: false,
       filmAdapt: false,
+      friendRec: false,
       poster: ''
     },
     tempFilter: null,
@@ -3371,6 +3372,7 @@ ${JSON.stringify(summaryRecords)}`;
     state.form.series = rec ? !!rec.series : false;
     state.form.perk = rec ? !!rec.perk : false;
     state.form.filmAdapt = rec ? !!rec.filmAdapt : false;
+    state.form.friendRec = rec ? !!rec.friendRec : false;
 
     const knownVenues = [...THEATERS, ...OTTS, ...GAME_PLATFORMS, ...BOOK_PLATFORMS];
     if (rec && rec.venue && !knownVenues.includes(rec.venue)) {
@@ -3489,6 +3491,7 @@ ${JSON.stringify(summaryRecords)}`;
     if (cat === 'movie') {
       extraHtml += `<button type="button" class="choice-pill ${state.form.perk ? 'active' : ''}" data-fextra="perk">🖼️ 특전 보유</button>`;
     }
+    extraHtml += `<button type="button" class="choice-pill ${state.form.friendRec ? 'active' : ''}" data-fextra="friendRec" style="${state.form.friendRec ? 'background:#DB2777;border-color:#DB2777;color:#FFFFFF;' : 'border-color:rgba(219,39,119,0.35);color:#BE185D;'}">💌 친구에게 추천하기</button>`;
     document.getElementById('fExtraPills').innerHTML = extraHtml;
     document.getElementById('fOstBox').classList.toggle('hidden', !(cat !== 'book' && state.form.ost));
 
@@ -3554,6 +3557,7 @@ ${JSON.stringify(summaryRecords)}`;
       filmAdapt: cat === 'book' && state.form.filmAdapt,
       series: state.form.series,
       perk: cat === 'movie' && state.form.perk,
+      friendRec: !!state.form.friendRec,
       ostTitle: cat !== 'book' && state.form.ost ? document.getElementById('fOstTitle').value.trim() : '',
       ostUrl: cat !== 'book' && state.form.ost ? document.getElementById('fOstUrl').value.trim() : '',
       review,
@@ -4016,6 +4020,21 @@ ${JSON.stringify(summaryRecords)}`;
     ]
   };
 
+  function getMyFriendRecommendations() {
+    return (state.records || [])
+      .filter(r => !!r.friendRec)
+      .sort((a, b) => calcScore(b) - calcScore(a) || (b.date || '').localeCompare(a.date || ''))
+      .slice(0, 5)
+      .map(r => ({
+        cat: r.category,
+        title: r.title,
+        creator: r.creator || '',
+        score: calcScore(r) || (r.myRating > 0 ? Math.round((r.myRating / 5) * 100) : 95),
+        venue: r.venue || '',
+        poster: r.poster || ''
+      }));
+  }
+
   function loadFriendsState() {
     try {
       let code = (localStorage.getItem(MY_FRIEND_CODE_KEY) || '').trim();
@@ -4144,7 +4163,7 @@ ${JSON.stringify(summaryRecords)}`;
     state.friendBinderPage = 1;
 
     document.getElementById('fpAvatar').textContent = (f.name || '?').slice(0, 1);
-    document.getElementById('fpTitle').textContent = `${f.name}님의 아카이브 (구경 중)`;
+    document.getElementById('fpTitle').textContent = `${f.name}님의 아카이브`;
     document.getElementById('fpSub').textContent = `${f.name}님의 아카이브 종합 프로필`;
 
     const body = document.getElementById('friendProfileBody');
@@ -4176,12 +4195,19 @@ ${JSON.stringify(summaryRecords)}`;
       `<span class="fp-hero-pill">🎟️ 티켓 ${c.tickets || 0}개</span>`
     ].filter(Boolean).join('');
 
+    const localPosterMap = new Map();
+    (state.records || []).forEach(r => {
+      const p = (r.poster || '').trim();
+      if (p) localPosterMap.set(normalizeTitleKey(r.title), p);
+    });
+
     const awardsHtml = (f.awards || []).slice(0, 3).map(a => {
       const [c1, c2] = getPalette({ category: a.cat, title: a.title });
+      const resolvedPoster = (a.poster || '').trim() || localPosterMap.get(normalizeTitleKey(a.title)) || '';
       return `
         <div class="fp-award-card">
           <div class="fp-award-poster" style="background:linear-gradient(150deg, ${c1}, ${c2});">
-            ${a.poster ? `<img class="mini-poster-img" src="${escapeHtml(a.poster)}" alt="" loading="lazy" onerror="this.remove();" /><div class="poster-overlay"></div>` : ''}
+            ${resolvedPoster ? `<img class="mini-poster-img" src="${escapeHtml(resolvedPoster)}" alt="" loading="lazy" onerror="this.remove();" /><div class="poster-overlay"></div>` : ''}
             <span class="fp-award-poster-txt">${escapeHtml(a.title)}</span>
           </div>
           <div class="fp-award-title">${escapeHtml(a.title)}</div>
@@ -4217,8 +4243,8 @@ ${JSON.stringify(summaryRecords)}`;
         <div style="display:flex;align-items:center;gap:9px;min-width:0;">
           <span style="font-size:17px;">👀</span>
           <div style="min-width:0;">
-            <div style="font-size:13px;font-weight:800;color:var(--text-main);">${escapeHtml(f.name)}님과 함께 보고 싶은 위시리스트</div>
-            <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">추천 작품을 내 장바구니에 바로 담기</div>
+            <div style="font-size:13px;font-weight:800;color:var(--text-main);">${escapeHtml(f.name)}님이 추천하는 위시리스트</div>
+            <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">친구가 직접 추천한 상위 5개 작품 담기</div>
           </div>
         </div>
         <span style="color:var(--text-muted);font-weight:800;flex-shrink:0;">›</span>
@@ -4299,8 +4325,8 @@ ${JSON.stringify(summaryRecords)}`;
     const f = (state.friendsData.friends || []).find(item => item.id === state.activeFriendId);
     if (!f) return;
 
-    const picks = f.wishlistPicks || [];
-    document.getElementById('friendSubTitle').textContent = `👀 ${f.name}님의 추천 위시리스트`;
+    const picks = (f.wishlistPicks || []).slice(0, 5);
+    document.getElementById('friendSubTitle').textContent = `👀 ${f.name}님이 추천하는 위시리스트 (TOP ${picks.length})`;
     document.getElementById('friendSubBody').innerHTML = picks.length ? picks.map((item, idx) => {
       const exists = state.records.some(r => normalizeTitleKey(r.title) === normalizeTitleKey(item.title));
       const catLabel = CATEGORIES.find(c => c.id === item.cat)?.label || '작품';
@@ -4546,6 +4572,7 @@ ${JSON.stringify(summaryRecords)}`;
           review: `${f.name}님 아카이브에서 담은 추천 작품`,
           quote: '',
           memo: '',
+          poster: item.poster || (state.records.find(r => normalizeTitleKey(r.title) === normalizeTitleKey(item.title) && r.poster)?.poster) || '',
           progress: 0,
           total: item.cat === 'drama' ? 10 : (item.cat === 'book' ? 300 : 0)
         };
@@ -5210,13 +5237,13 @@ ${JSON.stringify(summaryRecords)}`;
   if (document.readyState !== 'loading') bootApp();
 })();
 // cache-sync v7
-// build-v29
-// build-v29
-// build-v29
-// build-v29
-// build-v29
-// build-v29
-// build-v29
-// build-v29
-// build-v29
-// build-v29
+// build-v30
+// build-v30
+// build-v30
+// build-v30
+// build-v30
+// build-v30
+// build-v30
+// build-v30
+// build-v30
+// build-v30
