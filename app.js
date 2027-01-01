@@ -1327,6 +1327,26 @@
     } catch (e) {}
   }
 
+  function loadCorsImage(src) {
+    return new Promise(resolve => {
+      if (!src) return resolve(null);
+      const img = new Image();
+      if (!String(src).startsWith('data:')) img.crossOrigin = 'anonymous';
+      img.onload = () => resolve(img);
+      img.onerror = () => {
+        if (img.crossOrigin) {
+          const fallback = new Image();
+          fallback.onload = () => resolve(fallback);
+          fallback.onerror = () => resolve(null);
+          fallback.src = src;
+        } else {
+          resolve(null);
+        }
+      };
+      img.src = src;
+    });
+  }
+
   function compressImageDataUrl(srcDataUrl, maxW, maxH, quality) {
     return new Promise((resolve, reject) => {
       const img = new Image();
@@ -1742,18 +1762,11 @@
       }
 
       if (cachedArtUrl) {
-        const rawImg = new Image();
-        rawImg.onload = () => {
+        loadCorsImage(cachedArtUrl).then(rawImg => {
           const thumbUrl = buildMiniTicketThumbDataUrl(ch, serialNo, rawImg, prefVar);
           miniTicketThumbCache.set(memKey, thumbUrl);
           imgEl.src = thumbUrl;
-        };
-        rawImg.onerror = () => {
-          const thumbUrl = buildMiniTicketThumbDataUrl(ch, serialNo, null, prefVar);
-          miniTicketThumbCache.set(memKey, thumbUrl);
-          imgEl.src = thumbUrl;
-        };
-        rawImg.src = cachedArtUrl;
+        });
       } else {
         const thumbUrl = buildMiniTicketThumbDataUrl(ch, serialNo, null, prefVar);
         miniTicketThumbCache.set(memKey, thumbUrl);
@@ -2050,11 +2063,19 @@
 
       if (!rawDataUrl) throw new Error('이미지 데이터를 가져오지 못했습니다.');
 
-      const { img, dataUrl } = await compressImageDataUrl(rawDataUrl, 440, 620, 0.74);
+      let img = null;
+      let dataUrl = rawDataUrl;
+      if (String(rawDataUrl).startsWith('data:')) {
+        const compressed = await compressImageDataUrl(rawDataUrl, 440, 620, 0.74);
+        img = compressed.img;
+        dataUrl = compressed.dataUrl;
+      } else {
+        img = await loadCorsImage(rawDataUrl);
+      }
 
       saveTicketArtToCache(challenge.id, v, dataUrl);
       miniTicketThumbCache.clear();
-      if (state.cloudUser && !alreadyCompressed) {
+      if (state.cloudUser && !alreadyCompressed && String(dataUrl).startsWith('data:')) {
         uploadSharedTicketArt(challenge.id, v, dataUrl);
       }
       if (
@@ -2089,10 +2110,15 @@
     const cache = getTicketArtCache();
     const cachedUrl = cache[getTicketArtCacheKey(challenge.id, v)];
     if (cachedUrl) {
-      const img = new Image();
-      img.onload = () => renderTicketFront(challenge, serialNo, img, v);
-      img.onerror = () => renderTicketFront(challenge, serialNo, null, v);
-      img.src = cachedUrl;
+      loadCorsImage(cachedUrl).then(img => {
+        if (
+          state.currentCertChallenge &&
+          state.currentCertChallenge.id === challenge.id &&
+          state.currentCertVariant === v
+        ) {
+          renderTicketFront(challenge, serialNo, img, v);
+        }
+      });
     } else {
       renderTicketFront(challenge, serialNo, null, v);
       if (canAi) {
@@ -5883,13 +5909,13 @@ ${JSON.stringify(summaryRecords)}`;
   if (document.readyState !== 'loading') bootApp();
 })();
 // cache-sync v7
-// build-v39
-// build-v39
-// build-v39
-// build-v39
-// build-v39
-// build-v39
-// build-v39
-// build-v39
-// build-v39
-// build-v39
+// build-v40
+// build-v40
+// build-v40
+// build-v40
+// build-v40
+// build-v40
+// build-v40
+// build-v40
+// build-v40
+// build-v40
