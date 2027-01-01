@@ -19,6 +19,7 @@
   const FRIENDS_STORAGE_KEY = 'hobby_archive_friends_v1';
   const SHARE_DISABLED_KEY = 'hobby_archive_share_disabled_v1';
   const MY_FRIEND_CODE_KEY = 'hobby_archive_my_code_v1';
+  const CLOUD_AUTH_STORAGE_KEY = 'hobby_archive_cloud_auth_v1';
 
   const CATEGORIES = [
     { id: 'all', label: '전체' },
@@ -693,7 +694,9 @@
     friendsData: { requests: [], friends: [] },
     activeFriendId: null,
     friendBinderPage: 1,
-    unfriendConfirmId: null
+    unfriendConfirmId: null,
+    cloudUser: null,
+    isCloudSyncing: false
   };
 
   /* ===== HELPERS ===== */
@@ -819,6 +822,7 @@
   function saveRecords() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state.records));
+      scheduleCloudSync();
     } catch (e) {
       showToast('저장 공간이 부족합니다.');
     }
@@ -2013,9 +2017,10 @@
       }
       if (!rawDataUrl) throw lastErr || new Error('이미지 생성 실패');
 
-      const { img, dataUrl } = await compressImageDataUrl(rawDataUrl, 520, 720, 0.82);
+      const { img, dataUrl } = await compressImageDataUrl(rawDataUrl, 440, 620, 0.74);
 
       saveTicketArtToCache(challenge.id, v, dataUrl);
+      uploadSharedTicketArt(challenge.id, v, dataUrl);
       if (
         state.currentCertChallenge &&
         state.currentCertChallenge.id === challenge.id &&
@@ -4039,6 +4044,190 @@ ${JSON.stringify(summaryRecords)}`;
     if (state.tab === 'taste') renderTasteBoard();
   }
 
+  /* ===== CLOUD APPS SCRIPT SYNC & SHARED TICKET ART ===== */
+  function loadCloudAuth() {
+    try {
+      const raw = localStorage.getItem(CLOUD_AUTH_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.userId && parsed.pin) {
+          state.cloudUser = parsed;
+          state.myFriendCode = parsed.friendCode || state.myFriendCode;
+          state.shareDisabled = parsed.isPublic === false;
+          return;
+        }
+      }
+    } catch (e) {}
+    state.cloudUser = null;
+  }
+
+  function saveCloudAuth(userObj) {
+    state.cloudUser = userObj;
+    try {
+      if (userObj) localStorage.setItem(CLOUD_AUTH_STORAGE_KEY, JSON.stringify(userObj));
+      else localStorage.removeItem(CLOUD_AUTH_STORAGE_KEY);
+    } catch (e) {}
+  }
+
+  async function callCloudApi(payload) {
+    const proxyUrl = getProxyUrl();
+    if (!proxyUrl) throw new Error('중계 서버 URL이 설정되지 않았습니다.');
+    const res = await fetch(proxyUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    });
+    const text = await res.text();
+    let data = {};
+    try { data = JSON.parse(text); } catch (e) { throw new Error('서버 응답 형식 오류'); }
+    if (!data || !data.ok) {
+      throw new Error((data && data.error) || '서버 요청 실패');
+    }
+    return data;
+  }
+
+  function buildMyCloudSummary() {
+    const done = (state.records || []).filter(r => r.status === 'done');
+    const counts = { movie: 0, drama: 0, game: 0, book: 0, tickets: 0 };
+    done.forEach(r => {
+      if (counts[r.category] !== undefined) counts[r.category]++;
+    });
+    const allEv = evaluateStampbookChallenges(false);
+    const completedIds = allEv.filter(c => c.isComplete).map(c => c.id);
+    counts.tickets = completedIds.length;
+
+    const catLabels = [
+      { id: 'movie', label: '영화 대상' },
+      { id: 'drama', label: '드라마 대상' },
+      { id: 'game', label: '게임 대상' },
+      { id: 'book', label: '책 대상' }
+    ];
+    const awards = catLabels.map(c => {
+      const best = done.filter(r => r.category === c.id && calcScore(r) > 0)
+        .sort((a, b) => calcScore(b) - calcScore(a))[0];
+      if (!best) return null;
+      return {
+        cat: c.id,
+        catLabel: c.label,
+        title: best.title,
+        creator: best.creator || '',
+        score: calcScore(best),
+        poster: best.poster || ''
+      };
+    }).filter(Boolean).slice(0, 3);
+
+    const topCats = Object.entries({ '영화': counts.movie, '드라마': counts.drama, '게임': counts.game, '도서': counts.book })
+      .sort((a, b) => b[1] - a[1]);
+    const tagline = topCats[0][1] > 0
+      ? `${topCats[0][0]} 중심으로 나만의 아카이브를 채우는 중!`
+      : '새로운 작품 기록을 시작하는 중!';
+
+    return {
+      tagline,
+      counts,
+      awards,
+      completedChallengeIds: completedIds,
+      wishlistPicks: getMyFriendRecommendations()
+    };
+  }
+
+  function mergeSharedTicketArts(artsMap) {
+    if (!artsMap || typeof artsMap !== 'object') return;
+    const keys = Object.keys(artsMap);
+    if (!keys.length) return;
+    const localCache = getTicketArtCache();
+    let changed = false;
+    keys.forEach(k => {
+      const url = artsMap[k];
+      if (url && localCache[k] !== url) {
+        localCache[k] = url;
+        changed = true;
+      }
+    });
+    if (changed) {
+      try { localStorage.setItem(TICKET_ART_STORAGE, JSON.stringify(localCache)); } catch (e) {}
+      miniTicketThumbCache.clear();
+    }
+  }
+
+  let cloudSyncTimer = null;
+  function scheduleCloudSync() {
+    if (!state.cloudUser) return;
+    clearTimeout(cloudSyncTimer);
+    cloudSyncTimer = setTimeout(() => {
+      pushCloudSync(true);
+    }, 1200);
+  }
+
+  async function pushCloudSync(silent) {
+    if (!state.cloudUser || state.isCloudSyncing) return;
+    state.isCloudSyncing = true;
+    try {
+      const summary = buildMyCloudSummary();
+      const data = await callCloudApi({
+        action: 'syncAll',
+        userId: state.cloudUser.userId,
+        pin: state.cloudUser.pin,
+        records: state.records,
+        summary: summary,
+        tagline: summary.tagline
+      });
+      if (Array.isArray(data.requests) && Array.isArray(data.friends)) {
+        state.friendsData = { requests: data.requests, friends: data.friends };
+        saveFriendsState();
+        updateFriendReqBadge();
+        if (!document.getElementById('friendsModal').classList.contains('hidden')) {
+          renderFriendsModal();
+        }
+      }
+      if (data.ticketArts) mergeSharedTicketArts(data.ticketArts);
+      if (!silent) showToast('☁️ 구글 시트와 동기화되었습니다.');
+    } catch (err) {
+      if (!silent) showToast(`⚠️ 동기화 실패: ${err.message}`);
+    } finally {
+      state.isCloudSyncing = false;
+    }
+  }
+
+  async function uploadSharedTicketArt(challengeId, variant, dataUrl) {
+    if (!state.cloudUser || !dataUrl) return;
+    try {
+      await callCloudApi({
+        action: 'saveTicketArt',
+        userId: state.cloudUser.userId,
+        pin: state.cloudUser.pin,
+        artKey: getTicketArtCacheKey(challengeId, variant),
+        challengeId: challengeId,
+        variant: variant,
+        dataUrl: dataUrl
+      });
+    } catch (e) {}
+  }
+
+  function updateCloudAccountUI() {
+    const pill = document.getElementById('myFriendCodePill');
+    const nameEl = document.getElementById('cloudAccountNameText');
+    const subEl = document.getElementById('cloudAccountSubText');
+    const codeBox = document.getElementById('accCurrentCodeBox');
+    const codeTxt = document.getElementById('accMyCodeText');
+    const logoutBtn = document.getElementById('accLogoutBtn');
+
+    if (state.cloudUser) {
+      if (pill) pill.textContent = `${state.cloudUser.nickname} · ${state.cloudUser.friendCode}`;
+      if (nameEl) nameEl.textContent = `✅ ${state.cloudUser.nickname} (${state.cloudUser.friendCode})`;
+      if (subEl) subEl.textContent = '구글 시트 실시간 동기화 및 공용 AI 티켓 공유 중';
+      if (codeBox) codeBox.classList.remove('hidden');
+      if (codeTxt) codeTxt.textContent = state.cloudUser.friendCode;
+      if (logoutBtn) logoutBtn.classList.remove('hidden');
+    } else {
+      if (pill) pill.textContent = state.myFriendCode;
+      if (nameEl) nameEl.textContent = '미로그인 (로컬 미리보기 모드)';
+      if (subEl) subEl.textContent = '닉네임+PIN 등록 시 구글 시트·친구·AI 티켓이 연동됩니다.';
+      if (codeBox) codeBox.classList.add('hidden');
+      if (logoutBtn) logoutBtn.classList.add('hidden');
+    }
+  }
+
   /* ===== FRIENDS SHARING & PROFILE POPUP (FRONTEND PREVIEW) ===== */
   const SAMPLE_FRIENDS_DATA = {
     requests: [
@@ -4170,6 +4359,16 @@ ${JSON.stringify(summaryRecords)}`;
     try {
       localStorage.setItem(SHARE_DISABLED_KEY, state.shareDisabled ? '1' : '0');
     } catch (e) {}
+    if (state.cloudUser) {
+      state.cloudUser.isPublic = !state.shareDisabled;
+      saveCloudAuth(state.cloudUser);
+      callCloudApi({
+        action: 'setPublic',
+        userId: state.cloudUser.userId,
+        pin: state.cloudUser.pin,
+        isPublic: !state.shareDisabled
+      }).catch(() => {});
+    }
     syncShareSettingsUI();
   }
 
@@ -4579,9 +4778,16 @@ ${JSON.stringify(summaryRecords)}`;
       startWishlistRecords(Array.from(state.wishlistSelected));
     });
     document.getElementById('openFriendsBtn').addEventListener('click', () => {
+      if (!state.cloudUser) {
+        updateCloudAccountUI();
+        openModal('accountModal');
+        showToast('🔐 먼저 닉네임과 4자리 PIN으로 로그인해 주세요.');
+        return;
+      }
       state.unfriendConfirmId = null;
       renderFriendsModal();
       openModal('friendsModal');
+      pushCloudSync(true);
     });
     document.getElementById('toggleShareDisabledBtn').addEventListener('click', () => {
       setShareDisabled(!state.shareDisabled);
@@ -4593,38 +4799,74 @@ ${JSON.stringify(summaryRecords)}`;
       }
       showToast(`📋 내 친구 코드(${state.myFriendCode})가 복사되었습니다.`);
     });
-    document.getElementById('sendFriendReqBtn').addEventListener('click', () => {
+    document.getElementById('sendFriendReqBtn').addEventListener('click', async () => {
       const inp = document.getElementById('friendCodeInput');
       const code = (inp.value || '').trim().toUpperCase();
       if (!code) { showToast('친구 코드를 입력해 주세요.'); return; }
       if (code === state.myFriendCode) { showToast('본인의 친구 코드는 신청할 수 없습니다.'); return; }
       if ((state.friendsData.friends || []).length >= 10) { showToast('친구는 최대 10명까지 등록할 수 있습니다.'); return; }
       if ((state.friendsData.friends || []).some(f => f.code === code)) { showToast('이미 서로 친구로 등록된 코드입니다.'); return; }
-      inp.value = '';
-      showToast(`📨 ${code}님에게 친구 신청을 보냈습니다! (상대방 수락 대기 중)`);
+      if (!state.cloudUser) {
+        openModal('accountModal');
+        return;
+      }
+      const btn = document.getElementById('sendFriendReqBtn');
+      btn.disabled = true;
+      try {
+        const res = await callCloudApi({
+          action: 'sendFriendReq',
+          userId: state.cloudUser.userId,
+          pin: state.cloudUser.pin,
+          targetCode: code
+        });
+        inp.value = '';
+        showToast(`📨 ${res.targetName || code}님에게 친구 신청을 보냈습니다!`);
+      } catch (err) {
+        showToast(`⚠️ ${err.message}`);
+      } finally {
+        btn.disabled = false;
+      }
     });
-    document.getElementById('friendsModal').addEventListener('click', e => {
+    document.getElementById('friendsModal').addEventListener('click', async e => {
       const acc = e.target.closest('[data-freq-accept]');
       if (acc) {
         if ((state.friendsData.friends || []).length >= 10) { showToast('친구는 최대 10명까지 등록할 수 있습니다.'); return; }
         const id = acc.dataset.freqAccept;
-        const req = (state.friendsData.requests || []).find(r => r.id === id);
-        if (req) {
-          state.friendsData.requests = state.friendsData.requests.filter(r => r.id !== id);
-          state.friendsData.friends.unshift(req);
-          saveFriendsState();
-          renderFriendsModal();
-          showToast(`✅ ${req.name}님과 서로 친구가 되었습니다!`);
+        if (state.cloudUser) {
+          try {
+            const res = await callCloudApi({
+              action: 'respondFriendReq',
+              userId: state.cloudUser.userId,
+              pin: state.cloudUser.pin,
+              pairId: id,
+              accept: true
+            });
+            state.friendsData = { requests: res.requests || [], friends: res.friends || [] };
+            saveFriendsState();
+            renderFriendsModal();
+            showToast('✅ 서로 친구가 되었습니다!');
+          } catch (err) { showToast(`⚠️ ${err.message}`); }
         }
         return;
       }
       const rej = e.target.closest('[data-freq-reject]');
       if (rej) {
         const id = rej.dataset.freqReject;
-        state.friendsData.requests = (state.friendsData.requests || []).filter(r => r.id !== id);
-        saveFriendsState();
-        renderFriendsModal();
-        showToast('친구 요청을 거절했습니다.');
+        if (state.cloudUser) {
+          try {
+            const res = await callCloudApi({
+              action: 'respondFriendReq',
+              userId: state.cloudUser.userId,
+              pin: state.cloudUser.pin,
+              pairId: id,
+              accept: false
+            });
+            state.friendsData = { requests: res.requests || [], friends: res.friends || [] };
+            saveFriendsState();
+            renderFriendsModal();
+            showToast('친구 요청을 거절했습니다.');
+          } catch (err) { showToast(`⚠️ ${err.message}`); }
+        }
         return;
       }
       const rem = e.target.closest('[data-friend-remove]');
@@ -4632,7 +4874,19 @@ ${JSON.stringify(summaryRecords)}`;
         const id = rem.dataset.friendRemove;
         if (state.unfriendConfirmId === id) {
           const target = (state.friendsData.friends || []).find(item => item.id === id);
-          state.friendsData.friends = (state.friendsData.friends || []).filter(item => item.id !== id);
+          if (state.cloudUser) {
+            try {
+              const res = await callCloudApi({
+                action: 'removeFriend',
+                userId: state.cloudUser.userId,
+                pin: state.cloudUser.pin,
+                friendUserId: id
+              });
+              state.friendsData = { requests: res.requests || [], friends: res.friends || [] };
+            } catch (err) { showToast(`⚠️ ${err.message}`); return; }
+          } else {
+            state.friendsData.friends = (state.friendsData.friends || []).filter(item => item.id !== id);
+          }
           state.unfriendConfirmId = null;
           saveFriendsState();
           renderFriendsModal();
@@ -4647,6 +4901,67 @@ ${JSON.stringify(summaryRecords)}`;
       if (visit && !visit.disabled) {
         openFriendProfileModal(visit.dataset.friendVisit);
       }
+    });
+
+    // Account Login / Register Modal Events
+    document.getElementById('openAccountModalBtn').addEventListener('click', () => {
+      updateCloudAccountUI();
+      if (state.cloudUser) {
+        document.getElementById('accNicknameInput').value = state.cloudUser.nickname || '';
+        document.getElementById('accPinInput').value = state.cloudUser.pin || '';
+      }
+      openModal('accountModal');
+    });
+    document.getElementById('accSubmitBtn').addEventListener('click', async () => {
+      const nick = (document.getElementById('accNicknameInput').value || '').trim();
+      const pin = (document.getElementById('accPinInput').value || '').trim();
+      if (!nick) { showToast('닉네임을 입력해 주세요.'); return; }
+      if (!/^\d{4}$/.test(pin)) { showToast('4자리 숫자 PIN을 입력해 주세요.'); return; }
+
+      const btn = document.getElementById('accSubmitBtn');
+      btn.disabled = true;
+      btn.textContent = '연결 중...';
+      try {
+        const res = await callCloudApi({ action: 'auth', nickname: nick, pin: pin });
+        const userObj = { ...res.user, pin: pin };
+        saveCloudAuth(userObj);
+        state.myFriendCode = userObj.friendCode;
+        state.shareDisabled = userObj.isPublic === false;
+        try {
+          localStorage.setItem(MY_FRIEND_CODE_KEY, state.myFriendCode);
+          localStorage.setItem(SHARE_DISABLED_KEY, state.shareDisabled ? '1' : '0');
+        } catch (e) {}
+
+        if (Array.isArray(res.records) && res.records.length) {
+          state.records = res.records.map(r => ({ ...r, theme: r.theme || classifyTheme(r) }));
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.records));
+        } else {
+          await pushCloudSync(true);
+        }
+        if (res.ticketArts) mergeSharedTicketArts(res.ticketArts);
+        state.friendsData = { requests: res.requests || [], friends: res.friends || [] };
+        saveFriendsState();
+        syncShareSettingsUI();
+        updateCloudAccountUI();
+        closeModal('accountModal');
+        renderAll();
+        showToast(res.isNew
+          ? `🎉 가입 완료! 내 친구 코드: ${userObj.friendCode}`
+          : `✅ ${userObj.nickname}님 환영합니다! 클라우드 복구 완료`);
+      } catch (err) {
+        showToast(`⚠️ ${err.message}`);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '로그인 / 시작하기';
+      }
+    });
+    document.getElementById('accManualSyncBtn').addEventListener('click', () => pushCloudSync(false));
+    document.getElementById('accLogoutBtn').addEventListener('click', () => {
+      saveCloudAuth(null);
+      updateCloudAccountUI();
+      syncShareSettingsUI();
+      closeModal('accountModal');
+      showToast('클라우드 계정에서 로그아웃되었습니다.');
     });
     document.getElementById('friendProfileBody').addEventListener('click', e => {
       const act = e.target.closest('[data-fp-open]');
@@ -5148,10 +5463,17 @@ ${JSON.stringify(summaryRecords)}`;
     });
     const regenBtn = document.getElementById('regenTicketArtBtn');
     if (regenBtn) {
-      regenBtn.addEventListener('click', () => {
+      regenBtn.addEventListener('click', async () => {
         if (!state.currentCertChallenge) return;
         if (state.ticketFlipped) setTicketFlipped(false);
-        generateTicketIllustration(state.currentCertChallenge, state.currentCertSerial, state.currentCertVariant, true);
+        const ch = state.currentCertChallenge;
+        const sr = state.currentCertSerial;
+        const curV = state.currentCertVariant;
+        const otherV = curV === 1 ? 2 : 1;
+        await generateTicketIllustration(ch, sr, curV, true);
+        if (!getTicketArtCache()[getTicketArtCacheKey(ch.id, otherV)]) {
+          await generateTicketIllustration(ch, sr, otherV, false);
+        }
       });
     }
 
@@ -5351,7 +5673,12 @@ ${JSON.stringify(summaryRecords)}`;
       loadScoreWeights();
       loadRecords();
       loadFriendsState();
+      loadCloudAuth();
       syncShareSettingsUI();
+      updateCloudAccountUI();
+      if (state.cloudUser) {
+        setTimeout(() => pushCloudSync(true), 800);
+      }
       loadAiThemes();
       updateAiEngineBadge();
       evaluateStampbookChallenges(false);
@@ -5367,13 +5694,13 @@ ${JSON.stringify(summaryRecords)}`;
   if (document.readyState !== 'loading') bootApp();
 })();
 // cache-sync v7
-// build-v32
-// build-v32
-// build-v32
-// build-v32
-// build-v32
-// build-v32
-// build-v32
-// build-v32
-// build-v32
-// build-v32
+// build-v33
+// build-v33
+// build-v33
+// build-v33
+// build-v33
+// build-v33
+// build-v33
+// build-v33
+// build-v33
+// build-v33
