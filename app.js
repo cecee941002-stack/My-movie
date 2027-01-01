@@ -1294,6 +1294,27 @@
     return out + '…';
   }
 
+  function getTopChallengeWork(challenge) {
+    const collected = (challenge?.slots || [])
+      .filter(s => s.collected && s.record)
+      .map(s => s.record);
+    if (!collected.length) {
+      const first = (challenge?.slots || [])[0];
+      return first ? { title: first.title, year: first.year || '', category: challenge.category || '' } : null;
+    }
+    collected.sort((a, b) =>
+      (calcScore(b) - calcScore(a)) ||
+      ((Number(b.myRating) || 0) - (Number(a.myRating) || 0)) ||
+      String(b.date || '').localeCompare(String(a.date || ''))
+    );
+    const best = collected[0];
+    return {
+      title: best.title,
+      year: (best.date || '').slice(0, 4),
+      category: best.category || challenge.category || ''
+    };
+  }
+
   function getTicketArtCache() {
     try {
       const raw = localStorage.getItem(TICKET_ART_STORAGE);
@@ -1302,9 +1323,14 @@
     return {};
   }
 
-  function getTicketArtCacheKey(challengeId, variant) {
+  function getTicketArtCacheKey(challengeOrId, variant) {
     const v = Number(variant) === 2 ? 2 : 1;
-    return v === 1 ? challengeId : `${challengeId}_v2`;
+    const isObj = challengeOrId && typeof challengeOrId === 'object';
+    const id = isObj ? challengeOrId.id : String(challengeOrId || '');
+    if (v === 1) return id;
+    const top = isObj ? getTopChallengeWork(challengeOrId) : null;
+    const topKey = top && top.title ? normalizeTitleKey(top.title) : '';
+    return topKey ? `${id}_v2_${topKey}` : `${id}_v2`;
   }
 
   function getSavedTicketVariant(challengeId) {
@@ -1327,10 +1353,10 @@
     } catch (e) {}
   }
 
-  function saveTicketArtToCache(challengeId, variant, dataUrl) {
+  function saveTicketArtToCache(challengeOrId, variant, dataUrl) {
     try {
       const cache = getTicketArtCache();
-      const k = getTicketArtCacheKey(challengeId, variant);
+      const k = getTicketArtCacheKey(challengeOrId, variant);
       cache[k] = dataUrl;
       const keys = Object.keys(cache);
       if (keys.length > 24) {
@@ -1340,21 +1366,22 @@
     } catch (e) {}
   }
 
-  function getTicketStyleSeed(challengeId, variant) {
+  function getTicketStyleSeed(challengeOrId, variant) {
     try {
       const raw = localStorage.getItem(TICKET_STYLE_SEED_STORAGE);
       const map = raw ? (JSON.parse(raw) || {}) : {};
-      return Number(map[`${challengeId}_v${variant}`]) || 0;
+      const key = getTicketArtCacheKey(challengeOrId, variant);
+      return Number(map[key]) || 0;
     } catch (e) {
       return 0;
     }
   }
 
-  function bumpTicketStyleSeed(challengeId, variant) {
+  function bumpTicketStyleSeed(challengeOrId, variant) {
     try {
       const raw = localStorage.getItem(TICKET_STYLE_SEED_STORAGE);
       const map = raw ? (JSON.parse(raw) || {}) : {};
-      const key = `${challengeId}_v${variant}`;
+      const key = getTicketArtCacheKey(challengeOrId, variant);
       const next = (Number(map[key]) || 0) + 1;
       map[key] = next;
       localStorage.setItem(TICKET_STYLE_SEED_STORAGE, JSON.stringify(map));
@@ -1788,7 +1815,7 @@
       if (!ch) return;
 
       const prefVar = getSavedTicketVariant(ch.id);
-      const cachedArtUrl = artCache[getTicketArtCacheKey(ch.id, prefVar)] || (prefVar === 1 ? artCache[ch.id] : '') || '';
+      const cachedArtUrl = artCache[getTicketArtCacheKey(ch, prefVar)] || (prefVar === 1 ? artCache[ch.id] : '') || '';
       const memKey = `${ch.id}|${prefVar}|${cachedArtUrl ? cachedArtUrl.slice(0, 48) : 'fb'}`;
 
       if (miniTicketThumbCache.has(memKey)) {
@@ -2077,13 +2104,24 @@
         `${moodStyle}, iconic key-scene mashup composition`
       ];
       const seed = Array.from(String(challenge.id || challenge.title || '')).reduce((a, c) => a + c.charCodeAt(0), 0);
-      const offset = typeof styleOffset === 'number' ? styleOffset : getTicketStyleSeed(challenge.id, v);
+      const offset = typeof styleOffset === 'number' ? styleOffset : getTicketStyleSeed(challenge, v);
       const chosenStyle = v1Pools[(seed + offset) % v1Pools.length];
 
-      return `Create a vertical collector's ticket cover illustration for the achievement "[${challenge.badge}] - ${challenge.title}" (${challenge.category}). Style: ${chosenStyle}. Reflect the emotional tone, themes, and iconic motifs of ALL works in this badge: ${workList}. Blend symbolic objects, landscapes, and character silhouettes naturally so the badge's identity is immediately readable. Strictly NO text, NO titles, NO letters, NO numbers, NO logos, NO borders, NO watermarks.`;
+      return `Create a vertical collector's ticket cover illustration for the achievement "[${challenge.badge}] - ${challenge.title}" (${challenge.category}). Style: ${chosenStyle}. Harmoniously blend the emotional tone, themes, and signature motifs of ALL works in this badge: ${workList}. Depict only actual canon characters, creatures, or motifs from those listed works—never invent unfeatured characters. Keep the composition clean and refined with generous negative space. Strictly NO text, NO titles, NO letters, NO numbers, NO logos, NO borders, NO watermarks.`;
     }
 
-    return `Create an alternate vertical collector's ticket cover illustration for "${challenge.title}" (${challenge.badge}). Use an alternate camera angle, perspective, and lighting mood from a different iconic moment while still including every listed work: ${workList}. Rich painterly concept art, dramatic volumetric lighting, epic depth, warm gold highlights and deep atmospheric shadows. Strictly NO text, NO titles, NO letters, NO numbers, NO logos, NO borders, NO watermarks.`;
+    const topWork = getTopChallengeWork(challenge);
+    const focusTitle = topWork ? `${topWork.title}${topWork.year ? ` (${topWork.year})` : ''}` : challenge.title;
+    const v2Styles = [
+      'Criterion Collection cover art style, minimalist editorial poster, single iconic focal point, limited 3-color screenprint palette, generous negative space, fine cotton paper grain',
+      'Mondo collector screenprint poster, dramatic silhouette and symbolic relic motif, deep charcoal and warm gold foil accents, clean geometric framing',
+      'vintage cinema lobby card illustration, painterly gouache texture, muted archival colors, atmospheric lighting and poetic stillness'
+    ];
+    const seed = Array.from(String(focusTitle)).reduce((a, c) => a + c.charCodeAt(0), 0);
+    const offset = typeof styleOffset === 'number' ? styleOffset : getTicketStyleSeed(challenge, v);
+    const chosenV2 = v2Styles[(seed + offset) % v2Styles.length];
+
+    return `Create a vertical collector's original ticket cover illustration dedicated EXCLUSIVELY to the single masterpiece "${focusTitle}" (top-rated highlight from "${challenge.title}"). Style: ${chosenV2}. Focus strictly on one iconic scene, silhouette, or signature object from "${focusTitle}" alone—do NOT include characters or elements from any other work. Depict only canon characters or motifs from "${focusTitle}". Strictly NO text, NO titles, NO letters, NO numbers, NO borders, NO watermarks.`;
   }
 
   function hasAiCapability() {
@@ -2097,7 +2135,7 @@
     if (state.isGeneratingTicketArt) return;
 
     const cache = getTicketArtCache();
-    const cacheKey = getTicketArtCacheKey(challenge.id, v);
+    const cacheKey = getTicketArtCacheKey(challenge, v);
     if (!forceRegen && cache[cacheKey]) return;
 
     state.isGeneratingTicketArt = true;
@@ -2105,9 +2143,10 @@
     if (loadingEl) loadingEl.classList.remove('hidden');
 
     const styleOffset = forceRegen
-      ? bumpTicketStyleSeed(challenge.id, v)
-      : getTicketStyleSeed(challenge.id, v);
+      ? bumpTicketStyleSeed(challenge, v)
+      : getTicketStyleSeed(challenge, v);
     const prompt = buildTicketIllustrationPrompt(challenge, v, styleOffset);
+    const topWork = v === 2 ? getTopChallengeWork(challenge) : null;
     const imageModels = ['gemini-3.1-flash-image', 'gemini-3.1-flash-image-preview', 'gemini-2.5-flash-image'];
 
     try {
@@ -2122,6 +2161,7 @@
           artKey: cacheKey,
           challengeId: challenge.id,
           variant: v,
+          topTitle: topWork ? topWork.title : '',
           title: challenge.title,
           badge: challenge.badge,
           category: challenge.category,
@@ -2156,10 +2196,10 @@
         img = await loadCorsImage(rawDataUrl);
       }
 
-      saveTicketArtToCache(challenge.id, v, dataUrl);
+      saveTicketArtToCache(challenge, v, dataUrl);
       miniTicketThumbCache.clear();
       if (state.cloudUser && !alreadyCompressed && String(dataUrl).startsWith('data:')) {
-        uploadSharedTicketArt(challenge.id, v, dataUrl);
+        uploadSharedTicketArt(challenge, v, dataUrl);
       }
       if (
         state.currentCertChallenge &&
@@ -2171,7 +2211,9 @@
       if (state.tab === 'stats' && state.statsSubtab === 'trophies') {
         renderStats();
       }
-      showToast(`🎨 버전 ${v} 티켓 일러스트가 적용되었습니다!`);
+      showToast(v === 2 && topWork
+        ? `🎨 [${topWork.title}] 버전 2 티켓이 적용되었습니다!`
+        : `🎨 버전 ${v} 티켓 일러스트가 적용되었습니다!`);
     } catch (err) {
       console.error(err);
     } finally {
@@ -2191,7 +2233,7 @@
     if (loadingEl && !state.isGeneratingTicketArt) loadingEl.classList.add('hidden');
 
     const cache = getTicketArtCache();
-    const cachedUrl = cache[getTicketArtCacheKey(challenge.id, v)];
+    const cachedUrl = cache[getTicketArtCacheKey(challenge, v)];
     if (cachedUrl) {
       loadCorsImage(cachedUrl).then(img => {
         if (
@@ -3881,6 +3923,7 @@ ${JSON.stringify(summaryRecords)}`;
     if (existing) {
       const idx = state.records.findIndex(r => r.id === existing.id);
       state.records[idx] = data;
+      miniTicketThumbCache.clear();
       showToast('기록이 수정되었습니다.');
     } else {
       state.records.unshift(data);
@@ -4456,15 +4499,16 @@ ${JSON.stringify(summaryRecords)}`;
     }
   }
 
-  async function uploadSharedTicketArt(challengeId, variant, dataUrl) {
+  async function uploadSharedTicketArt(challengeOrId, variant, dataUrl) {
     if (!state.cloudUser || !dataUrl) return;
+    const chId = challengeOrId && typeof challengeOrId === 'object' ? challengeOrId.id : String(challengeOrId || '');
     try {
       await callCloudApi({
         action: 'saveTicketArt',
         userId: state.cloudUser.userId,
         pin: state.cloudUser.pin,
-        artKey: getTicketArtCacheKey(challengeId, variant),
-        challengeId: challengeId,
+        artKey: getTicketArtCacheKey(challengeOrId, variant),
+        challengeId: chId,
         variant: variant,
         dataUrl: dataUrl
       });
@@ -5801,6 +5845,7 @@ ${JSON.stringify(summaryRecords)}`;
       state.scoreWeights = { my, ext1, ext2 };
       saveScoreWeights();
       syncScoreWeightsUI();
+      miniTicketThumbCache.clear();
       renderAll();
       showToast(`⚖️ 점수 계산 비율(${my}:${ext1}:${ext2})이 적용되었습니다.`);
     });
@@ -5808,6 +5853,7 @@ ${JSON.stringify(summaryRecords)}`;
       state.scoreWeights = { my: 50, ext1: 25, ext2: 25 };
       saveScoreWeights();
       syncScoreWeightsUI();
+      miniTicketThumbCache.clear();
       renderAll();
       showToast('⚖️ 기본 비율(50:25:25)로 초기화되었습니다.');
     });
@@ -5973,5 +6019,5 @@ ${JSON.stringify(summaryRecords)}`;
   window.addEventListener('DOMContentLoaded', bootApp);
   if (document.readyState !== 'loading') bootApp();
 })();
-// cache-sync v7
-// build-v41
+// cache-sync v8
+// build-v42
