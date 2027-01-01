@@ -692,7 +692,8 @@
     shareDisabled: false,
     friendsData: { requests: [], friends: [] },
     activeFriendId: null,
-    friendBinderPage: 1
+    friendBinderPage: 1,
+    unfriendConfirmId: null
   };
 
   /* ===== HELPERS ===== */
@@ -4138,6 +4139,7 @@ ${JSON.stringify(summaryRecords)}`;
       const topAward = (f.awards && f.awards[0]) ? f.awards[0].title : '기록 중';
       const ticketCnt = (f.counts && f.counts.tickets) || (f.completedChallengeIds || []).length;
       const isBlocked = state.shareDisabled || !!f.shareDisabled;
+      const isConfirm = state.unfriendConfirmId === f.id;
       return `
         <div class="friend-row-card">
           <div class="friend-avatar">${escapeHtml((f.name || '?').slice(0, 1))}</div>
@@ -4148,9 +4150,14 @@ ${JSON.stringify(summaryRecords)}`;
             </div>
             <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">수집품 ${ticketCnt}개 · 인생작 ${escapeHtml(topAward)}</div>
           </div>
-          <button type="button" class="friend-visit-btn ${isBlocked ? 'locked' : ''}" data-friend-visit="${escapeHtml(f.id)}">
-            ${isBlocked ? '🔒 비공개' : '구경하기 ›'}
-          </button>
+          <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
+            <button type="button" class="friend-visit-btn ${isBlocked ? 'locked' : ''}" data-friend-visit="${escapeHtml(f.id)}" ${isBlocked ? 'disabled aria-disabled="true"' : ''}>
+              ${isBlocked ? '🔒 비공개' : '구경하기 ›'}
+            </button>
+            <button type="button" class="friend-unfriend-btn ${isConfirm ? 'confirm' : ''}" data-friend-remove="${escapeHtml(f.id)}">
+              ${isConfirm ? '해제 확인' : '해제'}
+            </button>
+          </div>
         </div>
       `;
     }).join('');
@@ -4191,8 +4198,7 @@ ${JSON.stringify(summaryRecords)}`;
       c.movie ? `<span class="fp-hero-pill">🎬 영화 ${c.movie}편</span>` : '',
       c.drama ? `<span class="fp-hero-pill">📺 드라마 ${c.drama}편</span>` : '',
       c.game ? `<span class="fp-hero-pill">🎮 게임 ${c.game}편</span>` : '',
-      c.book ? `<span class="fp-hero-pill">📚 도서 ${c.book}편</span>` : '',
-      `<span class="fp-hero-pill">🎟️ 티켓 ${c.tickets || 0}개</span>`
+      c.book ? `<span class="fp-hero-pill">📚 도서 ${c.book}편</span>` : ''
     ].filter(Boolean).join('');
 
     const localPosterMap = new Map();
@@ -4275,14 +4281,13 @@ ${JSON.stringify(summaryRecords)}`;
       const codeLabel = isHiddenPage ? `H.${String(num).padStart(2, '0')}` : String(num).padStart(3, '0');
       const ch = isHiddenPage ? hiddenList[num - 1] : officialList[num - 1];
       if (ch && completedSet.has(ch.id)) {
-        const [c1, c2] = getPalette({ category: 'movie', title: ch.title });
+        const serial = ch.catalogNo || num;
         return `
           <button type="button" class="mini-ticket-slot collected ${isHiddenPage ? 'hidden-ticket' : ''}"
             data-friend-ticket-id="${escapeHtml(ch.id)}"
-            data-friend-ticket-serial="${num}"
-            style="background:linear-gradient(155deg, ${c1}, ${c2});border:1px solid rgba(243,217,139,0.75);color:#FDE047;justify-content:center;"
+            data-friend-ticket-serial="${serial}"
             title="[${escapeHtml(ch.badge)}] ${escapeHtml(ch.title)}">
-            <span style="font-size:11px;font-weight:900;">★</span>
+            <img class="mini-ticket-full-img" data-mini-ticket-ch="${escapeHtml(ch.id)}" data-mini-ticket-serial="${serial}" alt="[${escapeHtml(ch.badge)}]" />
           </button>
         `;
       }
@@ -4319,6 +4324,7 @@ ${JSON.stringify(summaryRecords)}`;
       </div>
     `;
     openModal('friendSubModal');
+    hydrateMiniTicketThumbnails();
   }
 
   function openFriendWishlistSubModal() {
@@ -4474,6 +4480,7 @@ ${JSON.stringify(summaryRecords)}`;
       startWishlistRecords(Array.from(state.wishlistSelected));
     });
     document.getElementById('openFriendsBtn').addEventListener('click', () => {
+      state.unfriendConfirmId = null;
       renderFriendsModal();
       openModal('friendsModal');
     });
@@ -4521,8 +4528,24 @@ ${JSON.stringify(summaryRecords)}`;
         showToast('친구 요청을 거절했습니다.');
         return;
       }
+      const rem = e.target.closest('[data-friend-remove]');
+      if (rem) {
+        const id = rem.dataset.friendRemove;
+        if (state.unfriendConfirmId === id) {
+          const target = (state.friendsData.friends || []).find(item => item.id === id);
+          state.friendsData.friends = (state.friendsData.friends || []).filter(item => item.id !== id);
+          state.unfriendConfirmId = null;
+          saveFriendsState();
+          renderFriendsModal();
+          showToast(`👋 ${target ? target.name : '친구'}님과 친구가 해제되었습니다.`);
+        } else {
+          state.unfriendConfirmId = id;
+          renderFriendsModal();
+        }
+        return;
+      }
       const visit = e.target.closest('[data-friend-visit]');
-      if (visit) {
+      if (visit && !visit.disabled) {
         openFriendProfileModal(visit.dataset.friendVisit);
       }
     });
@@ -5237,13 +5260,13 @@ ${JSON.stringify(summaryRecords)}`;
   if (document.readyState !== 'loading') bootApp();
 })();
 // cache-sync v7
-// build-v30
-// build-v30
-// build-v30
-// build-v30
-// build-v30
-// build-v30
-// build-v30
-// build-v30
-// build-v30
-// build-v30
+// build-v31
+// build-v31
+// build-v31
+// build-v31
+// build-v31
+// build-v31
+// build-v31
+// build-v31
+// build-v31
+// build-v31
