@@ -904,6 +904,8 @@
   }
 
   function closeModal(id) {
+        if (id === 'accountModal' && isAuthGateActive()) return;
+
     const el = document.getElementById(id);
     if (el) el.classList.add('hidden');
   }
