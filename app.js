@@ -11,6 +11,7 @@
   const AI_PINNED_STORAGE = 'hobby_archive_ai_pinned_v1';
   const TICKET_ART_STORAGE = 'hobby_archive_ticket_art_v1';
   const TICKET_ART_CHOICE_STORAGE = 'hobby_archive_ticket_art_choice_v1';
+  const TICKET_STYLE_SEED_STORAGE = 'hobby_archive_ticket_style_seed_v1';
   const PROXY_URL_STORAGE = 'hobby_archive_proxy_url_v1';
   const DEFAULT_PROXY_URL = 'https://script.google.com/macros/s/AKfycbzeTVywetfn8zfwha3G7i1H06OKok47lvduAaykSGpFwu7RY-A4SwUwTJ0Rl_hxkRoS/exec';
   const SCORE_WEIGHTS_STORAGE = 'hobby_archive_score_weights_v1';
@@ -46,6 +47,19 @@
     drama: [['#064E3B', '#0F172A'], ['#312E81', '#111827']],
     game: [['#0F766E', '#1E3A8A'], ['#4C1D95', '#111827']],
     book: [['#1D4ED8', '#0F172A'], ['#9A3412', '#1C1917']]
+  };
+
+  const TICKET_V1_POSTER_STYLES = {
+    gourmet_comedy: 'playful indie cinema poster illustration, bold cobalt blue background, floating food and symbolic props around the central motif, crisp ink outlines, subtle paper grain',
+    melancholy_romance: 'minimalist flat editorial poster art, vivid crimson background, intimate silhouette and symbolic hand motif, clean graphic shapes, emotional negative space',
+    nature_mystery: 'intricate botanical and architectural illustration, lush mossy green tones, doorway motif, delicate hand-drawn foliage texture',
+    retro_scifi: 'whimsical retro Japanese sci-fi poster art, warm cream background, oversized planet and flying saucer motifs, deadpan surreal humor',
+    road_slice_of_life: 'warm nostalgic pastel gouache and colored-pencil illustration, sunlit coastal horizon, car-window framing, soft textured paper',
+    folk_dark_fantasy: 'woodcut and etching collector poster, deep forest teal and slate palette, intertwined animals and trees, mysterious border framing',
+    epic_emblem: 'bold screenprint emblem poster, warm ochre and deep umber contrast, monumental central figure with layered horizon silhouettes',
+    ensemble_pop: 'dense illustrated collector collage poster, cream margin, central emblem surrounded by iconic props and characters, vibrant print ink',
+    dark_thriller: 'high-contrast noir graphic poster, pitch black and bone white with a single crimson accent, dramatic wings and reaching silhouettes',
+    mondo_ink: 'vintage Mondo-style silkscreen poster, distressed vermilion ink texture, expressive hand-drawn linework, stark symbolic cage or key motif'
   };
 
   const FALLBACK_OFFICIAL_SERIES = [
@@ -1234,7 +1248,6 @@
     });
 
     let newlyCompleted = null;
-    const completedAll = evaluated.filter(e => e.isComplete);
     evaluated.forEach(ev => {
       if (ev.isComplete && !state.celebratedChallenges.has(ev.id)) {
         state.celebratedChallenges.add(ev.id);
@@ -1325,6 +1338,30 @@
       }
       localStorage.setItem(TICKET_ART_STORAGE, JSON.stringify(cache));
     } catch (e) {}
+  }
+
+  function getTicketStyleSeed(challengeId, variant) {
+    try {
+      const raw = localStorage.getItem(TICKET_STYLE_SEED_STORAGE);
+      const map = raw ? (JSON.parse(raw) || {}) : {};
+      return Number(map[`${challengeId}_v${variant}`]) || 0;
+    } catch (e) {
+      return 0;
+    }
+  }
+
+  function bumpTicketStyleSeed(challengeId, variant) {
+    try {
+      const raw = localStorage.getItem(TICKET_STYLE_SEED_STORAGE);
+      const map = raw ? (JSON.parse(raw) || {}) : {};
+      const key = `${challengeId}_v${variant}`;
+      const next = (Number(map[key]) || 0) + 1;
+      map[key] = next;
+      localStorage.setItem(TICKET_STYLE_SEED_STORAGE, JSON.stringify(map));
+      return next;
+    } catch (e) {
+      return 1;
+    }
   }
 
   function loadCorsImage(src) {
@@ -1580,8 +1617,6 @@
       ctx.fillStyle = spot;
       ctx.fillRect(x, y, w, h);
     }
-
-
 
     ctx.restore();
   }
@@ -1997,13 +2032,58 @@
     });
   }
 
-  function buildTicketIllustrationPrompt(challenge, variant) {
+  function detectChallengeMoodKey(challenge) {
+    const text = [
+      challenge?.title || '',
+      challenge?.badge || '',
+      challenge?.category || '',
+      ...(challenge?.slots || []).map(s => s.title || '')
+    ].join(' ').toLowerCase();
+
+    if (/요리|미식|맛집|고독|식당|코미디|유쾌|브로커|여행|로드/.test(text)) {
+      if (/차|길|바다|가족|동행|브로커/.test(text)) return 'road_slice_of_life';
+      return 'gourmet_comedy';
+    }
+    if (/사랑|로맨스|연애|고백|기억|외로움|her|그녀/.test(text)) return 'melancholy_romance';
+    if (/숲|자연|괴물|소년|성장|비밀|문/.test(text)) return 'nature_mystery';
+    if (/우주|외계|별|행성|sf|타임|미래/.test(text)) return 'retro_scifi';
+    if (/신화|왕|전설|제국|사막|모험|판타지/.test(text)) return 'epic_emblem';
+    if (/스릴러|범죄|광기|블랙|누아르|심리|추격/.test(text)) return 'dark_thriller';
+    if (/전쟁|소녀|아이|우화|풍자|아이러니/.test(text)) return 'mondo_ink';
+    if (/애니|시리즈|컬렉션|유니버스|히어로/.test(text)) return 'ensemble_pop';
+    if (/경계|민속|기담|오컬트/.test(text)) return 'folk_dark_fantasy';
+    return 'ensemble_pop';
+  }
+
+  function buildTicketIllustrationPrompt(challenge, variant, styleOffset) {
     const v = Number(variant) === 2 ? 2 : 1;
-    const workList = (challenge.slots || []).map((s, idx) => `${idx + 1}. ${s.title}${s.year ? ` (${s.year})` : ''}`).join(', ');
-    const angleNote = v === 2
-      ? 'Use an alternate camera angle, perspective, and lighting mood from a different iconic moment while still including every listed work.'
-      : 'Use a sweeping epic hero composition that brings together the signature atmosphere of every listed work.';
-    return `Create a breathtaking, museum-grade vertical collector's ticket cover illustration for the "${challenge.title}" (${challenge.badge}) challenge (${challenge.category}). You MUST seamlessly weave together and visually represent iconic scenes, key motifs, landscapes, objects, or silhouettes from ALL of the following works in one unified, harmonious cinematic composition: ${workList}. Blend elements from every single listed title so a fan immediately recognizes the entire collection at a glance. ${angleNote} Rich painterly concept art, dramatic volumetric lighting, epic depth, warm gold highlights and deep atmospheric shadows. Strictly NO text, NO titles, NO letters, NO numbers, NO logos, NO borders, NO watermarks.`;
+    const workList = (challenge.slots || [])
+      .map((s, idx) => `${idx + 1}. ${s.title}${s.year ? ` (${s.year})` : ''}`)
+      .join(', ');
+
+    if (v === 1) {
+      const moodKey = detectChallengeMoodKey(challenge);
+      const moodStyle = TICKET_V1_POSTER_STYLES[moodKey] || TICKET_V1_POSTER_STYLES.ensemble_pop;
+      const v1Pools = [
+        moodStyle,
+        `${moodStyle}, dramatic central emblem composition`,
+        `${moodStyle}, orbiting symbolic objects and props`,
+        `${moodStyle}, layered foreground and background depth`,
+        `${moodStyle}, bold duotone poster contrast`,
+        `${moodStyle}, textured risograph and screenprint finish`,
+        `${moodStyle}, cinematic frame-within-a-frame layout`,
+        `${moodStyle}, poetic negative space and silhouette focus`,
+        `${moodStyle}, tactile illustrated storybook grain`,
+        `${moodStyle}, iconic key-scene mashup composition`
+      ];
+      const seed = Array.from(String(challenge.id || challenge.title || '')).reduce((a, c) => a + c.charCodeAt(0), 0);
+      const offset = typeof styleOffset === 'number' ? styleOffset : getTicketStyleSeed(challenge.id, v);
+      const chosenStyle = v1Pools[(seed + offset) % v1Pools.length];
+
+      return `Create a vertical collector's ticket cover illustration for the achievement "[${challenge.badge}] - ${challenge.title}" (${challenge.category}). Style: ${chosenStyle}. Reflect the emotional tone, themes, and iconic motifs of ALL works in this badge: ${workList}. Blend symbolic objects, landscapes, and character silhouettes naturally so the badge's identity is immediately readable. Strictly NO text, NO titles, NO letters, NO numbers, NO logos, NO borders, NO watermarks.`;
+    }
+
+    return `Create an alternate vertical collector's ticket cover illustration for "${challenge.title}" (${challenge.badge}). Use an alternate camera angle, perspective, and lighting mood from a different iconic moment while still including every listed work: ${workList}. Rich painterly concept art, dramatic volumetric lighting, epic depth, warm gold highlights and deep atmospheric shadows. Strictly NO text, NO titles, NO letters, NO numbers, NO logos, NO borders, NO watermarks.`;
   }
 
   function hasAiCapability() {
@@ -2024,7 +2104,10 @@
     const loadingEl = document.getElementById('ticketArtLoading');
     if (loadingEl) loadingEl.classList.remove('hidden');
 
-    const prompt = buildTicketIllustrationPrompt(challenge, v);
+    const styleOffset = forceRegen
+      ? bumpTicketStyleSeed(challenge.id, v)
+      : getTicketStyleSeed(challenge.id, v);
+    const prompt = buildTicketIllustrationPrompt(challenge, v, styleOffset);
     const imageModels = ['gemini-3.1-flash-image', 'gemini-3.1-flash-image-preview', 'gemini-2.5-flash-image'];
 
     try {
@@ -2147,7 +2230,6 @@
 
     openModal('certModal');
   }
-
 
   /* ===== RENDER STATS ===== */
   function renderStats() {
@@ -2392,7 +2474,6 @@
       hydrateCreatorListAvatars(list.map(i => i.name));
       prewarmNewCreatorsAi();
     } else {
-      // 350-slot Ticket Collection Binder: Official 300 (1P~6P) + Hidden 50 (7P = 히든)
       const allEvaluated = evaluateStampbookChallenges(false);
       const officialList = allEvaluated.filter(c => !c.isHidden).slice(0, 300);
       const hiddenList = allEvaluated.filter(c => c.isHidden).slice(0, 50);
@@ -2400,8 +2481,8 @@
       const officialCompleted = officialList.filter(c => c.isComplete).length;
       const hiddenCompleted = hiddenList.filter(c => c.isComplete).length;
 
-      const totalPages = 7; // 1P~6P: Official 300, 7P: Hidden 50
-      const perPage = 50; // 10 cols x 5 rows
+      const totalPages = 7;
+      const perPage = 50;
       const curPage = Math.min(totalPages, Math.max(1, Number(state.trophyPage) || 1));
       const isHiddenPage = curPage === 7;
 
@@ -3122,7 +3203,6 @@ ${JSON.stringify(summaryRecords)}`;
     }
   }
 
-
   /* ===== RENDER TASTE BOARD ===== */
   function renderTasteBoard() {
     document.querySelectorAll('[data-taste-subtab]').forEach(btn => {
@@ -3190,7 +3270,6 @@ ${JSON.stringify(summaryRecords)}`;
       return;
     }
 
-    // Stampbook: ONLY challenges with doneCount >= 2 and not yet completed (both official & hidden)
     const allChallenges = evaluateStampbookChallenges(false);
     const inProgressList = allChallenges
       .filter(c => c.collectedCount >= 2 && !c.isComplete)
@@ -3228,7 +3307,6 @@ ${JSON.stringify(summaryRecords)}`;
           `;
         }
 
-        // Hidden uncollected slot: anonymized as 🔒 ??? and clickable for unlock toast
         if (c.isHidden) {
           return `
             <button type="button" class="stamp-slot hidden-locked" data-hidden-locked="1" title="관람완료시 해금됩니다">
@@ -3238,7 +3316,6 @@ ${JSON.stringify(summaryRecords)}`;
           `;
         }
 
-        // Wishlisted official slot: tap again to remove from wishlist and restore locked state
         if (s.isWish) {
           return `
             <button type="button" class="stamp-slot wish-added" data-stamp-unwish-title="${escapeHtml(s.title)}" title="터치하여 위시리스트 취소">
@@ -3248,7 +3325,6 @@ ${JSON.stringify(summaryRecords)}`;
           `;
         }
 
-        // In-progress official slot
         if (s.isInProgress) {
           return `
             <div class="stamp-slot in-progress-slot">
@@ -3258,7 +3334,6 @@ ${JSON.stringify(summaryRecords)}`;
           `;
         }
 
-        // Locked official slot: tap to add to Home wishlist
         return `
           <button type="button" class="stamp-slot locked" data-stamp-wish-title="${escapeHtml(s.title)}" data-stamp-wish-cat="${escapeHtml(c.category)}" title="터치하여 위시리스트에 담기">
             <span style="font-size:16px;">🔒</span>
@@ -4044,7 +4119,6 @@ ${JSON.stringify(summaryRecords)}`;
     const allWish = getWishlistItems();
     updateWishlistBadge();
 
-    // Clean stale selected IDs
     const validIds = new Set(allWish.map(r => r.id));
     Array.from(state.wishlistSelected).forEach(id => {
       if (!validIds.has(id)) state.wishlistSelected.delete(id);
@@ -4052,7 +4126,6 @@ ${JSON.stringify(summaryRecords)}`;
 
     document.getElementById('wishlistModalTitle').textContent = `🛒 위시리스트 장바구니 (${allWish.length})`;
 
-    // Category filter pills
     const catCounts = { all: allWish.length, movie: 0, drama: 0, game: 0, book: 0 };
     allWish.forEach(r => { if (catCounts[r.category] !== undefined) catCounts[r.category]++; });
     document.getElementById('wishCatRow').innerHTML = CATEGORIES.map(c =>
@@ -4063,7 +4136,6 @@ ${JSON.stringify(summaryRecords)}`;
       ? allWish
       : allWish.filter(r => r.category === state.wishlistCat);
 
-    // Select All checkbox state
     const selectAllCb = document.getElementById('wishSelectAllCb');
     if (selectAllCb) {
       selectAllCb.checked = filtered.length > 0 && filtered.every(r => state.wishlistSelected.has(r.id));
@@ -4157,7 +4229,6 @@ ${JSON.stringify(summaryRecords)}`;
   }
 
   function buildMiniTicketTierSvg(tier) {
-    // 80% compact scale (17px x 11px; 17px x 14px with crown)
     if (tier.crown) {
       return `<svg width="17" height="14" viewBox="0 0 24 20" fill="none" aria-hidden="true">
         <path d="M7.5 6.2L9.4 2.6L12 4.8L14.6 2.6L16.5 6.2H7.5Z" fill="#EAB308"/>
@@ -4172,7 +4243,6 @@ ${JSON.stringify(summaryRecords)}`;
   }
 
   function buildMiniHiddenKeySvg(tier) {
-    // 80% compact scale (14px x 14px diagonal key matching 시안 3)
     const sparkle = tier.sparkle
       ? `<path d="M18.5 2L19.1 3.9L21 4.5L19.1 5.1L18.5 7L17.9 5.1L16 4.5L17.9 3.9L18.5 2Z" fill="#FDE047"/>`
       : '';
@@ -5105,7 +5175,6 @@ ${JSON.stringify(summaryRecords)}`;
       }
     });
 
-    // Account Login / Register Modal Events
     document.getElementById('openAccountModalBtn').addEventListener('click', () => {
       updateCloudAccountUI();
       if (state.cloudUser) {
@@ -5515,7 +5584,6 @@ ${JSON.stringify(summaryRecords)}`;
       window.open(url, '_blank', 'noopener');
     });
 
-    // Stats Subtabs & Interactions
     document.querySelectorAll('.subtab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         state.statsSubtab = btn.dataset.subtab;
@@ -5559,7 +5627,6 @@ ${JSON.stringify(summaryRecords)}`;
       }
     });
 
-    // Taste Board Subtabs & Stampbook Interactions
     document.querySelectorAll('[data-taste-subtab]').forEach(btn => {
       btn.addEventListener('click', () => {
         state.tasteSubtab = btn.dataset.tasteSubtab;
@@ -5770,7 +5837,6 @@ ${JSON.stringify(summaryRecords)}`;
       }
     });
 
-    // Settings Modal
     document.getElementById('settingsSearch').addEventListener('input', renderSettings);
     document.getElementById('settingsCatFilter').addEventListener('change', renderSettings);
     document.getElementById('settingsList').addEventListener('change', e => {
@@ -5859,7 +5925,6 @@ ${JSON.stringify(summaryRecords)}`;
       showToast('샘플 데이터가 복원되었습니다.');
     });
 
-    // Generic Modal Close
     document.querySelectorAll('[data-close]').forEach(btn => {
       btn.addEventListener('click', () => closeModal(btn.dataset.close));
     });
@@ -5909,13 +5974,4 @@ ${JSON.stringify(summaryRecords)}`;
   if (document.readyState !== 'loading') bootApp();
 })();
 // cache-sync v7
-// build-v40
-// build-v40
-// build-v40
-// build-v40
-// build-v40
-// build-v40
-// build-v40
-// build-v40
-// build-v40
-// build-v40
+// build-v41
