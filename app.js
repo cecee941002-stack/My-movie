@@ -12,7 +12,7 @@
   const TICKET_ART_STORAGE = 'hobby_archive_ticket_art_v1';
   const TICKET_ART_CHOICE_STORAGE = 'hobby_archive_ticket_art_choice_v1';
   const PROXY_URL_STORAGE = 'hobby_archive_proxy_url_v1';
-  const DEFAULT_PROXY_URL = 'https://script.google.com/macros/s/AKfycbwLZjleO3p7E0uPptPT87FhkWzM72isvuoHcyauRg313qVHWuRRh1UgeWP_076jab1DUw/exec';
+  const DEFAULT_PROXY_URL = 'https://script.google.com/macros/s/AKfycbzeTVywetfn8zfwha3G7i1H06OKok47lvduAaykSGpFwu7RY-A4SwUwTJ0Rl_hxkRoS/exec';
   const SCORE_WEIGHTS_STORAGE = 'hobby_archive_score_weights_v1';
   const STATS_DATE_BASIS_KEY = 'hobby_archive_stats_date_basis_v1';
   const CREATOR_PHOTO_CACHE_KEY = 'hobby_archive_creator_photos_v1';
