@@ -731,7 +731,8 @@
 
   function getDateSub(rec) {
     if (rec.status === 'wish') return '위시리스트';
-    const d = (rec.date || '2026-12-31').replace(/-/g, '.');
+    const raw = rec.consumedDate || rec.date || '2026-12-31';
+    const d = raw.replace(/-/g, '.');
     if (rec.status === 'in_progress') return `${d} 시작`;
     if (rec.status === 'done') return `${d} 완료`;
     return `${d} 하차`;
@@ -984,7 +985,8 @@
             <div class="card-face card-back">
               <div class="back-title">${escapeHtml(r.title)}</div>
               <div class="back-sub">${escapeHtml(r.venue || r.creator || '-')}</div>
-              <div class="back-scores">${scoreChips}</div>
+              <div class="back-release-date">${escapeHtml(getReleaseDateLabel(r))}</div>
+              <div class="back-scores">${scoreChips}${r.category === 'game' && Number(r.playtime) > 0 ? `<span class="back-playtime-chip">⏱️ ${Number(r.playtime)}h</span>` : ''}</div>
               <div class="back-review-block">${escapeHtml(r.review || '등록된 한 줄 평이 없습니다.')}</div>
               ${r.quote ? `<div class="back-quote">“${escapeHtml(r.quote)}”</div>` : ''}
               <div class="back-footer">
@@ -996,6 +998,13 @@
         </div>
       `;
     }).join('');
+  }
+
+  function getReleaseDateLabel(rec) {
+    const prefix = rec.category === 'game' ? '발매일' : (rec.category === 'book' ? '출간일' : '개봉일');
+    const raw = (rec.date || '').trim();
+    if (!raw) return `${prefix} 미입력`;
+    return `${prefix} ${raw.replace(/-/g, '.')}`;
   }
 
   /* ===== CHALLENGE STAMPBOOK ENGINE ===== */
@@ -3046,7 +3055,7 @@ ${JSON.stringify(summaryRecords)}`;
     if (item.creator) document.getElementById('fCreator').value = item.creator;
     if (item.year) {
       const curDate = document.getElementById('fDate').value || '2026-12-31';
-      const rest = curDate.slice(4) || '-12-31';
+      const rest = curDate.slice(4) || '-01-01';
       document.getElementById('fDate').value = `${item.year}${rest}`;
     }
     if (item.total && (cat === 'drama' || cat === 'book')) {
@@ -3146,8 +3155,11 @@ ${JSON.stringify(summaryRecords)}`;
 
     document.getElementById('fTitle').value = rec ? rec.title : '';
     document.getElementById('fCreator').value = rec ? (rec.creator || '') : '';
-    document.getElementById('fDate').value = rec ? (rec.date || '2026-12-31') : '2026-12-31';
+    const todayKey = getLocalTodayKey();
+    document.getElementById('fDate').value = rec ? (rec.date || todayKey) : todayKey;
+    document.getElementById('fConsumedDate').value = rec ? (rec.consumedDate || rec.date || todayKey) : todayKey;
     document.getElementById('fTotal').value = rec && rec.total ? rec.total : (state.form.category === 'drama' ? 10 : 300);
+    document.getElementById('fPlaytime').value = rec && rec.playtime ? rec.playtime : '';
     document.getElementById('fMyRating').value = rec ? (rec.myRating || 0) : 4.0;
     document.getElementById('fRt').value = rec && rec.rt !== null ? rec.rt : '';
     document.getElementById('fMeta').value = rec && rec.meta !== null ? rec.meta : '';
@@ -3176,13 +3188,26 @@ ${JSON.stringify(summaryRecords)}`;
       `<button type="button" class="choice-pill ${cat === c.id ? 'active' : ''}" data-fcat="${c.id}">${c.label}</button>`
     ).join('');
 
-    const totalWrap = document.getElementById('fTotalWrap');
-    if (cat === 'drama' || cat === 'book') {
-      totalWrap.classList.remove('hidden');
-      document.getElementById('fTotalLabel').textContent = cat === 'drama' ? '전체 화수' : '전체 페이지';
-    } else {
-      totalWrap.classList.add('hidden');
+    const relLbl = document.getElementById('fReleaseDateLabel');
+    const conLbl = document.getElementById('fConsumedDateLabel');
+    if (relLbl) {
+      relLbl.textContent = cat === 'game' ? '발매일' : (cat === 'book' ? '출간일' : '개봉일');
     }
+    if (conLbl) {
+      conLbl.textContent = cat === 'game' ? '플레이날짜' : (cat === 'book' ? '읽은날짜' : '관람날짜');
+    }
+
+    const extraMetaRow = document.getElementById('fExtraMetaRow');
+    const totalWrap = document.getElementById('fTotalWrap');
+    const playtimeWrap = document.getElementById('fPlaytimeWrap');
+    const showTotal = cat === 'drama' || cat === 'book';
+    const showPlaytime = cat === 'game';
+    totalWrap.classList.toggle('hidden', !showTotal);
+    if (showTotal) {
+      document.getElementById('fTotalLabel').textContent = cat === 'drama' ? '전체 화수' : '전체 페이지';
+    }
+    if (playtimeWrap) playtimeWrap.classList.toggle('hidden', !showPlaytime);
+    if (extraMetaRow) extraMetaRow.classList.toggle('hidden', !(showTotal || showPlaytime));
 
     const venueLabel = document.getElementById('fVenueLabel');
     if (cat === 'movie' || cat === 'drama') {
@@ -3274,7 +3299,9 @@ ${JSON.stringify(summaryRecords)}`;
       status: existing ? existing.status : 'done',
       title,
       creator: document.getElementById('fCreator').value.trim(),
-      date: document.getElementById('fDate').value || '2026-12-31',
+      date: document.getElementById('fDate').value || getLocalTodayKey(),
+      consumedDate: document.getElementById('fConsumedDate').value || document.getElementById('fDate').value || getLocalTodayKey(),
+      playtime: cat === 'game' && document.getElementById('fPlaytime').value !== '' ? Number(document.getElementById('fPlaytime').value) : 0,
       venue,
       myRating: Number(document.getElementById('fMyRating').value) || 0,
       rt: (cat === 'movie' || cat === 'drama') && document.getElementById('fRt').value !== '' ? Number(document.getElementById('fRt').value) : null,
@@ -4337,4 +4364,4 @@ ${JSON.stringify(summaryRecords)}`;
 // build-v16
 // build-v17
 // build-v18
-// build-v19
+// build-v20
