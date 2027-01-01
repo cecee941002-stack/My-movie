@@ -15,6 +15,7 @@
   const DEFAULT_PROXY_URL = 'https://script.google.com/macros/s/AKfycbwLZjleO3p7E0uPptPT87FhkWzM72isvuoHcyauRg313qVHWuRRh1UgeWP_076jab1DUw/exec';
   const SCORE_WEIGHTS_STORAGE = 'hobby_archive_score_weights_v1';
   const STATS_DATE_BASIS_KEY = 'hobby_archive_stats_date_basis_v1';
+  const CREATOR_PHOTO_CACHE_KEY = 'hobby_archive_creator_photos_v1';
 
   const CATEGORIES = [
     { id: 'all', label: '전체' },
@@ -653,7 +654,7 @@
     sort: 'latest',
     year: 'all',
     sentiment: 'all',
-    extraFilters: { ost: false, filmAdapt: false, series: false, perk: false },
+    extraFilters: { ost: false, filmAdapt: false, series: false, perk: false, noPoster: false },
     flippedIds: new Set(),
     editingId: null,
     memoId: null,
@@ -928,6 +929,7 @@
       if (state.extraFilters.filmAdapt && !r.filmAdapt) return false;
       if (state.extraFilters.series && !r.series) return false;
       if (state.extraFilters.perk && !(r.category === 'movie' && r.perk)) return false;
+      if (state.extraFilters.noPoster && (r.poster || '').trim()) return false;
       if (q) {
         const hay = `${r.title} ${r.creator} ${r.review} ${r.quote} ${r.venue} ${r.theme}`.toLowerCase();
         if (!hay.includes(q)) return false;
@@ -964,7 +966,7 @@
     ).join('');
 
     const hasFlt = state.sort !== 'latest' || state.year !== 'all' || state.sentiment !== 'all' ||
-      state.extraFilters.ost || state.extraFilters.filmAdapt || state.extraFilters.series || state.extraFilters.perk;
+      state.extraFilters.ost || state.extraFilters.filmAdapt || state.extraFilters.series || state.extraFilters.perk || state.extraFilters.noPoster;
     document.getElementById('openFilterBtn').classList.toggle('has-filter', hasFlt);
 
     const list = getFilteredRecords(false);
@@ -992,7 +994,9 @@
 
       let actionBtn = '';
       let progressBarHtml = '';
-      if (r.status === 'wish') {
+      if (state.extraFilters.noPoster && !(r.poster || '').trim()) {
+        actionBtn = `<button type="button" class="front-action-btn btn-start" data-action="editPoster" data-id="${r.id}">🖼️ 포스터 등록</button>`;
+      } else if (r.status === 'wish') {
         actionBtn = `<button type="button" class="front-action-btn btn-start" data-action="start" data-id="${r.id}">▶ 시작</button>`;
       } else if (r.status === 'in_progress' && r.category === 'drama') {
         const total = Math.max(1, Number(r.total) || 10);
@@ -2082,14 +2086,18 @@
         state.statsPeriod = 'all';
       }
 
+      const isDecadeSelected = ['2000s', '2010s', '2020s'].includes(state.statsPeriod);
       const isYearSelected = /^\d{4}$/.test(state.statsPeriod);
       const periodPillsHtml = `
         <button type="button" class="period-pill ${state.statsPeriod === 'all' ? 'active' : ''}" data-period="all">✨ 올타임</button>
-        <button type="button" class="period-pill ${state.statsPeriod === '2000s' ? 'active' : ''}" data-period="2000s">2000년대</button>
-        <button type="button" class="period-pill ${state.statsPeriod === '2010s' ? 'active' : ''}" data-period="2010s">2010년대</button>
-        <button type="button" class="period-pill ${state.statsPeriod === '2020s' ? 'active' : ''}" data-period="2020s">2020년대</button>
-        <select id="statsYearSelect" class="period-year-select ${isYearSelected ? 'active' : ''}" aria-label="개별 연도 선택">
-          <option value="">개별 연도 ▾</option>
+        <select id="statsDecadeSelect" class="period-year-select ${isDecadeSelected ? 'active' : ''}" aria-label="시대별 선택">
+          <option value="">시대별 ▾</option>
+          <option value="2000s" ${state.statsPeriod === '2000s' ? 'selected' : ''}>2000년대</option>
+          <option value="2010s" ${state.statsPeriod === '2010s' ? 'selected' : ''}>2010년대</option>
+          <option value="2020s" ${state.statsPeriod === '2020s' ? 'selected' : ''}>2020년대</option>
+        </select>
+        <select id="statsYearSelect" class="period-year-select ${isYearSelected ? 'active' : ''}" aria-label="연도별 선택">
+          <option value="">연도별 ▾</option>
           ${years.map(y => `<option value="${y}" ${state.statsPeriod === y ? 'selected' : ''}>${y}년</option>`).join('')}
         </select>
       `;
@@ -2373,18 +2381,75 @@
   }
 
   /* ===== CREATOR PROFILE DOSSIER ===== */
+  function getCreatorPhotoCache() {
+    try { return JSON.parse(localStorage.getItem(CREATOR_PHOTO_CACHE_KEY) || '{}') || {}; } catch (e) { return {}; }
+  }
+
+  function saveCreatorPhotoCache(name, url) {
+    if (!name || !url) return;
+    try {
+      const cache = getCreatorPhotoCache();
+      cache[name] = url;
+      localStorage.setItem(CREATOR_PHOTO_CACHE_KEY, JSON.stringify(cache));
+    } catch (e) {}
+  }
+
+  async function fetchCreatorPhotoFromWiki(name) {
+    const clean = String(name || '').split(',')[0].trim();
+    if (!clean) return '';
+    const endpoints = [
+      `https://ko.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrsearch=${encodeURIComponent(clean)}&gsrlimit=3&prop=pageimages&piprop=thumbnail&pithumbsize=400`,
+      `https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrsearch=${encodeURIComponent(clean)}&gsrlimit=3&prop=pageimages&piprop=thumbnail&pithumbsize=400`
+    ];
+    for (const url of endpoints) {
+      try {
+        const res = await fetch(url);
+        if (!res.ok) continue;
+        const data = await res.json();
+        const pages = data && data.query && data.query.pages ? Object.values(data.query.pages) : [];
+        pages.sort((a, b) => (a.index || 99) - (b.index || 99));
+        for (const p of pages) {
+          const src = p && p.thumbnail && p.thumbnail.source;
+          if (src) return src;
+        }
+      } catch (e) {}
+    }
+    return '';
+  }
+
+  function hydrateCreatorPortrait(name) {
+    const box = document.getElementById('dossierPortraitBox');
+    if (!box || box.dataset.creatorName !== name) return;
+    const cache = getCreatorPhotoCache();
+    if (cache[name]) return;
+    fetchCreatorPhotoFromWiki(name).then(url => {
+      if (!url) return;
+      saveCreatorPhotoCache(name, url);
+      const curBox = document.getElementById('dossierPortraitBox');
+      if (!curBox || curBox.dataset.creatorName !== name) return;
+      const monogram = escapeHtml((name || '?').replace(/\s+/g, '').slice(0, 2));
+      curBox.innerHTML = `
+        <img src="${escapeHtml(url)}" alt="${escapeHtml(name)}" loading="lazy"
+             onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+        <div class="dossier-portrait-fallback" style="display:none;">${monogram}</div>
+      `;
+    });
+  }
+
   function buildCreatorPortraitHtml(name, info) {
     const monogram = escapeHtml((name || '?').replace(/\s+/g, '').slice(0, 2));
-    if (info.photo) {
+    const cache = getCreatorPhotoCache();
+    const photoUrl = cache[name] || (info && info.photo) || '';
+    if (photoUrl) {
       return `
-        <div class="dossier-portrait">
-          <img src="${escapeHtml(info.photo)}" alt="${escapeHtml(name)}" loading="lazy"
+        <div id="dossierPortraitBox" class="dossier-portrait" data-creator-name="${escapeHtml(name)}">
+          <img src="${escapeHtml(photoUrl)}" alt="${escapeHtml(name)}" loading="lazy"
                onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
           <div class="dossier-portrait-fallback" style="display:none;">${monogram}</div>
         </div>
       `;
     }
-    return `<div class="dossier-portrait"><div class="dossier-portrait-fallback">${monogram}</div></div>`;
+    return `<div id="dossierPortraitBox" class="dossier-portrait" data-creator-name="${escapeHtml(name)}"><div class="dossier-portrait-fallback">${monogram}</div></div>`;
   }
 
   function openCreatorDossier(name) {
@@ -2476,6 +2541,7 @@
       </div>
     `;
     openModal('creatorModal');
+    hydrateCreatorPortrait(name);
   }
 
   /* ===== DAILY AUTO-ROTATION & PINNED UNIVERSE ENGINE ===== */
@@ -2856,7 +2922,7 @@ ${JSON.stringify(summaryRecords)}`;
                 <span class="modern-theme-pill">${matched.length}개 작품 · 추천 4개</span>
                 <button type="button" class="theme-pin-btn ${pinned ? 'pinned' : ''}" data-pin-theme-id="${escapeHtml(t.id)}" title="${pinned ? '고정 해제' : '이 테마 고정하기'}">${pinned ? '📌 고정됨' : '📌 고정'}</button>
               </div>
-              <div class="modern-theme-link">AI 추천 작품 보기 →</div>
+              <div class="modern-theme-link">추천 작품 보기 →</div>
             </div>
             <div class="fanned-posters">${postersHtml}</div>
           </div>
@@ -2999,7 +3065,7 @@ ${JSON.stringify(summaryRecords)}`;
     const tabRecBtn = document.getElementById('tabRecordedBtn');
     const tabRecommBtn = document.getElementById('tabRecommendedBtn');
     tabRecBtn.textContent = '내 기록한 작품';
-    tabRecommBtn.textContent = 'AI 추천 작품';
+    tabRecommBtn.textContent = '추천 작품';
     tabRecBtn.classList.toggle('active', state.themeModalTab === 'recorded');
     tabRecommBtn.classList.toggle('active', state.themeModalTab === 'recommended');
 
@@ -3500,6 +3566,7 @@ ${JSON.stringify(summaryRecords)}`;
       }
       <button type="button" class="choice-pill ${tf.extra.series ? 'active' : ''}" data-flt-extra="series">🔗 시리즈</button>
       <button type="button" class="choice-pill ${tf.extra.perk ? 'active' : ''}" data-flt-extra="perk">🖼️ 특전 보유</button>
+      <button type="button" class="choice-pill ${tf.extra.noPoster ? 'active' : ''}" data-flt-extra="noPoster">📷 포스터 등록</button>
     `;
   }
 
@@ -4024,6 +4091,8 @@ ${JSON.stringify(summaryRecords)}`;
           showToast(rec.perk ? '🖼️ 특전 보유로 표시됨' : '특전 보유 해제');
         } else if (act === 'ost') {
           playOst(rec.id);
+        } else if (act === 'editPoster') {
+          openRecordModal(rec.id);
         } else if (act === 'openMemo') {
           state.memoId = rec.id;
           document.getElementById('memoModalTitle').textContent = rec.title;
@@ -4185,7 +4254,7 @@ ${JSON.stringify(summaryRecords)}`;
     document.getElementById('resetFilterBtn').addEventListener('click', () => {
       state.tempFilter = {
         category: 'all', sort: 'latest', year: 'all', sentiment: 'all',
-        extra: { ost: false, filmAdapt: false, series: false, perk: false }
+        extra: { ost: false, filmAdapt: false, series: false, perk: false, noPoster: false }
       };
       renderFilterModal();
     });
@@ -4238,7 +4307,7 @@ ${JSON.stringify(summaryRecords)}`;
       });
     });
     document.getElementById('statsContent').addEventListener('change', e => {
-      const sel = e.target.closest('#statsYearSelect');
+      const sel = e.target.closest('#statsYearSelect, #statsDecadeSelect');
       if (!sel) return;
       state.statsPeriod = sel.value || 'all';
       renderStats();
@@ -4574,13 +4643,13 @@ ${JSON.stringify(summaryRecords)}`;
   if (document.readyState !== 'loading') bootApp();
 })();
 // cache-sync v7
-// build-v23
-// build-v23
-// build-v23
-// build-v23
-// build-v23
-// build-v23
-// build-v23
-// build-v23
-// build-v23
-// build-v23
+// build-v25
+// build-v25
+// build-v25
+// build-v25
+// build-v25
+// build-v25
+// build-v25
+// build-v25
+// build-v25
+// build-v25
