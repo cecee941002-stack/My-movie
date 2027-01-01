@@ -3254,7 +3254,11 @@ ${JSON.stringify(summaryRecords)}`;
   function getProxyUrl() {
     try {
       const saved = (localStorage.getItem(PROXY_URL_STORAGE) || '').trim();
-      return saved || DEFAULT_PROXY_URL;
+      if (!saved || saved.includes('AKfycbwLZjleO3p7E0uPptPT87FhkWzM72isvuoHcyauRg313qVHWuRRh1UgeWP_076jab1DUw')) {
+        if (saved) localStorage.removeItem(PROXY_URL_STORAGE);
+        return DEFAULT_PROXY_URL;
+      }
+      return saved;
     } catch (e) {
       return DEFAULT_PROXY_URL;
     }
@@ -5722,13 +5726,13 @@ ${JSON.stringify(summaryRecords)}`;
   if (document.readyState !== 'loading') bootApp();
 })();
 // cache-sync v7
-// build-v34
-// build-v34
-// build-v34
-// build-v34
-// build-v34
-// build-v34
-// build-v34
-// build-v34
-// build-v34
-// build-v34
+// build-v35
+// build-v35
+// build-v35
+// build-v35
+// build-v35
+// build-v35
+// build-v35
+// build-v35
+// build-v35
+// build-v35
