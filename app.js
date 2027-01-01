@@ -829,14 +829,22 @@
     }
   }
 
+  const SAMPLE_CLEARED_KEY = 'hobby_archive_sample_cleared_v1';
+
   function loadRecords() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed) && parsed.length) {
-          state.records = parsed.map(r => ({ ...r, theme: r.theme || classifyTheme(r) }));
-          return;
+        if (Array.isArray(parsed)) {
+          if (parsed.length) {
+            state.records = parsed.map(r => ({ ...r, theme: r.theme || classifyTheme(r) }));
+            return;
+          }
+          if (localStorage.getItem(SAMPLE_CLEARED_KEY) === '1') {
+            state.records = [];
+            return;
+          }
         }
       }
     } catch (e) {}
@@ -3192,14 +3200,28 @@ ${JSON.stringify(summaryRecords)}`;
   }
 
   /* ===== OST PLAYER ===== */
+  function sendYtCommand(iframe, funcName) {
+    if (!iframe || !iframe.contentWindow) return;
+    try {
+      iframe.contentWindow.postMessage(
+        JSON.stringify({ event: 'command', func: funcName, args: '' }),
+        '*'
+      );
+    } catch (e) {}
+  }
+
   function playOst(id) {
     const rec = state.records.find(r => r.id === id);
     if (!rec) return;
+    const ytId = extractYtId(rec.ostUrl);
     if (state.ostActiveId === id) {
       state.ostIsPlaying = !state.ostIsPlaying;
     } else {
       state.ostActiveId = id;
       state.ostIsPlaying = true;
+      if (!ytId) {
+        state.ostExpanded = true;
+      }
     }
     renderOstPlayer();
     renderHome();
@@ -3207,11 +3229,19 @@ ${JSON.stringify(summaryRecords)}`;
 
   function renderOstPlayer() {
     const bar = document.getElementById('miniPlayerBar');
+    const modal = document.getElementById('ostModal');
+    const iframe = document.getElementById('ostIframe');
     const rec = state.records.find(r => r.id === state.ostActiveId);
     if (!rec) {
       bar.classList.remove('show');
-      closeModal('ostModal');
-      document.getElementById('ostIframe').src = '';
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('ost-bg-mode');
+      }
+      if (iframe) {
+        iframe.src = '';
+        iframe.dataset.ytId = '';
+      }
       return;
     }
     const trackName = rec.ostTitle || `${rec.title} OST`;
@@ -3221,33 +3251,43 @@ ${JSON.stringify(summaryRecords)}`;
       ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect></svg>`
       : `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"></polygon></svg>`;
 
+    document.getElementById('ostModalHeader').textContent = `🎧 지금 재생 중 · ${rec.title}`;
+    document.getElementById('ostTrackName').textContent = trackName;
+    document.getElementById('ostTrackSub').textContent = `${rec.creator || ''} · ${rec.title} OST`;
+
+    const ytId = extractYtId(rec.ostUrl);
+    const videoWrap = document.getElementById('ostVideoWrap');
+    const noLinkBox = document.getElementById('ostNoLinkBox');
+
+    if (ytId) {
+      videoWrap.classList.remove('hidden');
+      noLinkBox.classList.add('hidden');
+      const targetSrc = `https://www.youtube.com/embed/${ytId}?autoplay=${state.ostIsPlaying ? 1 : 0}&playsinline=1&enablejsapi=1&rel=0`;
+      if (iframe.dataset.ytId !== ytId) {
+        iframe.dataset.ytId = ytId;
+        iframe.src = targetSrc;
+      } else {
+        sendYtCommand(iframe, state.ostIsPlaying ? 'playVideo' : 'pauseVideo');
+      }
+    } else {
+      videoWrap.classList.add('hidden');
+      noLinkBox.classList.remove('hidden');
+      iframe.src = '';
+      iframe.dataset.ytId = '';
+    }
+
     bar.classList.toggle('show', !state.ostExpanded);
 
-    if (state.ostExpanded) {
-      document.getElementById('ostModalHeader').textContent = `🎧 지금 재생 중 · ${rec.title}`;
-      document.getElementById('ostTrackName').textContent = trackName;
-      document.getElementById('ostTrackSub').textContent = `${rec.creator || ''} · ${rec.title} OST`;
-      const ytId = extractYtId(rec.ostUrl);
-      const videoWrap = document.getElementById('ostVideoWrap');
-      const noLinkBox = document.getElementById('ostNoLinkBox');
-      const iframe = document.getElementById('ostIframe');
-      if (ytId) {
-        videoWrap.classList.remove('hidden');
-        noLinkBox.classList.add('hidden');
-        const targetSrc = `https://www.youtube.com/embed/${ytId}?autoplay=${state.ostIsPlaying ? 1 : 0}&rel=0`;
-        if (iframe.dataset.ytId !== ytId) {
-          iframe.src = targetSrc;
-          iframe.dataset.ytId = ytId;
-        }
+    if (modal) {
+      if (state.ostExpanded) {
+        modal.classList.remove('hidden', 'ost-bg-mode');
+      } else if (ytId) {
+        modal.classList.remove('hidden');
+        modal.classList.add('ost-bg-mode');
       } else {
-        videoWrap.classList.add('hidden');
-        noLinkBox.classList.remove('hidden');
-        iframe.src = '';
-        iframe.dataset.ytId = '';
+        modal.classList.add('hidden');
+        modal.classList.remove('ost-bg-mode');
       }
-      openModal('ostModal');
-    } else {
-      closeModal('ostModal');
     }
   }
 
@@ -5242,54 +5282,6 @@ ${JSON.stringify(summaryRecords)}`;
     document.getElementById('fQuote').addEventListener('input', e => {
       document.getElementById('fQuoteCounter').textContent = `${e.target.value.length}/34`;
     });
-    document.getElementById('aladinLookupBtn').addEventListener('click', async () => {
-      const title = document.getElementById('fTitle').value.trim();
-      const creator = document.getElementById('fCreator').value.trim();
-      if (!title) {
-        showToast('먼저 책 제목을 입력해 주세요.');
-        return;
-      }
-      const apiKey = getGeminiApiKey();
-      if (!apiKey) {
-        showToast('설정에서 Gemini API 키를 등록하면 AI가 평점을 찾아줍니다.');
-        return;
-      }
-      const btn = document.getElementById('aladinLookupBtn');
-      const prevText = btn.textContent;
-      btn.disabled = true;
-      btn.textContent = '조회 중...';
-
-      const prompt = `도서 "${title}"${creator ? ` (저자: ${creator})` : ''}의 한국 온라인 서점 평점을 10점 만점 기준 소수점 첫째 자리 숫자로 알려주세요.
-- 교보문고 평점(10점 만점 환산)과 알라딘 평점(10점 만점)을 각각 추정/조회해 JSON으로만 반환하세요.
-- 정확한 수치를 모르면 해당 도서의 실제 대중적 평가 수준에 맞는 현실적인 평점(예: 8.8~9.8)을 10점 만점 기준으로 제시하세요.
-반환 형식: {"kyobo": 9.5, "aladin": 9.4}`;
-
-      try {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: { responseMimeType: 'application/json', temperature: 0.2 }
-          })
-        });
-        if (!res.ok) throw new Error(`API 오류 (${res.status})`);
-        const json = await res.json();
-        const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
-        const parsed = JSON.parse(rawText);
-        const ky = Math.min(10, Math.max(0, Number(parsed.kyobo) || 0));
-        const al = Math.min(10, Math.max(0, Number(parsed.aladin) || 0));
-        if (ky > 0) document.getElementById('fKyobo').value = ky.toFixed(1);
-        if (al > 0) document.getElementById('fAladin').value = al.toFixed(1);
-        updateLiveScore();
-        showToast(`✨ 교보 ${ky.toFixed(1)} · 알라딘 ${al.toFixed(1)} 평점이 입력되었습니다.`);
-      } catch (err) {
-        showToast(`⚠️ 평점 조회 실패: ${err.message || '다시 시도해 주세요'}`);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = prevText;
-      }
-    });
     document.getElementById('ostYtSearchBtn').addEventListener('click', () => {
       const q = `${document.getElementById('fTitle').value.trim()} OST`;
       window.open(`https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`, '_blank', 'noopener');
@@ -5493,21 +5485,6 @@ ${JSON.stringify(summaryRecords)}`;
         applyTicketVariantView(state.currentCertChallenge, state.currentCertSerial, v);
       });
     });
-    const regenBtn = document.getElementById('regenTicketArtBtn');
-    if (regenBtn) {
-      regenBtn.addEventListener('click', async () => {
-        if (!state.currentCertChallenge) return;
-        if (state.ticketFlipped) setTicketFlipped(false);
-        const ch = state.currentCertChallenge;
-        const sr = state.currentCertSerial;
-        const curV = state.currentCertVariant;
-        const otherV = curV === 1 ? 2 : 1;
-        await generateTicketIllustration(ch, sr, curV, true);
-        if (!getTicketArtCache()[getTicketArtCacheKey(ch.id, otherV)]) {
-          await generateTicketIllustration(ch, sr, otherV, false);
-        }
-      });
-    }
 
     document.getElementById('themeGrid').addEventListener('click', e => {
       const pinBtn = e.target.closest('[data-pin-theme-id]');
@@ -5667,9 +5644,52 @@ ${JSON.stringify(summaryRecords)}`;
       renderAll();
       showToast(`${cnt}개 콘텐츠가 삭제되었습니다.`);
     });
-    document.getElementById('restoreSampleBtn').addEventListener('click', () => {
-      state.records = SAMPLE_RECORDS.map(r => ({ ...r, theme: classifyTheme(r) }));
+    const sampleIdSet = new Set(SAMPLE_RECORDS.map(r => r.id));
+    let clearSampleConfirm = false;
+    document.getElementById('clearSampleBtn').addEventListener('click', () => {
+      const btn = document.getElementById('clearSampleBtn');
+      const hasSample = state.records.some(r => sampleIdSet.has(r.id));
+      if (!hasSample) {
+        showToast('삭제할 샘플 데이터가 없습니다.');
+        return;
+      }
+      if (!clearSampleConfirm) {
+        clearSampleConfirm = true;
+        btn.textContent = '정말 삭제하기';
+        btn.style.background = '#DC2626';
+        btn.style.color = '#FFFFFF';
+        setTimeout(() => {
+          clearSampleConfirm = false;
+          if (btn) {
+            btn.textContent = '샘플 데이터 삭제하기';
+            btn.style.background = '';
+            btn.style.color = '#DC2626';
+          }
+        }, 3000);
+        return;
+      }
+      clearSampleConfirm = false;
+      btn.textContent = '샘플 데이터 삭제하기';
+      btn.style.background = '';
+      btn.style.color = '#DC2626';
+      const before = state.records.length;
+      state.records = state.records.filter(r => !sampleIdSet.has(r.id));
+      const removed = before - state.records.length;
       state.settingsSelected.clear();
+      try { localStorage.setItem(SAMPLE_CLEARED_KEY, '1'); } catch (e) {}
+      saveRecords();
+      renderSettings();
+      renderAll();
+      showToast(`샘플 데이터 ${removed}개가 삭제되었습니다.`);
+    });
+
+    document.getElementById('restoreSampleBtn').addEventListener('click', () => {
+      const existingMap = new Map(state.records.map(r => [r.id, r]));
+      const restoredSamples = SAMPLE_RECORDS.map(r => existingMap.get(r.id) || { ...r, theme: classifyTheme(r) });
+      const customRecords = state.records.filter(r => !sampleIdSet.has(r.id));
+      state.records = [...restoredSamples, ...customRecords];
+      state.settingsSelected.clear();
+      try { localStorage.removeItem(SAMPLE_CLEARED_KEY); } catch (e) {}
       saveRecords();
       renderSettings();
       renderAll();
@@ -5726,13 +5746,13 @@ ${JSON.stringify(summaryRecords)}`;
   if (document.readyState !== 'loading') bootApp();
 })();
 // cache-sync v7
-// build-v35
-// build-v35
-// build-v35
-// build-v35
-// build-v35
-// build-v35
-// build-v35
-// build-v35
-// build-v35
-// build-v35
+// build-v37
+// build-v37
+// build-v37
+// build-v37
+// build-v37
+// build-v37
+// build-v37
+// build-v37
+// build-v37
+// build-v37
