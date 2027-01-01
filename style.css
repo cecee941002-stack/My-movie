@@ -3007,3 +3007,295 @@ body.dark .period-year-select.active {
   color: var(--text-muted);
   white-space: nowrap;
 }
+
+
+/* ===== FRIENDS MANAGEMENT & PROFILE POPUP ===== */
+.friend-icon-btn {
+  position: relative;
+  border: 1.5px solid rgba(99, 102, 241, 0.35);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+.friend-code-mini {
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+}
+.share-toggle-btn {
+  width: 46px;
+  height: 26px;
+  border-radius: 999px;
+  background: #CBD5E1;
+  padding: 3px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  transition: background 0.18s ease;
+  flex-shrink: 0;
+}
+body.dark .share-toggle-btn {
+  background: #475569;
+}
+.share-toggle-btn.active {
+  background: #EF4444;
+  justify-content: flex-end;
+}
+.share-toggle-knob {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  box-shadow: 0 2px 4px rgba(15, 23, 42, 0.25);
+  display: block;
+}
+
+.friend-mycode-bar {
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.friend-share-badge {
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #DCFCE7;
+  color: #15803D;
+  font-size: 10.5px;
+  font-weight: 800;
+}
+.friend-share-badge.private {
+  background: #FEE2E2;
+  color: #DC2626;
+}
+body.dark .friend-share-badge {
+  background: rgba(34, 197, 94, 0.2);
+  color: #86EFAC;
+}
+body.dark .friend-share-badge.private {
+  background: rgba(239, 68, 68, 0.22);
+  color: #FCA5A5;
+}
+
+.friend-req-card {
+  background: #FFFBEB;
+  border: 1.5px solid #FCD34D;
+  border-radius: 14px;
+  padding: 11px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+body.dark .friend-req-card {
+  background: rgba(245, 158, 11, 0.14);
+  border-color: rgba(251, 191, 36, 0.45);
+}
+.friend-req-accept {
+  padding: 7px 12px;
+  border-radius: 10px;
+  background: #10B981;
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 800;
+}
+.friend-req-reject {
+  padding: 7px 11px;
+  border-radius: 10px;
+  background: var(--bg-soft);
+  color: var(--text-sub);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.friend-row-card {
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  padding: 11px 12px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+.friend-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #6366F1, #8B5CF6);
+  color: #FFFFFF;
+  font-size: 15px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.friend-avatar-lg {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #7C3AED, #6366F1);
+  color: #FFFFFF;
+  font-size: 16px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.friend-visit-btn {
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #111827;
+  color: #FACC15;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+body.dark .friend-visit-btn {
+  background: #4F46E5;
+  color: #FFFFFF;
+}
+.friend-visit-btn.locked {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+}
+
+/* Friend Profile Summary Popup (Photo 2 Style, No Cheer Section) */
+.fp-hero-card {
+  border-radius: 16px;
+  padding: 15px 15px 14px;
+  background: linear-gradient(135deg, #1E1B4B 0%, #312E81 55%, #1E293B 100%);
+  color: #FFFFFF;
+  box-shadow: 0 8px 20px rgba(30, 27, 75, 0.28);
+}
+.fp-hero-label {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #C4B5FD;
+}
+.fp-hero-quote {
+  font-size: 15.5px;
+  font-weight: 900;
+  line-height: 1.38;
+  margin-top: 6px;
+  word-break: keep-all;
+}
+.fp-hero-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 11px;
+}
+.fp-hero-pill {
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  font-size: 11px;
+  font-weight: 800;
+  color: #F8FAFC;
+}
+
+.fp-awards-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+}
+.fp-award-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 9px 7px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+  box-shadow: var(--shadow-sm);
+}
+.fp-award-poster {
+  width: 64px;
+  height: 90px;
+  border-radius: 8px;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  padding: 5px;
+  color: #FFFFFF;
+  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.22);
+}
+.fp-award-poster-txt {
+  position: relative;
+  z-index: 2;
+  font-size: 8.5px;
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: left;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65);
+}
+.fp-award-title {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--text-main);
+  width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fp-award-sub {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.fp-action-row {
+  width: 100%;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 13px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.12s, border-color 0.14s;
+}
+.fp-action-row:active { transform: scale(0.985); }
+.fp-action-row:hover { border-color: var(--accent); }
+.fp-action-pill {
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: var(--bg-soft);
+  color: var(--text-sub);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.fp-private-box {
+  background: var(--bg-soft);
+  border: 1.5px dashed var(--border);
+  border-radius: 16px;
+  padding: 34px 18px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
