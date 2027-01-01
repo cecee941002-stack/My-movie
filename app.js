@@ -748,7 +748,7 @@
       const mt = rec.meta !== null && rec.meta !== '' && !isNaN(Number(rec.meta)) ? Number(rec.meta) : 0;
       if (mt > 0) entries.push({ val: mt, weight: w.ext1 + w.ext2 });
     } else {
-      const rt = rec.rt !== null && rec.rt !== '' && !isNaN(Number(rec.rt))) ? Number(rec.rt) : 0;
+      const rt = rec.rt !== null && rec.rt !== '' && !isNaN(Number(rec.rt)) ? Number(rec.rt) : 0;
       const mt = rec.meta !== null && rec.meta !== '' && !isNaN(Number(rec.meta)) ? Number(rec.meta) : 0;
       if (rt > 0) entries.push({ val: rt, weight: w.ext1 });
       if (mt > 0) entries.push({ val: mt, weight: w.ext2 });
