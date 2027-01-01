@@ -14,6 +14,7 @@
   const PROXY_URL_STORAGE = 'hobby_archive_proxy_url_v1';
   const DEFAULT_PROXY_URL = 'https://script.google.com/macros/s/AKfycbwLZjleO3p7E0uPptPT87FhkWzM72isvuoHcyauRg313qVHWuRRh1UgeWP_076jab1DUw/exec';
   const SCORE_WEIGHTS_STORAGE = 'hobby_archive_score_weights_v1';
+  const STATS_DATE_BASIS_KEY = 'hobby_archive_stats_date_basis_v1';
 
   const CATEGORIES = [
     { id: 'all', label: '전체' },
@@ -841,6 +842,29 @@
     if (el) el.classList.add('hidden');
   }
 
+  function getStatsDateBasis() {
+    try {
+      const v = localStorage.getItem(STATS_DATE_BASIS_KEY);
+      return v === 'release' ? 'release' : 'consumed';
+    } catch (e) {
+      return 'consumed';
+    }
+  }
+
+  function applyStatsDateBasis(mode) {
+    const valid = mode === 'release' ? 'release' : 'consumed';
+    try { localStorage.setItem(STATS_DATE_BASIS_KEY, valid); } catch (e) {}
+    syncDisplaySettingsUI();
+  }
+
+  function getRecordStatsDate(rec) {
+    if (!rec) return '';
+    if (getStatsDateBasis() === 'release') {
+      return rec.date || rec.consumedDate || '';
+    }
+    return rec.consumedDate || rec.date || '';
+  }
+
   /* ===== THEME & DEVICE RESPONSIVE DISPLAY ===== */
   function detectAutoDevice() {
     const w = window.innerWidth || document.documentElement.clientWidth || 390;
@@ -885,6 +909,10 @@
     const valText = document.getElementById('uiScaleValText');
     if (slider) slider.value = String(savedScale);
     if (valText) valText.textContent = `${savedScale}%`;
+    const basis = getStatsDateBasis();
+    document.querySelectorAll('[data-date-basis-opt]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.dateBasisOpt === basis);
+    });
   }
 
   /* ===== FILTERING & HOME ===== */
@@ -2046,21 +2074,34 @@
 
     if (state.statsSubtab === 'awards') {
       const years = Array.from(new Set(
-        state.records.map(r => (r.date || '').slice(0, 4)).filter(y => /^\d{4}$/.test(y))
+        state.records.map(r => getRecordStatsDate(r).slice(0, 4)).filter(y => /^\d{4}$/.test(y))
       )).sort((a, b) => b.localeCompare(a));
 
-      if (state.statsPeriod !== 'all' && !years.includes(state.statsPeriod)) {
+      const validDecades = ['all', '2000s', '2010s', '2020s'];
+      if (!validDecades.includes(state.statsPeriod) && !years.includes(state.statsPeriod)) {
         state.statsPeriod = 'all';
       }
 
-      const periodPillsHtml = [
-        `<button type="button" class="period-pill ${state.statsPeriod === 'all' ? 'active' : ''}" data-period="all">✨ 올타임</button>`,
-        ...years.map(y => `<button type="button" class="period-pill ${state.statsPeriod === y ? 'active' : ''}" data-period="${y}">${y}년</button>`)
-      ].join('');
+      const isYearSelected = /^\d{4}$/.test(state.statsPeriod);
+      const periodPillsHtml = `
+        <button type="button" class="period-pill ${state.statsPeriod === 'all' ? 'active' : ''}" data-period="all">✨ 올타임</button>
+        <button type="button" class="period-pill ${state.statsPeriod === '2000s' ? 'active' : ''}" data-period="2000s">2000년대</button>
+        <button type="button" class="period-pill ${state.statsPeriod === '2010s' ? 'active' : ''}" data-period="2010s">2010년대</button>
+        <button type="button" class="period-pill ${state.statsPeriod === '2020s' ? 'active' : ''}" data-period="2020s">2020년대</button>
+        <select id="statsYearSelect" class="period-year-select ${isYearSelected ? 'active' : ''}" aria-label="개별 연도 선택">
+          <option value="">개별 연도 ▾</option>
+          ${years.map(y => `<option value="${y}" ${state.statsPeriod === y ? 'selected' : ''}>${y}년</option>`).join('')}
+        </select>
+      `;
 
-      const scoped = state.statsPeriod === 'all'
-        ? state.records
-        : state.records.filter(r => (r.date || '').startsWith(state.statsPeriod));
+      const scoped = state.records.filter(r => {
+        if (state.statsPeriod === 'all') return true;
+        const yr = Number(getRecordStatsDate(r).slice(0, 4)) || 0;
+        if (state.statsPeriod === '2000s') return yr >= 2000 && yr <= 2009;
+        if (state.statsPeriod === '2010s') return yr >= 2010 && yr <= 2019;
+        if (state.statsPeriod === '2020s') return yr >= 2020 && yr <= 2029;
+        return String(yr) === state.statsPeriod;
+      });
 
       const cats = [
         { id: 'movie', label: '🎬 영화 대상' },
@@ -2091,6 +2132,7 @@
         return `
           <div class="award-plaque">
             <div class="mini-poster-thumb" style="background:linear-gradient(155deg, ${c1}, ${c2});">
+              ${best.poster ? `<img class="mini-poster-img" src="${escapeHtml(best.poster)}" alt="" loading="lazy" onerror="this.remove();" /><div class="poster-overlay"></div>` : ''}
               <div class="mini-poster-text">${escapeHtml(best.title)}</div>
             </div>
             <div class="award-info">
@@ -2102,12 +2144,12 @@
         `;
       }).join('');
 
-      const isAllTime = state.statsPeriod === 'all';
+      const showYearBadge = ['all', '2000s', '2010s', '2020s'].includes(state.statsPeriod);
       const monthsHtml = Array.from({ length: 12 }, (_, idx) => {
         const m = idx + 1;
         const mm = String(m).padStart(2, '0');
         const monthBest = scoped
-          .filter(r => r.category !== 'game' && (r.date || '').slice(5, 7) === mm)
+          .filter(r => r.category !== 'game' && getRecordStatsDate(r).slice(5, 7) === mm)
           .sort((a, b) => calcScore(b) - calcScore(a))[0];
 
         if (!monthBest) {
@@ -2120,13 +2162,14 @@
         }
 
         const [c1, c2] = getPalette(monthBest);
-        const yr = (monthBest.date || '').slice(0, 4);
+        const yr = getRecordStatsDate(monthBest).slice(0, 4);
         const sc = calcScore(monthBest);
         return `
           <div class="month-slot">
             <span class="month-label">${m}월</span>
             <div class="month-poster-card filled" style="background:linear-gradient(155deg, ${c1}, ${c2});">
-              ${isAllTime && yr ? `<span class="month-year-badge">${yr}년</span>` : ''}
+              ${monthBest.poster ? `<img class="card-poster-img" src="${escapeHtml(monthBest.poster)}" alt="" loading="lazy" onerror="this.remove();" /><div class="poster-overlay"></div>` : ''}
+              ${showYearBadge && yr ? `<span class="month-year-badge">${yr}년</span>` : ''}
               <span class="month-poster-name">${escapeHtml(monthBest.title)}</span>
               <span class="month-poster-score">${sc > 0 ? sc + '점' : ''}</span>
             </div>
@@ -2134,7 +2177,10 @@
         `;
       }).join('');
 
-      const monthHeading = isAllTime ? '📅 올타임 월별 포스터' : `📅 ${state.statsPeriod} 월별 포스터`;
+      const periodLabelMap = { all: '올타임', '2000s': '2000년대', '2010s': '2010년대', '2020s': '2020년대' };
+      const periodText = periodLabelMap[state.statsPeriod] || `${state.statsPeriod}년`;
+      const basisBadge = getStatsDateBasis() === 'release' ? '개봉·발매일 기준' : '본 날짜 기준';
+      const monthHeading = `📅 ${periodText} 월별 포스터 (${basisBadge})`;
 
       container.innerHTML = `
         <div class="period-bar">${periodPillsHtml}</div>
@@ -2189,7 +2235,7 @@
           const sc = calcScore(w);
           return `
             <div class="film-chip">
-              <div class="film-chip-thumb" style="background:linear-gradient(155deg, ${c1}, ${c2});"></div>
+              <div class="film-chip-thumb" style="background:linear-gradient(155deg, ${c1}, ${c2});">${w.poster ? `<img class="mini-poster-img" src="${escapeHtml(w.poster)}" alt="" loading="lazy" onerror="this.remove();" />` : ''}</div>
               <div class="film-chip-info">
                 <div class="film-chip-title">${escapeHtml(w.title)}</div>
                 <div class="film-chip-score">${sc > 0 ? sc + '점' : '미평가'}</div>
@@ -2788,14 +2834,15 @@ ${JSON.stringify(summaryRecords)}`;
         const pinned = isThemePinned(t.id);
 
         const posterSources = [
-          ...matched.map(r => ({ title: r.title, category: r.category })),
-          ...recs.map(r => ({ title: r.title, category: r.cat }))
+          ...matched.map(r => ({ title: r.title, category: r.category, poster: r.poster || '' })),
+          ...recs.map(r => ({ title: r.title, category: r.cat, poster: '' }))
         ].slice(0, 3);
 
         const postersHtml = posterSources.map((p, pIdx) => {
           const [c1, c2] = getPalette(p);
           return `
             <div class="fanned-poster-card pos-${pIdx}" style="background:linear-gradient(150deg, ${c1}, ${c2});">
+              ${p.poster ? `<img class="card-poster-img" src="${escapeHtml(p.poster)}" alt="" loading="lazy" onerror="this.remove();" /><div class="poster-overlay"></div>` : ''}
               <span class="fanned-poster-title">${escapeHtml(p.title)}</span>
             </div>
           `;
@@ -2846,6 +2893,7 @@ ${JSON.stringify(summaryRecords)}`;
           const sealLabel = sc > 0 ? `${sc}점<br/>CLEAR` : 'CLEAR';
           return `
             <div class="stamp-slot collected" style="background:linear-gradient(145deg, ${c1}, ${c2});">
+              ${s.record.poster ? `<img class="card-poster-img" src="${escapeHtml(s.record.poster)}" alt="" loading="lazy" onerror="this.remove();" /><div class="poster-overlay"></div>` : ''}
               <span class="clear-seal">${sealLabel}</span>
               <div>
                 <div class="stamp-slot-name">${escapeHtml(s.title)}</div>
@@ -2968,6 +3016,7 @@ ${JSON.stringify(summaryRecords)}`;
         return `
           <div class="recorded-mini-card">
             <div class="recorded-mini-poster" style="background:linear-gradient(150deg, ${c1}, ${c2});">
+              ${r.poster ? `<img class="card-poster-img" src="${escapeHtml(r.poster)}" alt="" loading="lazy" onerror="this.remove();" /><div class="poster-overlay"></div>` : ''}
               <span>${escapeHtml(r.title)}</span>
             </div>
             <div style="min-width:0;flex:1;">
@@ -3636,7 +3685,7 @@ ${JSON.stringify(summaryRecords)}`;
       return `
         <div class="wish-item ${checked ? 'selected' : ''}">
           <input type="checkbox" class="wish-item-cb" data-wish-sel-id="${r.id}" ${checked ? 'checked' : ''} />
-          <div class="wish-thumb" style="background:linear-gradient(150deg, ${c1}, ${c2});">${catEmoji}</div>
+          <div class="wish-thumb" style="background:linear-gradient(150deg, ${c1}, ${c2});">${r.poster ? `<img class="mini-poster-img" src="${escapeHtml(r.poster)}" alt="" loading="lazy" onerror="this.remove();" />` : catEmoji}</div>
           <div class="wish-info">
             <div class="wish-title">${escapeHtml(r.title)}</div>
             <div class="wish-meta">
@@ -3787,6 +3836,14 @@ ${JSON.stringify(summaryRecords)}`;
         showToast(`🖥️ 화면 레이아웃: ${labelMap[mode] || mode}`);
       });
     });
+    document.querySelectorAll('[data-date-basis-opt]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const mode = btn.dataset.dateBasisOpt;
+        applyStatsDateBasis(mode);
+        if (state.tab === 'stats') renderStats();
+        showToast(mode === 'release' ? '🎬 통계 기준: 개봉·발매일' : '📅 통계 기준: 본 날짜');
+      });
+    });
     document.getElementById('uiScaleSlider').addEventListener('input', e => {
       applyUiScale(e.target.value);
     });
@@ -3794,6 +3851,8 @@ ${JSON.stringify(summaryRecords)}`;
       applyTheme(false);
       applyDeviceMode('auto');
       applyUiScale(100);
+      applyStatsDateBasis('consumed');
+      if (state.tab === 'stats') renderStats();
       showToast('✨ 화면 및 기기 설정이 초기화되었습니다.');
     });
     window.addEventListener('resize', () => {
@@ -4178,6 +4237,12 @@ ${JSON.stringify(summaryRecords)}`;
         renderStats();
       });
     });
+    document.getElementById('statsContent').addEventListener('change', e => {
+      const sel = e.target.closest('#statsYearSelect');
+      if (!sel) return;
+      state.statsPeriod = sel.value || 'all';
+      renderStats();
+    });
     document.getElementById('statsContent').addEventListener('click', e => {
       const periodPill = e.target.closest('[data-period]');
       if (periodPill) {
@@ -4485,28 +4550,37 @@ ${JSON.stringify(summaryRecords)}`;
   }
 
   /* ===== INIT ===== */
-  window.addEventListener('DOMContentLoaded', () => {
-    applyTheme(localStorage.getItem(THEME_KEY) === 'dark');
-    applyDeviceMode(localStorage.getItem(DEVICE_MODE_KEY) || 'auto');
-    applyUiScale(Number(localStorage.getItem(UI_SCALE_KEY)) || 100);
-    loadScoreWeights();
-    loadRecords();
-    loadAiThemes();
-    updateAiEngineBadge();
-    evaluateStampbookChallenges(false);
-    loadExternalChallengeCatalog();
-    bindEvents();
-    renderAll();
-  });
+  function bootApp() {
+    if (bootApp._done) return;
+    bootApp._done = true;
+    try {
+      applyTheme(localStorage.getItem(THEME_KEY) === 'dark');
+      applyDeviceMode(localStorage.getItem(DEVICE_MODE_KEY) || 'auto');
+      applyUiScale(Number(localStorage.getItem(UI_SCALE_KEY)) || 100);
+      loadScoreWeights();
+      loadRecords();
+      loadAiThemes();
+      updateAiEngineBadge();
+      evaluateStampbookChallenges(false);
+      loadExternalChallengeCatalog();
+      bindEvents();
+      renderAll();
+    } catch (err) {
+      console.error('bootApp error:', err);
+      showToast('초기화 중 오류가 발생했습니다. 새로고침해 주세요.');
+    }
+  }
+  window.addEventListener('DOMContentLoaded', bootApp);
+  if (document.readyState !== 'loading') bootApp();
 })();
 // cache-sync v7
-// build-v10
-// build-v11
-// build-v12
-// build-v13
-// build-v14
-// build-v15
-// build-v16
-// build-v17
-// build-v18
-// build-v21
+// build-v23
+// build-v23
+// build-v23
+// build-v23
+// build-v23
+// build-v23
+// build-v23
+// build-v23
+// build-v23
+// build-v23
