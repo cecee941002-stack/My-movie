@@ -2912,3 +2912,6 @@ body.dark .tier-popover.is-hidden-pop {
   white-space: nowrap;
   flex-shrink: 0;
 }
+
+.chip-kyobo { background: #DCFCE7; color: #15803D; }
+body.dark .chip-kyobo { background: rgba(34, 197, 94, 0.22); color: #86EFAC; }
