@@ -3299,3 +3299,29 @@ body.dark .friend-visit-btn {
   align-items: center;
   gap: 8px;
 }
+
+.friend-unfriend-btn {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 11.5px;
+  font-weight: 800;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.friend-unfriend-btn.confirm {
+  background: #FEE2E2;
+  border-color: #FECACA;
+  color: #DC2626;
+}
+.friend-visit-btn:disabled,
+.friend-visit-btn.locked {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  opacity: 0.55;
+  cursor: not-allowed;
+  pointer-events: none;
+}
