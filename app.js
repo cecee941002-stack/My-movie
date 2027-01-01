@@ -870,6 +870,34 @@
     return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
   }
 
+  function isAuthGateActive() {
+    return !state.cloudUser;
+  }
+
+  function applyAuthGateUi() {
+    const locked = isAuthGateActive();
+    document.body.classList.toggle('auth-locked', locked);
+    const accModal = document.getElementById('accountModal');
+    if (!accModal) return;
+    accModal.querySelectorAll('[data-close="accountModal"]').forEach(btn => {
+      btn.classList.toggle('hidden', locked);
+    });
+    if (locked) {
+      updateCloudAccountUI();
+      accModal.classList.remove('hidden');
+    }
+  }
+
+  function guardOpenModal(id) {
+    if (isAuthGateActive() && id !== 'accountModal') {
+      applyAuthGateUi();
+      showToast('🔐 먼저 로그인해 주세요.');
+      return;
+    }
+    openModal(id);
+  }
+
+  
   function openModal(id) {
     const el = document.getElementById(id);
     if (el) el.classList.remove('hidden');
