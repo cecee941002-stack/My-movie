@@ -1140,7 +1140,7 @@
 
   function evaluateStampbookChallenges(celebrateNew) {
     const recordByKey = new Map();
-    const statusRank = st => (st === 'done' ? 3 : st === 'in_progress' ? 2 : st === 'wish' ? 1 : 0);
+    const statusRank = st => (st === 'done' ? 4 : st === 'drop' ? 3 : st === 'in_progress' ? 2 : st === 'wish' ? 1 : 0);
     state.records.forEach(r => {
       const key = normalizeTitleKey(r.title);
       if (!key) return;
@@ -1170,7 +1170,7 @@
           title: it.title,
           year: it.year,
           record: matched,
-          collected: !!matched && matched.status === 'done',
+          collected: !!matched && (matched.status === 'done' || matched.status === 'drop'),
           isWish: !!matched && matched.status === 'wish',
           isInProgress: !!matched && matched.status === 'in_progress'
         };
@@ -2077,19 +2077,22 @@
     });
 
     if (state.statsSubtab === 'awards') {
+      const doneRecords = state.records.filter(r => r.status === 'done');
+      const currentYear = String(new Date().getFullYear());
       const years = Array.from(new Set(
-        state.records.map(r => getRecordStatsDate(r).slice(0, 4)).filter(y => /^\d{4}$/.test(y))
+        doneRecords.map(r => getRecordStatsDate(r).slice(0, 4)).filter(y => /^\d{4}$/.test(y))
       )).sort((a, b) => b.localeCompare(a));
 
-      const validDecades = ['all', '2000s', '2010s', '2020s'];
-      if (!validDecades.includes(state.statsPeriod) && !years.includes(state.statsPeriod)) {
+      const validPeriods = ['all', 'this_year', '2000s', '2010s', '2020s'];
+      if (!validPeriods.includes(state.statsPeriod) && !years.includes(state.statsPeriod)) {
         state.statsPeriod = 'all';
       }
 
       const isDecadeSelected = ['2000s', '2010s', '2020s'].includes(state.statsPeriod);
       const isYearSelected = /^\d{4}$/.test(state.statsPeriod);
       const periodPillsHtml = `
-        <button type="button" class="period-pill ${state.statsPeriod === 'all' ? 'active' : ''}" data-period="all">✨ 올타임</button>
+        <button type="button" class="period-pill ${state.statsPeriod === 'all' ? 'active' : ''}" data-period="all">✨ 올타임 아카이브</button>
+        <button type="button" class="period-pill ${state.statsPeriod === 'this_year' ? 'active' : ''}" data-period="this_year">📅 올해의 아카이브</button>
         <select id="statsDecadeSelect" class="period-year-select ${isDecadeSelected ? 'active' : ''}" aria-label="시대별 선택">
           <option value="">시대별 ▾</option>
           <option value="2000s" ${state.statsPeriod === '2000s' ? 'selected' : ''}>2000년대</option>
@@ -2102,13 +2105,27 @@
         </select>
       `;
 
-      const scoped = state.records.filter(r => {
+      const yearStart = `${currentYear}-01-01`;
+      const yearEnd = `${currentYear}-12-31`;
+      const getScopedDate = rec => {
+        if (state.statsPeriod === 'this_year') {
+          return (rec && (rec.consumedDate || rec.date)) || '';
+        }
+        return getRecordStatsDate(rec);
+      };
+
+      const scoped = doneRecords.filter(r => {
         if (state.statsPeriod === 'all') return true;
-        const yr = Number(getRecordStatsDate(r).slice(0, 4)) || 0;
+        if (state.statsPeriod === 'this_year') {
+          const d = getScopedDate(r);
+          return !!d && d >= yearStart && d <= yearEnd;
+        }
+        const yrStr = getScopedDate(r).slice(0, 4);
+        const yr = Number(yrStr) || 0;
         if (state.statsPeriod === '2000s') return yr >= 2000 && yr <= 2009;
         if (state.statsPeriod === '2010s') return yr >= 2010 && yr <= 2019;
         if (state.statsPeriod === '2020s') return yr >= 2020 && yr <= 2029;
-        return String(yr) === state.statsPeriod;
+        return yrStr === state.statsPeriod;
       });
 
       const cats = [
@@ -2157,7 +2174,7 @@
         const m = idx + 1;
         const mm = String(m).padStart(2, '0');
         const monthBest = scoped
-          .filter(r => r.category !== 'game' && getRecordStatsDate(r).slice(5, 7) === mm)
+          .filter(r => r.category !== 'game' && getScopedDate(r).slice(5, 7) === mm)
           .sort((a, b) => calcScore(b) - calcScore(a))[0];
 
         if (!monthBest) {
@@ -2170,7 +2187,7 @@
         }
 
         const [c1, c2] = getPalette(monthBest);
-        const yr = getRecordStatsDate(monthBest).slice(0, 4);
+        const yr = getScopedDate(monthBest).slice(0, 4);
         const sc = calcScore(monthBest);
         return `
           <div class="month-slot">
@@ -2185,9 +2202,11 @@
         `;
       }).join('');
 
-      const periodLabelMap = { all: '올타임', '2000s': '2000년대', '2010s': '2010년대', '2020s': '2020년대' };
+      const periodLabelMap = { all: '올타임 아카이브', this_year: `올해의 아카이브 (${currentYear}.1.1.~12.31.)`, '2000s': '2000년대', '2010s': '2010년대', '2020s': '2020년대' };
       const periodText = periodLabelMap[state.statsPeriod] || `${state.statsPeriod}년`;
-      const basisBadge = getStatsDateBasis() === 'release' ? '개봉·발매일 기준' : '본 날짜 기준';
+      const basisBadge = state.statsPeriod === 'this_year'
+        ? '본 날짜 기준'
+        : (getStatsDateBasis() === 'release' ? '개봉·발매일 기준' : '본 날짜 기준');
       const monthHeading = `📅 ${periodText} 월별 포스터 (${basisBadge})`;
 
       container.innerHTML = `
@@ -2207,6 +2226,7 @@
     } else if (state.statsSubtab === 'creators') {
       const map = {};
       state.records.forEach(r => {
+        if (r.status !== 'done') return;
         if (!['movie', 'drama', 'book'].includes(r.category)) return;
         const name = (r.creator || '').trim();
         if (!name) return;
@@ -2255,8 +2275,16 @@
         return `
           <div class="creator-card" data-creator="${escapeHtml(item.name)}">
             <div class="creator-top">
-              <div class="creator-avatar">
-                <span style="font-size:17px;">${item.works[0].category === 'book' ? '✍️' : '🎬'}</span>
+              <div class="creator-avatar" data-creator-avatar="${escapeHtml(item.name)}">
+                <div class="creator-avatar-img-wrap">
+                  ${(() => {
+                    const cPhoto = getCreatorPhotoCache()[item.name] || (CREATOR_KNOWLEDGE[item.name] && CREATOR_KNOWLEDGE[item.name].photo) || '';
+                    const fallbackIcon = item.works[0].category === 'book' ? '✍️' : '🎬';
+                    return cPhoto
+                      ? `<img class="creator-avatar-img" src="${escapeHtml(cPhoto)}" alt="${escapeHtml(item.name)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='inline';" /><span style="font-size:17px;display:none;">${fallbackIcon}</span>`
+                      : `<span style="font-size:17px;">${fallbackIcon}</span>`;
+                  })()}
+                </div>
                 <span class="creator-role-pill">${roleLabel}</span>
               </div>
               <div class="creator-head-main">
@@ -2273,6 +2301,7 @@
           </div>
         `;
       }).join('');
+      hydrateCreatorListAvatars(list.map(i => i.name));
     } else {
       // 350-slot Ticket Collection Binder: Official 300 (1P~6P) + Hidden 50 (7P = 히든)
       const allEvaluated = evaluateStampbookChallenges(false);
@@ -2436,6 +2465,20 @@
     });
   }
 
+  function hydrateCreatorListAvatars(names) {
+    const cache = getCreatorPhotoCache();
+    (names || []).forEach(name => {
+      if (cache[name] || (CREATOR_KNOWLEDGE[name] && CREATOR_KNOWLEDGE[name].photo)) return;
+      fetchCreatorPhotoFromWiki(name).then(url => {
+        if (!url) return;
+        saveCreatorPhotoCache(name, url);
+        document.querySelectorAll(`[data-creator-avatar="${CSS.escape(name)}"] .creator-avatar-img-wrap`).forEach(wrap => {
+          wrap.innerHTML = `<img class="creator-avatar-img" src="${escapeHtml(url)}" alt="${escapeHtml(name)}" loading="lazy" onerror="this.remove();" />`;
+        });
+      });
+    });
+  }
+
   function buildCreatorPortraitHtml(name, info) {
     const monogram = escapeHtml((name || '?').replace(/\s+/g, '').slice(0, 2));
     const cache = getCreatorPhotoCache();
@@ -2453,7 +2496,7 @@
   }
 
   function openCreatorDossier(name) {
-    const myWorks = state.records.filter(r => (r.creator || '').trim() === name);
+    const myWorks = state.records.filter(r => r.status === 'done' && (r.creator || '').trim() === name);
     const rated = myWorks.map(calcScore).filter(v => v > 0);
     const avg = rated.length ? Math.round(rated.reduce((a, b) => a + b, 0) / rated.length) : 0;
     const catMap = { movie: '영화', drama: '드라마', game: '게임', book: '책' };
@@ -2575,6 +2618,7 @@
     const titleSet = new Set((themeObj.matchedTitles || []).map(t => normalizeTitleKey(t)));
     const kws = (themeObj.keywords || []).map(k => String(k).toLowerCase());
     return state.records.filter(r => {
+      if (r.status !== 'done') return false;
       if (titleSet.size && titleSet.has(normalizeTitleKey(r.title))) return true;
       if (kws.length) {
         const hay = `${r.title || ''} ${r.creator || ''} ${r.review || ''} ${r.memo || ''}`.toLowerCase();
@@ -2776,7 +2820,7 @@
     state.isAnalyzingAi = true;
     if (state.tab === 'taste') renderTasteBoard();
 
-    const summaryRecords = state.records.slice(0, 60).map(r => ({
+    const summaryRecords = state.records.filter(r => r.status === 'done').slice(0, 60).map(r => ({
       title: r.title,
       category: r.category,
       creator: r.creator,
@@ -3566,6 +3610,7 @@ ${JSON.stringify(summaryRecords)}`;
       }
       <button type="button" class="choice-pill ${tf.extra.series ? 'active' : ''}" data-flt-extra="series">🔗 시리즈</button>
       <button type="button" class="choice-pill ${tf.extra.perk ? 'active' : ''}" data-flt-extra="perk">🖼️ 특전 보유</button>
+      <div style="flex-basis:100%;height:0;"></div>
       <button type="button" class="choice-pill ${tf.extra.noPoster ? 'active' : ''}" data-flt-extra="noPoster">📷 포스터 등록</button>
     `;
   }
@@ -4643,13 +4688,13 @@ ${JSON.stringify(summaryRecords)}`;
   if (document.readyState !== 'loading') bootApp();
 })();
 // cache-sync v7
-// build-v25
-// build-v25
-// build-v25
-// build-v25
-// build-v25
-// build-v25
-// build-v25
-// build-v25
-// build-v25
-// build-v25
+// build-v27
+// build-v27
+// build-v27
+// build-v27
+// build-v27
+// build-v27
+// build-v27
+// build-v27
+// build-v27
+// build-v27
