@@ -2202,12 +2202,17 @@
         `;
       }).join('');
 
-      const periodLabelMap = { all: '올타임 아카이브', this_year: `올해의 아카이브 (${currentYear}.1.1.~12.31.)`, '2000s': '2000년대', '2010s': '2010년대', '2020s': '2020년대' };
-      const periodText = periodLabelMap[state.statsPeriod] || `${state.statsPeriod}년`;
+      const periodLabelMap = {
+        all: '올타임 월별 포스터',
+        this_year: '올해의 월별 포스터',
+        '2000s': '2000년대 월별 포스터',
+        '2010s': '2010년대 월별 포스터',
+        '2020s': '2020년대 월별 포스터'
+      };
+      const periodText = periodLabelMap[state.statsPeriod] || `${state.statsPeriod}년 월별 포스터`;
       const basisBadge = state.statsPeriod === 'this_year'
         ? '본 날짜 기준'
         : (getStatsDateBasis() === 'release' ? '개봉·발매일 기준' : '본 날짜 기준');
-      const monthHeading = `📅 ${periodText} 월별 포스터 (${basisBadge})`;
 
       container.innerHTML = `
         <div class="period-bar">${periodPillsHtml}</div>
@@ -2217,8 +2222,11 @@
         </div>
         <div class="section-card">
           <div class="section-title">
-            <span>${monthHeading}</span>
-            <span style="font-size:11px;font-weight:700;color:var(--text-muted);">게임 제외</span>
+            <span class="section-title-left">
+              <span>📅 ${periodText}</span>
+              <span class="section-basis-note">(${basisBadge})</span>
+            </span>
+            <span class="section-basis-note">게임 제외</span>
           </div>
           <div class="month-grid">${monthsHtml}</div>
         </div>
@@ -4688,13 +4696,13 @@ ${JSON.stringify(summaryRecords)}`;
   if (document.readyState !== 'loading') bootApp();
 })();
 // cache-sync v7
-// build-v27
-// build-v27
-// build-v27
-// build-v27
-// build-v27
-// build-v27
-// build-v27
-// build-v27
-// build-v27
-// build-v27
+// build-v28
+// build-v28
+// build-v28
+// build-v28
+// build-v28
+// build-v28
+// build-v28
+// build-v28
+// build-v28
+// build-v28
