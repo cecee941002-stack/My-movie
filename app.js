@@ -2364,6 +2364,7 @@
         `;
       }).join('');
       hydrateCreatorListAvatars(list.map(i => i.name));
+      prewarmNewCreatorsAi();
     } else {
       // 350-slot Ticket Collection Binder: Official 300 (1P~6P) + Hidden 50 (7P = 히든)
       const allEvaluated = evaluateStampbookChallenges(false);
@@ -2557,18 +2558,119 @@
     return `<div id="dossierPortraitBox" class="dossier-portrait" data-creator-name="${escapeHtml(name)}"><div class="dossier-portrait-fallback">${monogram}</div></div>`;
   }
 
+  const CREATOR_AI_CACHE_KEY = 'hobby_archive_creator_ai_v1';
+  const creatorAiInflight = new Set();
+
+  function getCreatorAiCache() {
+    try { return JSON.parse(localStorage.getItem(CREATOR_AI_CACHE_KEY) || '{}') || {}; } catch (e) { return {}; }
+  }
+
+  function saveCreatorAiCache(name, infoObj) {
+    if (!name || !infoObj) return;
+    try {
+      const cache = getCreatorAiCache();
+      cache[name] = infoObj;
+      localStorage.setItem(CREATOR_AI_CACHE_KEY, JSON.stringify(cache));
+    } catch (e) {}
+  }
+
+  async function ensureCreatorAiInfo(name, worksList) {
+    const clean = String(name || '').trim();
+    if (!clean) return null;
+    if (CREATOR_KNOWLEDGE[clean]) return CREATOR_KNOWLEDGE[clean];
+    const cached = getCreatorAiCache()[clean];
+    if (cached && Array.isArray(cached.trivia) && cached.trivia.length) return cached;
+    if (creatorAiInflight.has(clean)) return null;
+
+    creatorAiInflight.add(clean);
+    const sampleWorks = (worksList || []).slice(0, 5).map(w => w.title);
+    const categoryHint = (worksList && worksList[0] && worksList[0].category) || 'movie';
+
+    try {
+      let infoObj = null;
+      if (getProxyUrl()) {
+        const res = await callCloudApi({
+          action: 'getCreatorInfo',
+          creatorName: clean,
+          categoryHint: categoryHint,
+          sampleWorks: sampleWorks
+        });
+        if (res && res.info && Array.isArray(res.info.trivia) && res.info.trivia.length) {
+          infoObj = res.info;
+        }
+      } else if (getGeminiApiKey()) {
+        const prompt = `크리에이터 "${clean}" (${categoryHint === 'book' ? '작가' : '감독/연출가'}, 관련 작품: ${JSON.stringify(sampleWorks)})의 프로필과 흥미로운 실제 여담 5개를 한국어로 JSON 반환하세요: {"role":"영화감독","origin":"국적 · 출생연도","genre":"대표 장르","bio":"2문장 인물 개요","trivia":["여담1","여담2","여담3","여담4","여담5"],"works":[{"title":"대표작1","year":"2020","reviews":[{"text":"작품 특징 한줄 요약","by":"AI"}]}]}`;
+        const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(getGeminiApiKey())}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: { responseMimeType: 'application/json', temperature: 0.5 }
+          })
+        });
+        if (r.ok) {
+          const j = await r.json();
+          const parsed = JSON.parse(j?.candidates?.[0]?.content?.parts?.[0]?.text || '{}');
+          if (parsed && Array.isArray(parsed.trivia) && parsed.trivia.length) infoObj = parsed;
+        }
+      }
+
+      if (infoObj) {
+        saveCreatorAiCache(clean, infoObj);
+        const modal = document.getElementById('creatorModal');
+        const box = document.getElementById('dossierPortraitBox');
+        if (modal && !modal.classList.contains('hidden') && box && box.dataset.creatorName === clean) {
+          openCreatorDossier(clean);
+        }
+        return infoObj;
+      }
+    } catch (e) {
+      console.error('ensureCreatorAiInfo error:', e);
+    } finally {
+      creatorAiInflight.delete(clean);
+    }
+    return null;
+  }
+
+  function prewarmNewCreatorsAi() {
+    const map = {};
+    (state.records || []).forEach(r => {
+      if (r.status !== 'done') return;
+      if (!['movie', 'drama', 'book'].includes(r.category)) return;
+      const name = (r.creator || '').trim();
+      if (!name) return;
+      if (!map[name]) map[name] = [];
+      map[name].push(r);
+    });
+    const aiCache = getCreatorAiCache();
+    Object.entries(map).forEach(([name, works]) => {
+      if (works.length >= 3 && !CREATOR_KNOWLEDGE[name] && !aiCache[name]) {
+        ensureCreatorAiInfo(name, works);
+      }
+    });
+  }
+
   function openCreatorDossier(name) {
     const myWorks = state.records.filter(r => r.status === 'done' && (r.creator || '').trim() === name);
     const rated = myWorks.map(calcScore).filter(v => v > 0);
     const avg = rated.length ? Math.round(rated.reduce((a, b) => a + b, 0) / rated.length) : 0;
     const catMap = { movie: '영화', drama: '드라마', game: '게임', book: '책' };
 
-    const info = CREATOR_KNOWLEDGE[name] || {
+    const aiCached = getCreatorAiCache()[name];
+    const isFetchingAi = !CREATOR_KNOWLEDGE[name] && !aiCached;
+
+    const info = CREATOR_KNOWLEDGE[name] || aiCached || {
       role: myWorks[0]?.category === 'book' ? '작가' : '감독 · 크리에이터',
       origin: '아카이브 등록 크리에이터',
       genre: catMap[myWorks[0]?.category] || '드라마 · 픽션',
-      bio: `나의 아카이브에 총 ${myWorks.length}편의 작품이 기록된 주요 크리에이터입니다.`,
-      trivia: [`내 아카이브에서 평균 ${avg}점을 기록하며 꾸준한 작품 완성도를 보여주고 있습니다.`],
+      bio: isFetchingAi
+        ? `⏳ ${name}의 인물 개요와 여담 5개를 불러오는 중입니다...`
+        : `나의 아카이브에 총 ${myWorks.length}편의 작품이 기록된 주요 크리에이터입니다.`,
+      trivia: [
+        isFetchingAi
+          ? `⏳ ${name}의 실제 비하인드 여담 5개를 생성해 저장하는 중입니다...`
+          : `내 아카이브에서 평균 ${avg}점을 기록하며 꾸준한 작품 완성도를 보여주고 있습니다.`
+      ],
       works: myWorks.slice(0, 3).map(w => ({
         title: w.title,
         year: (w.date || '2026').slice(0, 4),
@@ -2584,7 +2686,7 @@
     const triviaPool = Array.isArray(info.trivia) && info.trivia.length ? info.trivia : [info.bio];
     const dailyTrivia = triviaPool[(dayIndex + nameSeed) % triviaPool.length];
 
-    const worksListHtml = info.works.map((w, wIdx) => {
+    const worksListHtml = (info.works || []).map((w, wIdx) => {
       const pills = [];
       if (w.rt) pills.push(`<span class="critic-pill cp-rt">🍅 ${w.rt}%</span>`);
       if (w.meta) pills.push(`<span class="critic-pill cp-meta">M ${w.meta}</span>`);
@@ -2647,6 +2749,9 @@
     `;
     openModal('creatorModal');
     hydrateCreatorPortrait(name);
+    if (isFetchingAi) {
+      ensureCreatorAiInfo(name, myWorks);
+    }
   }
 
   /* ===== DAILY AUTO-ROTATION & PINNED UNIVERSE ENGINE ===== */
@@ -3683,6 +3788,7 @@ ${JSON.stringify(summaryRecords)}`;
     saveRecords();
     closeModal('recordModal');
     evaluateStampbookChallenges(true);
+    prewarmNewCreatorsAi();
     renderAll();
   }
 
@@ -3790,8 +3896,8 @@ ${JSON.stringify(summaryRecords)}`;
     }
   }
 
-  /* ===== WISHLIST OTT AI ANALYZER ===== */
-  const WISH_OTT_CACHE_KEY = 'hobby_archive_wish_ott_v1';
+  /* ===== WISHLIST OTT CHECKER (TMDB KR WATCH PROVIDERS - 0 KRW) ===== */
+  const WISH_OTT_CACHE_KEY = 'hobby_archive_wish_ott_tmdb_v1';
   const wishOttInflight = new Set();
 
   function getWishOttCache() {
@@ -3807,17 +3913,6 @@ ${JSON.stringify(summaryRecords)}`;
     } catch (e) {}
   }
 
-  function inferFallbackKoreanOtt(rec) {
-    const v = String(rec.venue || '').trim();
-    if (['넷플릭스', '디즈니+', '티빙', '쿠팡플레이', '웨이브', 'Apple TV+', '왓챠'].includes(v)) return v;
-    const hay = `${rec.title || ''} ${rec.creator || ''}`.toLowerCase();
-    if (/듄|인터스텔라|오펜하이머|인셉션|테넷|다크나이트|패스트라이브즈/.test(hay)) return '쿠팡플레이 · 넷플릭스';
-    if (/기생충|살인의추억|설국열차|헤어질결심|컨택트|스파이더맨/.test(hay)) return '넷플릭스 · 티빙';
-    if (/세브란스|포올맨카인드|사일로/.test(hay)) return 'Apple TV+';
-    if (/나의아저씨|시그널|응답하라/.test(hay)) return '티빙 · 넷플릭스';
-    return '넷플릭스 · 쿠팡플레이';
-  }
-
   async function resolveWishlistOttsWithAi(items) {
     const targets = (items || []).filter(r => r.category === 'movie' || r.category === 'drama');
     if (!targets.length) return;
@@ -3828,49 +3923,32 @@ ${JSON.stringify(summaryRecords)}`;
     });
     if (!missing.length) return;
 
-    const apiKey = getGeminiApiKey();
-    if (!apiKey) {
-      missing.forEach(r => saveWishOttCache(normalizeTitleKey(r.title), inferFallbackKoreanOtt(r)));
-      if (!document.getElementById('wishlistModal').classList.contains('hidden')) renderWishlistModal();
-      return;
-    }
+    const proxyUrl = getProxyUrl();
+    if (!proxyUrl) return;
 
-    missing.forEach(r => wishOttInflight.add(normalizeTitleKey(r.title)));
-    const qList = missing.map(r => `${r.title} (${r.category === 'drama' ? '드라마' : '영화'})`).join(', ');
-    const prompt = `한국에서 현재 스트리밍으로 볼 수 있는 주요 OTT(넷플릭스, 티빙, 쿠팡플레이, 디즈니+, 웨이브, Apple TV+, 왓챠 중 최대 2개)를 작품별로 알려주세요. JSON으로만 응답하세요: {"items":[{"title":"작품명","ott":"넷플릭스 · 쿠팡플레이"}]}
-작품 목록: ${qList}`;
-
-    try {
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: { responseMimeType: 'application/json', temperature: 0.2 }
+    missing.forEach(r => {
+      const k = normalizeTitleKey(r.title);
+      wishOttInflight.add(k);
+      const url = `${proxyUrl}?action=watchProviders&cat=${encodeURIComponent(r.category)}&q=${encodeURIComponent(r.title)}`;
+      fetch(url)
+        .then(res => res.json())
+        .then(data => {
+          if (data && data.ok && data.ott) {
+            saveWishOttCache(k, String(data.ott).trim());
+          } else {
+            saveWishOttCache(k, 'OTT 정보 없음');
+          }
         })
-      });
-      if (res.ok) {
-        const json = await res.json();
-        const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
-        const parsed = JSON.parse(rawText);
-        (parsed.items || []).forEach(it => {
-          if (it && it.title && it.ott) {
-            saveWishOttCache(normalizeTitleKey(it.title), String(it.ott).trim());
+        .catch(() => {
+          saveWishOttCache(k, 'OTT 조회 실패');
+        })
+        .finally(() => {
+          wishOttInflight.delete(k);
+          if (!document.getElementById('wishlistModal').classList.contains('hidden')) {
+            renderWishlistModal();
           }
         });
-      }
-    } catch (e) {} finally {
-      missing.forEach(r => {
-        const k = normalizeTitleKey(r.title);
-        wishOttInflight.delete(k);
-        if (!getWishOttCache()[k]) {
-          saveWishOttCache(k, inferFallbackKoreanOtt(r));
-        }
-      });
-      if (!document.getElementById('wishlistModal').classList.contains('hidden')) {
-        renderWishlistModal();
-      }
-    }
+    });
   }
 
   /* ===== WISHLIST SHOPPING CART ===== */
@@ -4003,7 +4081,7 @@ ${JSON.stringify(summaryRecords)}`;
       const ottCache = getWishOttCache();
       const tKey = normalizeTitleKey(r.title);
       const isScreenMedia = r.category === 'movie' || r.category === 'drama';
-      const ottLabel = isScreenMedia ? (ottCache[tKey] || 'OTT 분석중...') : '';
+      const ottLabel = isScreenMedia ? (ottCache[tKey] || 'OTT 확인중...') : '';
       const ottBadgeHtml = isScreenMedia
         ? `<span class="wish-ott-badge ${ottCache[tKey] ? '' : 'loading'}">📺 ${escapeHtml(ottLabel)}</span>`
         : '';
@@ -5805,13 +5883,13 @@ ${JSON.stringify(summaryRecords)}`;
   if (document.readyState !== 'loading') bootApp();
 })();
 // cache-sync v7
-// build-v38
-// build-v38
-// build-v38
-// build-v38
-// build-v38
-// build-v38
-// build-v38
-// build-v38
-// build-v38
-// build-v38
+// build-v39
+// build-v39
+// build-v39
+// build-v39
+// build-v39
+// build-v39
+// build-v39
+// build-v39
+// build-v39
+// build-v39
