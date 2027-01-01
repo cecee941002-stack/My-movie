@@ -12,7 +12,7 @@
   const TICKET_ART_STORAGE = 'hobby_archive_ticket_art_v1';
   const TICKET_ART_CHOICE_STORAGE = 'hobby_archive_ticket_art_choice_v1';
   const PROXY_URL_STORAGE = 'hobby_archive_proxy_url_v1';
-  const DEFAULT_PROXY_URL = 'https://script.google.com/macros/s/AKfycbzeTVywetfn8zfwha3G7i1H06OKok47lvduAaykSGpFwu7RY-A4SwUwTJ0Rl_hxkRoS/exec';
+  const DEFAULT_PROXY_URL = 'https://script.google.com/macros/s/AKfycbwLZjleO3p7E0uPptPT87FhkWzM72isvuoHcyauRg313qVHWuRRh1UgeWP_076jab1DUw/exec';
   const SCORE_WEIGHTS_STORAGE = 'hobby_archive_score_weights_v1';
   const STATS_DATE_BASIS_KEY = 'hobby_archive_stats_date_basis_v1';
   const CREATOR_PHOTO_CACHE_KEY = 'hobby_archive_creator_photos_v1';
@@ -696,6 +696,7 @@
     friendBinderPage: 1,
     unfriendConfirmId: null,
     cloudUser: null,
+    authMode: 'login',
     isCloudSyncing: false
   };
 
@@ -4428,10 +4429,15 @@ ${JSON.stringify(summaryRecords)}`;
 
     document.getElementById('friendListHeading').textContent = `✅ 서로 친구 (${friends.length}명)`;
     const listBody = document.getElementById('friendListBody');
+    const fLogoutBtnTop = document.getElementById('friendsLogoutBtn');
+    if (fLogoutBtnTop) fLogoutBtnTop.classList.toggle('hidden', !state.cloudUser);
     if (!friends.length) {
       listBody.innerHTML = `<div class="empty-state" style="padding:26px 12px;">아직 등록된 친구가 없습니다.<br />위에서 친구 코드를 입력해 신청해 보세요!</div>`;
       return;
     }
+
+    const fLogoutBtn = document.getElementById('friendsLogoutBtn');
+    if (fLogoutBtn) fLogoutBtn.classList.toggle('hidden', !state.cloudUser);
 
     listBody.innerHTML = friends.map(f => {
       const topAward = (f.awards && f.awards[0]) ? f.awards[0].title : '기록 중';
@@ -4912,17 +4918,35 @@ ${JSON.stringify(summaryRecords)}`;
       }
       openModal('accountModal');
     });
+    function setAuthMode(mode) {
+      state.authMode = mode === 'signup' ? 'signup' : 'login';
+      const isSignup = state.authMode === 'signup';
+      document.getElementById('accTabLogin')?.classList.toggle('active', !isSignup);
+      document.getElementById('accTabSignup')?.classList.toggle('active', isSignup);
+      const desc = document.getElementById('accModeDesc');
+      if (desc) {
+        desc.textContent = isSignup
+          ? '새 닉네임과 4자리 PIN으로 가입합니다. 중복 닉네임은 차단되며 최대 10명까지 등록됩니다.'
+          : '가입된 닉네임과 4자리 PIN으로 로그인하면 구글 시트의 기록·친구·공용 티켓이 복원됩니다. (최대 10명)';
+      }
+      const btn = document.getElementById('accSubmitBtn');
+      if (btn && !btn.disabled) btn.textContent = isSignup ? '회원가입' : '로그인';
+    }
+    document.getElementById('accTabLogin')?.addEventListener('click', () => setAuthMode('login'));
+    document.getElementById('accTabSignup')?.addEventListener('click', () => setAuthMode('signup'));
+
     document.getElementById('accSubmitBtn').addEventListener('click', async () => {
       const nick = (document.getElementById('accNicknameInput').value || '').trim();
       const pin = (document.getElementById('accPinInput').value || '').trim();
       if (!nick) { showToast('닉네임을 입력해 주세요.'); return; }
       if (!/^\d{4}$/.test(pin)) { showToast('4자리 숫자 PIN을 입력해 주세요.'); return; }
 
+      const mode = state.authMode === 'signup' ? 'signup' : 'login';
       const btn = document.getElementById('accSubmitBtn');
       btn.disabled = true;
       btn.textContent = '연결 중...';
       try {
-        const res = await callCloudApi({ action: 'auth', nickname: nick, pin: pin });
+        const res = await callCloudApi({ action: 'auth', mode: mode, nickname: nick, pin: pin });
         const userObj = { ...res.user, pin: pin };
         saveCloudAuth(userObj);
         state.myFriendCode = userObj.friendCode;
@@ -4952,17 +4976,21 @@ ${JSON.stringify(summaryRecords)}`;
         showToast(`⚠️ ${err.message}`);
       } finally {
         btn.disabled = false;
-        btn.textContent = '로그인 / 시작하기';
+        btn.textContent = state.authMode === 'signup' ? '회원가입' : '로그인';
       }
     });
     document.getElementById('accManualSyncBtn').addEventListener('click', () => pushCloudSync(false));
-    document.getElementById('accLogoutBtn').addEventListener('click', () => {
+    const performLogout = () => {
       saveCloudAuth(null);
       updateCloudAccountUI();
       syncShareSettingsUI();
+      renderFriendsModal();
       closeModal('accountModal');
+      closeModal('friendsModal');
       showToast('클라우드 계정에서 로그아웃되었습니다.');
-    });
+    };
+    document.getElementById('accLogoutBtn').addEventListener('click', performLogout);
+    document.getElementById('friendsLogoutBtn')?.addEventListener('click', performLogout);
     document.getElementById('friendProfileBody').addEventListener('click', e => {
       const act = e.target.closest('[data-fp-open]');
       if (!act) return;
@@ -5694,13 +5722,13 @@ ${JSON.stringify(summaryRecords)}`;
   if (document.readyState !== 'loading') bootApp();
 })();
 // cache-sync v7
-// build-v33
-// build-v33
-// build-v33
-// build-v33
-// build-v33
-// build-v33
-// build-v33
-// build-v33
-// build-v33
-// build-v33
+// build-v34
+// build-v34
+// build-v34
+// build-v34
+// build-v34
+// build-v34
+// build-v34
+// build-v34
+// build-v34
+// build-v34
