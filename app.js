@@ -1980,14 +1980,18 @@
     return `Create a breathtaking, museum-grade vertical collector's ticket cover illustration for the "${challenge.title}" (${challenge.badge}) challenge (${challenge.category}). You MUST seamlessly weave together and visually represent iconic scenes, key motifs, landscapes, objects, or silhouettes from ALL of the following works in one unified, harmonious cinematic composition: ${workList}. Blend elements from every single listed title so a fan immediately recognizes the entire collection at a glance. ${angleNote} Rich painterly concept art, dramatic volumetric lighting, epic depth, warm gold highlights and deep atmospheric shadows. Strictly NO text, NO titles, NO letters, NO numbers, NO logos, NO borders, NO watermarks.`;
   }
 
-  async function generateTicketIllustration(challenge, serialNo, variant) {
+  async function generateTicketIllustration(challenge, serialNo, variant, forceRegen) {
     const v = Number(variant) === 2 ? 2 : 1;
     const apiKey = getGeminiApiKey();
-    if (!apiKey || state.isGeneratingTicketArt) return;
+    if (!apiKey) {
+      if (forceRegen) showToast('⚙️ 설정에서 결제 연결된 Gemini API 키를 먼저 등록해 주세요.');
+      return;
+    }
+    if (state.isGeneratingTicketArt) return;
 
     const cache = getTicketArtCache();
     const cacheKey = getTicketArtCacheKey(challenge.id, v);
-    if (cache[cacheKey]) return;
+    if (!forceRegen && cache[cacheKey]) return;
 
     state.isGeneratingTicketArt = true;
     const loadingEl = document.getElementById('ticketArtLoading');
@@ -3688,6 +3692,89 @@ ${JSON.stringify(summaryRecords)}`;
     }
   }
 
+  /* ===== WISHLIST OTT AI ANALYZER ===== */
+  const WISH_OTT_CACHE_KEY = 'hobby_archive_wish_ott_v1';
+  const wishOttInflight = new Set();
+
+  function getWishOttCache() {
+    try { return JSON.parse(localStorage.getItem(WISH_OTT_CACHE_KEY) || '{}') || {}; } catch (e) { return {}; }
+  }
+
+  function saveWishOttCache(key, ottText) {
+    if (!key || !ottText) return;
+    try {
+      const cache = getWishOttCache();
+      cache[key] = ottText;
+      localStorage.setItem(WISH_OTT_CACHE_KEY, JSON.stringify(cache));
+    } catch (e) {}
+  }
+
+  function inferFallbackKoreanOtt(rec) {
+    const v = String(rec.venue || '').trim();
+    if (['넷플릭스', '디즈니+', '티빙', '쿠팡플레이', '웨이브', 'Apple TV+', '왓챠'].includes(v)) return v;
+    const hay = `${rec.title || ''} ${rec.creator || ''}`.toLowerCase();
+    if (/듄|인터스텔라|오펜하이머|인셉션|테넷|다크나이트|패스트라이브즈/.test(hay)) return '쿠팡플레이 · 넷플릭스';
+    if (/기생충|살인의추억|설국열차|헤어질결심|컨택트|스파이더맨/.test(hay)) return '넷플릭스 · 티빙';
+    if (/세브란스|포올맨카인드|사일로/.test(hay)) return 'Apple TV+';
+    if (/나의아저씨|시그널|응답하라/.test(hay)) return '티빙 · 넷플릭스';
+    return '넷플릭스 · 쿠팡플레이';
+  }
+
+  async function resolveWishlistOttsWithAi(items) {
+    const targets = (items || []).filter(r => r.category === 'movie' || r.category === 'drama');
+    if (!targets.length) return;
+    const cache = getWishOttCache();
+    const missing = targets.filter(r => {
+      const k = normalizeTitleKey(r.title);
+      return k && !cache[k] && !wishOttInflight.has(k);
+    });
+    if (!missing.length) return;
+
+    const apiKey = getGeminiApiKey();
+    if (!apiKey) {
+      missing.forEach(r => saveWishOttCache(normalizeTitleKey(r.title), inferFallbackKoreanOtt(r)));
+      if (!document.getElementById('wishlistModal').classList.contains('hidden')) renderWishlistModal();
+      return;
+    }
+
+    missing.forEach(r => wishOttInflight.add(normalizeTitleKey(r.title)));
+    const qList = missing.map(r => `${r.title} (${r.category === 'drama' ? '드라마' : '영화'})`).join(', ');
+    const prompt = `한국에서 현재 스트리밍으로 볼 수 있는 주요 OTT(넷플릭스, 티빙, 쿠팡플레이, 디즈니+, 웨이브, Apple TV+, 왓챠 중 최대 2개)를 작품별로 알려주세요. JSON으로만 응답하세요: {"items":[{"title":"작품명","ott":"넷플릭스 · 쿠팡플레이"}]}
+작품 목록: ${qList}`;
+
+    try {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { responseMimeType: 'application/json', temperature: 0.2 }
+        })
+      });
+      if (res.ok) {
+        const json = await res.json();
+        const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+        const parsed = JSON.parse(rawText);
+        (parsed.items || []).forEach(it => {
+          if (it && it.title && it.ott) {
+            saveWishOttCache(normalizeTitleKey(it.title), String(it.ott).trim());
+          }
+        });
+      }
+    } catch (e) {} finally {
+      missing.forEach(r => {
+        const k = normalizeTitleKey(r.title);
+        wishOttInflight.delete(k);
+        if (!getWishOttCache()[k]) {
+          saveWishOttCache(k, inferFallbackKoreanOtt(r));
+        }
+      });
+      if (!document.getElementById('wishlistModal').classList.contains('hidden')) {
+        renderWishlistModal();
+      }
+    }
+  }
+
   /* ===== WISHLIST SHOPPING CART ===== */
   function getWishlistItems() {
     return state.records.filter(r => r.status === 'wish');
@@ -3815,12 +3902,23 @@ ${JSON.stringify(summaryRecords)}`;
       if (r.venue) metaParts.push(escapeHtml(r.venue));
       if (extScore) metaParts.push(extScore);
 
+      const ottCache = getWishOttCache();
+      const tKey = normalizeTitleKey(r.title);
+      const isScreenMedia = r.category === 'movie' || r.category === 'drama';
+      const ottLabel = isScreenMedia ? (ottCache[tKey] || 'OTT 분석중...') : '';
+      const ottBadgeHtml = isScreenMedia
+        ? `<span class="wish-ott-badge ${ottCache[tKey] ? '' : 'loading'}">📺 ${escapeHtml(ottLabel)}</span>`
+        : '';
+
       return `
         <div class="wish-item ${checked ? 'selected' : ''}">
           <input type="checkbox" class="wish-item-cb" data-wish-sel-id="${r.id}" ${checked ? 'checked' : ''} />
           <div class="wish-thumb" style="background:linear-gradient(150deg, ${c1}, ${c2});">${r.poster ? `<img class="mini-poster-img" src="${escapeHtml(r.poster)}" alt="" loading="lazy" onerror="this.remove();" />` : catEmoji}</div>
           <div class="wish-info">
-            <div class="wish-title">${escapeHtml(r.title)}</div>
+            <div style="display:flex;align-items:center;gap:6px;min-width:0;">
+              <div class="wish-title" style="min-width:0;">${escapeHtml(r.title)}</div>
+              ${ottBadgeHtml}
+            </div>
             <div class="wish-meta">
               <span>${metaParts.join(' · ')}</span>
               ${srcTag ? `<span class="wish-source-tag">🏷️ ${srcTag}</span>` : ''}
@@ -3833,6 +3931,7 @@ ${JSON.stringify(summaryRecords)}`;
         </div>
       `;
     }).join('');
+    resolveWishlistOttsWithAi(filtered);
   }
 
   /* ===== HEADER TIER TICKET (50 STEP) & HIDDEN KEY (10 STEP) BADGES ===== */
@@ -5047,6 +5146,14 @@ ${JSON.stringify(summaryRecords)}`;
         applyTicketVariantView(state.currentCertChallenge, state.currentCertSerial, v);
       });
     });
+    const regenBtn = document.getElementById('regenTicketArtBtn');
+    if (regenBtn) {
+      regenBtn.addEventListener('click', () => {
+        if (!state.currentCertChallenge) return;
+        if (state.ticketFlipped) setTicketFlipped(false);
+        generateTicketIllustration(state.currentCertChallenge, state.currentCertSerial, state.currentCertVariant, true);
+      });
+    }
 
     document.getElementById('themeGrid').addEventListener('click', e => {
       const pinBtn = e.target.closest('[data-pin-theme-id]');
@@ -5260,13 +5367,13 @@ ${JSON.stringify(summaryRecords)}`;
   if (document.readyState !== 'loading') bootApp();
 })();
 // cache-sync v7
-// build-v31
-// build-v31
-// build-v31
-// build-v31
-// build-v31
-// build-v31
-// build-v31
-// build-v31
-// build-v31
-// build-v31
+// build-v32
+// build-v32
+// build-v32
+// build-v32
+// build-v32
+// build-v32
+// build-v32
+// build-v32
+// build-v32
+// build-v32
