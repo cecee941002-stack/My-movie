@@ -676,6 +676,7 @@
     flippedIds: new Set(),
     editingId: null,
     memoId: null,
+    memoDeleteConfirm: false,
     pageId: null,
     ostActiveId: null,
     ostIsPlaying: false,
@@ -876,6 +877,10 @@
   }
 
   function closeModal(id) {
+    if (id === 'accountModal' && !state.cloudUser) {
+      showToast('🔐 로그인 후 이용할 수 있습니다.');
+      return;
+    }
     const el = document.getElementById(id);
     if (el) el.classList.add('hidden');
   }
@@ -4515,6 +4520,18 @@ ${JSON.stringify(summaryRecords)}`;
     } catch (e) {}
   }
 
+  function enforceAuthGate() {
+    const isLoggedIn = !!(state.cloudUser && state.cloudUser.userId);
+    document.body.classList.toggle('auth-locked', !isLoggedIn);
+    const accModal = document.getElementById('accountModal');
+    if (accModal) {
+      accModal.classList.toggle('auth-forced', !isLoggedIn);
+      if (!isLoggedIn) {
+        accModal.classList.remove('hidden');
+      }
+    }
+  }
+
   function updateCloudAccountUI() {
     const pill = document.getElementById('myFriendCodePill');
     const nameEl = document.getElementById('cloudAccountNameText');
@@ -4531,12 +4548,13 @@ ${JSON.stringify(summaryRecords)}`;
       if (codeTxt) codeTxt.textContent = state.cloudUser.friendCode;
       if (logoutBtn) logoutBtn.classList.remove('hidden');
     } else {
-      if (pill) pill.textContent = state.myFriendCode;
-      if (nameEl) nameEl.textContent = '미로그인 (로컬 미리보기 모드)';
-      if (subEl) subEl.textContent = '닉네임+PIN 등록 시 구글 시트·친구·AI 티켓이 연동됩니다.';
+      if (pill) pill.textContent = '미로그인';
+      if (nameEl) nameEl.textContent = '로그인 필요';
+      if (subEl) subEl.textContent = '닉네임+PIN 로그인 후 아카이브를 이용할 수 있습니다.';
       if (codeBox) codeBox.classList.add('hidden');
       if (logoutBtn) logoutBtn.classList.add('hidden');
     }
+    enforceAuthGate();
   }
 
   /* ===== FRIENDS SHARING & PROFILE POPUP (FRONTEND PREVIEW) ===== */
@@ -5472,6 +5490,13 @@ ${JSON.stringify(summaryRecords)}`;
           openRecordModal(rec.id);
         } else if (act === 'openMemo') {
           state.memoId = rec.id;
+          state.memoDeleteConfirm = false;
+          const delBtn = document.getElementById('memoDeleteBtn');
+          if (delBtn) {
+            delBtn.textContent = '삭제';
+            delBtn.style.background = '';
+            delBtn.style.color = '#DC2626';
+          }
           document.getElementById('memoModalTitle').textContent = rec.title;
           document.getElementById('memoModalSub').textContent = `${rec.creator || ''} · ${rec.venue || ''}`;
           document.getElementById('memoReviewPreview').textContent = rec.review || '등록된 한 줄 평이 없습니다.';
@@ -5503,6 +5528,46 @@ ${JSON.stringify(summaryRecords)}`;
       const id = state.memoId;
       closeModal('memoModal');
       openRecordModal(id);
+    });
+    document.getElementById('memoDeleteBtn')?.addEventListener('click', () => {
+      const id = state.memoId;
+      const rec = state.records.find(r => r.id === id);
+      if (!rec) return;
+      const btn = document.getElementById('memoDeleteBtn');
+      if (!state.memoDeleteConfirm) {
+        state.memoDeleteConfirm = true;
+        if (btn) {
+          btn.textContent = '삭제 확인';
+          btn.style.background = '#DC2626';
+          btn.style.color = '#FFFFFF';
+        }
+        clearTimeout(state._memoDelTimer);
+        state._memoDelTimer = setTimeout(() => {
+          state.memoDeleteConfirm = false;
+          if (btn) {
+            btn.textContent = '삭제';
+            btn.style.background = '';
+            btn.style.color = '#DC2626';
+          }
+        }, 3000);
+        return;
+      }
+      clearTimeout(state._memoDelTimer);
+      state.memoDeleteConfirm = false;
+      state.records = state.records.filter(r => r.id !== id);
+      state.flippedIds.delete(id);
+      state.settingsSelected.delete(id);
+      state.wishlistSelected.delete(id);
+      if (state.ostActiveId === id) {
+        state.ostActiveId = null;
+        state.ostIsPlaying = false;
+        state.ostExpanded = false;
+        renderOstPlayer();
+      }
+      saveRecords();
+      closeModal('memoModal');
+      renderAll();
+      showToast(`'${rec.title}' 카드가 삭제되었습니다.`);
     });
 
     document.getElementById('savePageBtn').addEventListener('click', () => {
@@ -5977,6 +6042,10 @@ ${JSON.stringify(summaryRecords)}`;
     document.querySelectorAll('.modal-backdrop, .ticket-modal-backdrop').forEach(bg => {
       bg.addEventListener('click', e => {
         if (e.target === bg) {
+          if (bg.id === 'accountModal' && !state.cloudUser) {
+            showToast('🔐 로그인 후 이용할 수 있습니다.');
+            return;
+          }
           if (bg.id === 'ostModal') {
             state.ostExpanded = false;
             renderOstPlayer();
@@ -6020,4 +6089,4 @@ ${JSON.stringify(summaryRecords)}`;
   if (document.readyState !== 'loading') bootApp();
 })();
 // cache-sync v8
-// build-v42
+// build-v44
