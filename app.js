@@ -1993,13 +1993,14 @@
     return `Create a breathtaking, museum-grade vertical collector's ticket cover illustration for the "${challenge.title}" (${challenge.badge}) challenge (${challenge.category}). You MUST seamlessly weave together and visually represent iconic scenes, key motifs, landscapes, objects, or silhouettes from ALL of the following works in one unified, harmonious cinematic composition: ${workList}. Blend elements from every single listed title so a fan immediately recognizes the entire collection at a glance. ${angleNote} Rich painterly concept art, dramatic volumetric lighting, epic depth, warm gold highlights and deep atmospheric shadows. Strictly NO text, NO titles, NO letters, NO numbers, NO logos, NO borders, NO watermarks.`;
   }
 
+  function hasAiCapability() {
+    return !!state.cloudUser || !!getGeminiApiKey();
+  }
+
   async function generateTicketIllustration(challenge, serialNo, variant, forceRegen) {
     const v = Number(variant) === 2 ? 2 : 1;
     const apiKey = getGeminiApiKey();
-    if (!apiKey) {
-      if (forceRegen) showToast('⚙️ 설정에서 결제 연결된 Gemini API 키를 먼저 등록해 주세요.');
-      return;
-    }
+    if (!state.cloudUser && !apiKey) return;
     if (state.isGeneratingTicketArt) return;
 
     const cache = getTicketArtCache();
@@ -2015,21 +2016,47 @@
 
     try {
       let rawDataUrl = null;
-      let lastErr = null;
-      for (const modelId of imageModels) {
-        try {
-          rawDataUrl = await callGeminiImageEndpoint(apiKey, modelId, prompt);
-          if (rawDataUrl) break;
-        } catch (err) {
-          lastErr = err;
+      let alreadyCompressed = false;
+
+      if (state.cloudUser) {
+        const srv = await callCloudApi({
+          action: 'generateTicketArt',
+          userId: state.cloudUser.userId,
+          pin: state.cloudUser.pin,
+          artKey: cacheKey,
+          challengeId: challenge.id,
+          variant: v,
+          title: challenge.title,
+          badge: challenge.badge,
+          category: challenge.category,
+          prompt: prompt
+        });
+        if (srv && srv.dataUrl) {
+          rawDataUrl = srv.dataUrl;
+          alreadyCompressed = !!srv.cached;
         }
+      } else if (apiKey) {
+        let lastErr = null;
+        for (const modelId of imageModels) {
+          try {
+            rawDataUrl = await callGeminiImageEndpoint(apiKey, modelId, prompt);
+            if (rawDataUrl) break;
+          } catch (err) {
+            lastErr = err;
+          }
+        }
+        if (!rawDataUrl) throw lastErr || new Error('이미지 생성 실패');
       }
-      if (!rawDataUrl) throw lastErr || new Error('이미지 생성 실패');
+
+      if (!rawDataUrl) throw new Error('이미지 데이터를 가져오지 못했습니다.');
 
       const { img, dataUrl } = await compressImageDataUrl(rawDataUrl, 440, 620, 0.74);
 
       saveTicketArtToCache(challenge.id, v, dataUrl);
-      uploadSharedTicketArt(challenge.id, v, dataUrl);
+      miniTicketThumbCache.clear();
+      if (state.cloudUser && !alreadyCompressed) {
+        uploadSharedTicketArt(challenge.id, v, dataUrl);
+      }
       if (
         state.currentCertChallenge &&
         state.currentCertChallenge.id === challenge.id &&
@@ -2040,10 +2067,9 @@
       if (state.tab === 'stats' && state.statsSubtab === 'trophies') {
         renderStats();
       }
-      showToast(`🎨 버전 ${v} 티켓 일러스트가 완성되었습니다!`);
+      showToast(`🎨 버전 ${v} 티켓 일러스트가 적용되었습니다!`);
     } catch (err) {
       console.error(err);
-      showToast(`⚠️ AI 이미지 생성 실패: ${err.message || '결제 연동 및 API 키를 확인해 주세요'}`);
     } finally {
       state.isGeneratingTicketArt = false;
       if (loadingEl) loadingEl.classList.add('hidden');
@@ -2056,7 +2082,7 @@
     updateTicketVariantButtons(v);
     saveTicketVariantChoice(challenge.id, v);
 
-    const hasKey = !!getGeminiApiKey();
+    const canAi = hasAiCapability();
     const loadingEl = document.getElementById('ticketArtLoading');
     if (loadingEl && !state.isGeneratingTicketArt) loadingEl.classList.add('hidden');
 
@@ -2069,8 +2095,8 @@
       img.src = cachedUrl;
     } else {
       renderTicketFront(challenge, serialNo, null, v);
-      if (hasKey) {
-        generateTicketIllustration(challenge, serialNo, v);
+      if (canAi) {
+        generateTicketIllustration(challenge, serialNo, v, false);
       }
     }
     if (state.tab === 'stats' && state.statsSubtab === 'trophies') {
@@ -2637,16 +2663,24 @@
   }
 
   function updateAiEngineBadge() {
-    const hasKey = !!getGeminiApiKey();
+    const hasAi = hasAiCapability();
     const badge = document.getElementById('aiEngineBadge');
     if (badge) {
-      badge.textContent = hasKey ? 'Gemini AI · 매일 갱신' : '매일 자동 갱신';
-      badge.classList.toggle('live', hasKey);
+      badge.textContent = hasAi ? 'Gemini AI · 1일 1회 맞춤' : '매일 자동 갱신';
+      badge.classList.toggle('live', hasAi);
     }
     const statusEl = document.getElementById('geminiKeyStatus');
     if (statusEl) {
-      statusEl.textContent = hasKey ? '✓ 연결됨' : '미설정';
-      statusEl.style.color = hasKey ? '#059669' : 'var(--text-muted)';
+      if (getGeminiApiKey()) {
+        statusEl.textContent = '✓ 로컬+서버 연결됨';
+        statusEl.style.color = '#059669';
+      } else if (state.cloudUser) {
+        statusEl.textContent = '✓ 공용 서버 키 사용 중';
+        statusEl.style.color = '#059669';
+      } else {
+        statusEl.textContent = '서버 속성 사용';
+        statusEl.style.color = 'var(--text-muted)';
+      }
     }
   }
 
@@ -2827,14 +2861,14 @@
 
     const today = getLocalTodayKey();
     const savedDaily = loadDailyThemesState();
-    const hasKey = !!getGeminiApiKey();
+    const hasAi = hasAiCapability();
 
     if (savedDaily && savedDaily.date === today && Array.isArray(savedDaily.themes) && savedDaily.themes.length) {
       state.displayedAiThemes = savedDaily.themes.slice(0, 5).map(t => ({
         ...t,
         recommendations: enforceOnePerCategory(t.recommendations)
       }));
-      if (hasKey && savedDaily.geminiDate !== today && state.pinnedThemes.length < 5) {
+      if (hasAi && savedDaily.geminiDate !== today && state.pinnedThemes.length < 5) {
         runDailyGeminiRefresh(today);
       }
       return;
@@ -2844,19 +2878,20 @@
     state.displayedAiThemes = buildDailyFiveThemes(state.aiThemePool, prevThemes);
     saveDailyThemesState(today, state.displayedAiThemes, savedDaily ? savedDaily.geminiDate : '');
 
-    if (hasKey && state.pinnedThemes.length < 5) {
+    if (hasAi && state.pinnedThemes.length < 5) {
       runDailyGeminiRefresh(today);
     }
   }
 
   async function runDailyGeminiRefresh(todayKey) {
     const apiKey = getGeminiApiKey();
-    if (!apiKey || !state.records.length || state.isAnalyzingAi) return;
+    const doneRecords = state.records.filter(r => r.status === 'done');
+    if ((!state.cloudUser && !apiKey) || !doneRecords.length || state.isAnalyzingAi) return;
 
     state.isAnalyzingAi = true;
     if (state.tab === 'taste') renderTasteBoard();
 
-    const summaryRecords = state.records.filter(r => r.status === 'done').slice(0, 60).map(r => ({
+    const summaryRecords = doneRecords.slice(0, 60).map(r => ({
       title: r.title,
       category: r.category,
       creator: r.creator,
@@ -2868,7 +2903,20 @@
 
     const pinnedTitles = state.pinnedThemes.map(p => p.title);
 
-    const prompt = `당신은 영화·드라마·게임·책 큐레이션 AI입니다.
+    try {
+      let list = [];
+      if (state.cloudUser) {
+        const srv = await callCloudApi({
+          action: 'generateDailyThemes',
+          userId: state.cloudUser.userId,
+          pin: state.cloudUser.pin,
+          todayKey: todayKey,
+          records: summaryRecords,
+          pinnedTitles: pinnedTitles
+        });
+        list = Array.isArray(srv.themes) ? srv.themes : [];
+      } else if (apiKey) {
+        const prompt = `당신은 영화·드라마·게임·책 큐레이션 AI입니다.
 아래 사용자의 취미 아카이브 기록을 분석해, 서로 다른 매력의 유니버스(취향 테마) 10개를 생성하세요.
 [규칙]
 1. 각 테마는 반드시 사용자의 기록 중 최소 1개 이상과 연결되어야 하며, matchedTitles 배열에 실제 기록된 작품 제목을 정확히 넣으세요.
@@ -2897,25 +2945,25 @@
 [사용자 기록 데이터]
 ${JSON.stringify(summaryRecords)}`;
 
-    try {
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: {
-            responseMimeType: 'application/json',
-            temperature: 0.85
-          }
-        })
-      });
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: {
+              responseMimeType: 'application/json',
+              temperature: 0.85
+            }
+          })
+        });
 
-      if (!res.ok) throw new Error(`API 오류 (${res.status})`);
+        if (!res.ok) throw new Error(`API 오류 (${res.status})`);
+        const json = await res.json();
+        const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        const parsed = JSON.parse(rawText);
+        list = Array.isArray(parsed.themes) ? parsed.themes : [];
+      }
 
-      const json = await res.json();
-      const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-      const parsed = JSON.parse(rawText);
-      const list = Array.isArray(parsed.themes) ? parsed.themes : [];
       if (!list.length) throw new Error('생성된 테마가 비어 있습니다.');
 
       state.aiThemePool = list.map((t, idx) => ({
@@ -2934,7 +2982,7 @@ ${JSON.stringify(summaryRecords)}`;
 
       state.displayedAiThemes = buildDailyFiveThemes(state.aiThemePool, []);
       saveDailyThemesState(todayKey, state.displayedAiThemes, todayKey);
-      showToast('✨ 오늘의 AI 유니버스 5개가 업데이트되었습니다!');
+      showToast('✨ 오늘의 AI 맞춤 유니버스 5개가 업데이트되었습니다!');
     } catch (err) {
       console.error(err);
     } finally {
@@ -5011,7 +5059,13 @@ ${JSON.stringify(summaryRecords)}`;
         saveFriendsState();
         syncShareSettingsUI();
         updateCloudAccountUI();
+        updateAiEngineBadge();
         closeModal('accountModal');
+        const today = getLocalTodayKey();
+        const savedDaily = loadDailyThemesState();
+        if (!savedDaily || savedDaily.geminiDate !== today) {
+          runDailyGeminiRefresh(today);
+        }
         renderAll();
         showToast(res.isNew
           ? `🎉 가입 완료! 내 친구 코드: ${userObj.friendCode}`
@@ -5101,6 +5155,11 @@ ${JSON.stringify(summaryRecords)}`;
       state.deleteConfirmId = null;
       syncDisplaySettingsUI();
       syncShareSettingsUI();
+      const adminWrap = document.getElementById('adminServerSettingsWrap');
+      if (adminWrap) {
+        const isAdminUser = !!(state.cloudUser && state.cloudUser.isAdmin);
+        adminWrap.classList.toggle('hidden', !isAdminUser);
+      }
       const keyInput = document.getElementById('geminiApiKeyInput');
       if (keyInput) keyInput.value = getGeminiApiKey();
       syncScoreWeightsUI();
@@ -5746,13 +5805,13 @@ ${JSON.stringify(summaryRecords)}`;
   if (document.readyState !== 'loading') bootApp();
 })();
 // cache-sync v7
-// build-v37
-// build-v37
-// build-v37
-// build-v37
-// build-v37
-// build-v37
-// build-v37
-// build-v37
-// build-v37
-// build-v37
+// build-v38
+// build-v38
+// build-v38
+// build-v38
+// build-v38
+// build-v38
+// build-v38
+// build-v38
+// build-v38
+// build-v38
