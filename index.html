@@ -36,6 +36,14 @@
       background: var(--bg-soft);
       border-color: var(--border);
     }
+    body.auth-locked .app-shell {
+      filter: blur(6px);
+      pointer-events: none;
+      user-select: none;
+    }
+    #accountModal.auth-forced [data-close="accountModal"] {
+      display: none !important;
+    }
   </style>
 </head>
 <body>
@@ -376,6 +384,7 @@
         </div>
       </div>
       <div class="sheet-footer">
+        <button type="button" id="memoDeleteBtn" class="btn-secondary" style="color:#DC2626;border-color:rgba(220,38,38,0.28);">삭제</button>
         <button type="button" id="memoEditFullBtn" class="btn-secondary">정보 수정</button>
         <button type="button" id="memoSaveBtn" class="btn-primary">메모 저장</button>
       </div>
@@ -846,7 +855,7 @@
   <!-- TOAST -->
   <div id="toast" class="toast"></div>
 
-  <script src="./app.js?v=43"></script>
+  <script src="./app.js?v=44"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {
