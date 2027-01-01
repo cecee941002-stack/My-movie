@@ -736,6 +736,7 @@
         </div>
       </div>
       <div class="sheet-footer">
+        <button type="button" id="friendsLogoutBtn" class="btn-secondary hidden" style="color:#DC2626;">로그아웃</button>
         <button type="button" class="btn-primary" style="background:#111827;" data-close="friendsModal">닫기</button>
       </div>
     </div>
@@ -783,8 +784,12 @@
         <button type="button" class="sheet-close" data-close="accountModal">✕</button>
       </div>
       <div class="sheet-body" style="gap:12px;">
-        <div style="font-size:12px;color:var(--text-muted);line-height:1.45;word-break:keep-all;">
-          닉네임과 4자리 숫자 PIN을 입력하면 구글 시트(5TB)와 즉시 연동됩니다. 브라우저가 초기화되어도 같은 닉네임+PIN으로 모든 기록과 티켓이 복구됩니다.
+        <div class="theme-modal-tabs" role="tablist" aria-label="로그인 또는 회원가입">
+          <button type="button" class="theme-modal-tab active" id="accTabLogin" data-acc-mode="login">로그인</button>
+          <button type="button" class="theme-modal-tab" id="accTabSignup" data-acc-mode="signup">회원가입</button>
+        </div>
+        <div id="accModeDesc" style="font-size:12px;color:var(--text-muted);line-height:1.45;word-break:keep-all;">
+          가입된 닉네임과 4자리 PIN으로 로그인하면 구글 시트의 기록·친구·공용 티켓이 복원됩니다. (최대 10명)
         </div>
         <div>
           <div class="field-label">내 닉네임 *</div>
@@ -804,7 +809,7 @@
       </div>
       <div class="sheet-footer">
         <button type="button" id="accLogoutBtn" class="btn-secondary hidden" style="color:#DC2626;">로그아웃</button>
-        <button type="button" id="accSubmitBtn" class="btn-primary">로그인 / 시작하기</button>
+        <button type="button" id="accSubmitBtn" class="btn-primary">로그인</button>
       </div>
     </div>
   </div>
