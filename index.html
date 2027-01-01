@@ -46,7 +46,7 @@
     }
   </style>
 </head>
-<body>
+<body class="auth-locked">
   <div class="app-shell">
     <!-- TOP STICKY HEADER -->
     <header class="top-header">
@@ -815,7 +815,7 @@
   </div>
 
   <!-- MODAL 14: CLOUD ACCOUNT LOGIN / REGISTER -->
-  <div id="accountModal" class="modal-backdrop center hidden">
+  <div id="accountModal" class="modal-backdrop center auth-forced">
     <div class="sheet" style="max-height:86vh;">
       <div class="sheet-header">
         <span class="sheet-title">🔐 내 아카이브 클라우드 계정</span>
@@ -855,11 +855,33 @@
   <!-- TOAST -->
   <div id="toast" class="toast"></div>
 
-  <script src="./app.js?v=44"></script>
+  <script>
+    (function () {
+      var BUILD_VER = 'v45';
+      try {
+        if (localStorage.getItem('hobby_archive_sw_reset') !== BUILD_VER) {
+          localStorage.setItem('hobby_archive_sw_reset', BUILD_VER);
+          if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.getRegistrations().then(function (regs) {
+              regs.forEach(function (r) { r.unregister(); });
+            });
+          }
+          if (window.caches && caches.keys) {
+            caches.keys().then(function (keys) {
+              keys.forEach(function (k) { caches.delete(k); });
+            });
+          }
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <script src="./app.js?v=45"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('./sw.js').catch(function () {});
+        navigator.serviceWorker.register('./sw.js?v=45').then(function (reg) {
+          if (reg && reg.update) reg.update();
+        }).catch(function () {});
       });
     }
   </script>
