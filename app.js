@@ -13,6 +13,7 @@
   const TICKET_ART_CHOICE_STORAGE = 'hobby_archive_ticket_art_choice_v1';
   const PROXY_URL_STORAGE = 'hobby_archive_proxy_url_v1';
   const DEFAULT_PROXY_URL = 'https://script.google.com/macros/s/AKfycbwLZjleO3p7E0uPptPT87FhkWzM72isvuoHcyauRg313qVHWuRRh1UgeWP_076jab1DUw/exec';
+  const SCORE_WEIGHTS_STORAGE = 'hobby_archive_score_weights_v1';
 
   const CATEGORIES = [
     { id: 'all', label: '전체' },
@@ -663,6 +664,7 @@
     deleteConfirmId: null,
     wishlistCat: 'all',
     wishlistSelected: new Set(),
+    scoreWeights: { my: 50, ext1: 25, ext2: 25 },
     form: {
       category: 'movie',
       venue: 'CGV',
@@ -694,22 +696,71 @@
     return '✨ 취향 저격 시네마';
   }
 
+  function getScoreWeights() {
+    const w = state.scoreWeights || { my: 50, ext1: 25, ext2: 25 };
+    return {
+      my: Math.max(0, Number(w.my) || 0),
+      ext1: Math.max(0, Number(w.ext1) || 0),
+      ext2: Math.max(0, Number(w.ext2) || 0)
+    };
+  }
+
+  function loadScoreWeights() {
+    try {
+      const raw = localStorage.getItem(SCORE_WEIGHTS_STORAGE);
+      if (raw) {
+        const p = JSON.parse(raw);
+        if (p && typeof p === 'object') {
+          state.scoreWeights = {
+            my: Math.max(0, Number(p.my) || 0),
+            ext1: Math.max(0, Number(p.ext1) || 0),
+            ext2: Math.max(0, Number(p.ext2) || 0)
+          };
+          return;
+        }
+      }
+    } catch (e) {}
+    state.scoreWeights = { my: 50, ext1: 25, ext2: 25 };
+  }
+
+  function saveScoreWeights() {
+    try {
+      localStorage.setItem(SCORE_WEIGHTS_STORAGE, JSON.stringify(state.scoreWeights));
+    } catch (e) {}
+  }
+
   function calcScore(rec) {
     if (!rec) return 0;
+    const w = getScoreWeights();
     const my = Number(rec.myRating) || 0;
-    if (rec.category === 'book') {
-      const al = Number(rec.aladin) || 0;
-      if (my > 0 && al > 0) return Math.round((my / 5 * 100) * 0.7 + (al * 10) * 0.3);
-      if (my > 0) return Math.round(my / 5 * 100);
-      if (al > 0) return Math.round(al * 10);
-      return 0;
+    const entries = [];
+
+    if (my > 0) {
+      entries.push({ val: (my / 5) * 100, weight: w.my });
     }
-    const vals = [];
-    if (my > 0) vals.push((my / 5) * 100);
-    if (rec.rt !== null && rec.rt !== '' && !isNaN(Number(rec.rt))) vals.push(Number(rec.rt));
-    if (rec.meta !== null && rec.meta !== '' && !isNaN(Number(rec.meta))) vals.push(Number(rec.meta));
-    if (!vals.length) return 0;
-    return Math.round(vals.reduce((a, b) => a + b, 0) / vals.length);
+
+    if (rec.category === 'book') {
+      const ky = rec.kyobo !== null && rec.kyobo !== '' && !isNaN(Number(rec.kyobo)) ? Number(rec.kyobo) : 0;
+      const al = rec.aladin !== null && rec.aladin !== '' && !isNaN(Number(rec.aladin)) ? Number(rec.aladin) : 0;
+      if (ky > 0) entries.push({ val: ky * 10, weight: w.ext1 });
+      if (al > 0) entries.push({ val: al * 10, weight: w.ext2 });
+    } else if (rec.category === 'game') {
+      const mt = rec.meta !== null && rec.meta !== '' && !isNaN(Number(rec.meta)) ? Number(rec.meta) : 0;
+      if (mt > 0) entries.push({ val: mt, weight: w.ext1 + w.ext2 });
+    } else {
+      const rt = rec.rt !== null && rec.rt !== '' && !isNaN(Number(rec.rt))) ? Number(rec.rt) : 0;
+      const mt = rec.meta !== null && rec.meta !== '' && !isNaN(Number(rec.meta)) ? Number(rec.meta) : 0;
+      if (rt > 0) entries.push({ val: rt, weight: w.ext1 });
+      if (mt > 0) entries.push({ val: mt, weight: w.ext2 });
+    }
+
+    if (!entries.length) return 0;
+    const totalW = entries.reduce((sum, item) => sum + item.weight, 0);
+    if (totalW <= 0) {
+      return Math.round(entries.reduce((sum, item) => sum + item.val, 0) / entries.length);
+    }
+    const weighted = entries.reduce((sum, item) => sum + item.val * (item.weight / totalW), 0);
+    return Math.round(weighted);
   }
 
   function getPalette(rec) {
@@ -939,6 +990,7 @@
       } else if (r.category === 'game') {
         if (r.meta !== null && r.meta !== '') scoreChips += `<span class="score-chip chip-meta">메타 ${r.meta}</span>`;
       } else if (r.category === 'book') {
+        if (r.kyobo !== null && r.kyobo !== '') scoreChips += `<span class="score-chip chip-kyobo">📗 교보 ${Number(r.kyobo).toFixed(1)}</span>`;
         if (r.aladin !== null && r.aladin !== '') scoreChips += `<span class="score-chip chip-aladin">📘 알라딘 ${Number(r.aladin).toFixed(1)}</span>`;
       }
 
@@ -3067,6 +3119,7 @@ ${JSON.stringify(summaryRecords)}`;
     } else if (cat === 'game') {
       if (typeof item.meta === 'number') document.getElementById('fMetaGame').value = item.meta;
     } else if (cat === 'book') {
+      if (typeof item.kyobo === 'number') document.getElementById('fKyobo').value = item.kyobo;
       if (typeof item.aladin === 'number') document.getElementById('fAladin').value = item.aladin;
     }
     updatePosterPreviewUI(item.poster || '', `✓ '${item.title}' 정보 적용 완료`);
@@ -3144,12 +3197,12 @@ ${JSON.stringify(summaryRecords)}`;
     state.form.perk = rec ? !!rec.perk : false;
     state.form.filmAdapt = rec ? !!rec.filmAdapt : false;
 
-    const knownVenues = [...THEATERS, ...OTTS];
-    if (rec && rec.venue && !knownVenues.includes(rec.venue) && (rec.category === 'movie' || rec.category === 'drama')) {
+    const knownVenues = [...THEATERS, ...OTTS, ...GAME_PLATFORMS, ...BOOK_PLATFORMS];
+    if (rec && rec.venue && !knownVenues.includes(rec.venue)) {
       state.form.venue = '__custom__';
       document.getElementById('fVenueCustom').value = rec.venue;
     } else {
-      state.form.venue = rec ? (rec.venue || 'CGV') : 'CGV';
+      state.form.venue = rec ? (rec.venue || '') : '';
       document.getElementById('fVenueCustom').value = '';
     }
 
@@ -3164,6 +3217,7 @@ ${JSON.stringify(summaryRecords)}`;
     document.getElementById('fRt').value = rec && rec.rt !== null ? rec.rt : '';
     document.getElementById('fMeta').value = rec && rec.meta !== null ? rec.meta : '';
     document.getElementById('fMetaGame').value = rec && rec.meta !== null ? rec.meta : '';
+    document.getElementById('fKyobo').value = rec && rec.kyobo !== null && rec.kyobo !== undefined ? rec.kyobo : '';
     document.getElementById('fAladin').value = rec && rec.aladin !== null ? rec.aladin : '';
     document.getElementById('fOstTitle').value = rec ? (rec.ostTitle || '') : '';
     document.getElementById('fOstUrl').value = rec ? (rec.ostUrl || '') : '';
@@ -3275,6 +3329,7 @@ ${JSON.stringify(summaryRecords)}`;
       myRating: my,
       rt: cat === 'movie' || cat === 'drama' ? document.getElementById('fRt').value : null,
       meta: cat === 'game' ? document.getElementById('fMetaGame').value : (cat === 'movie' || cat === 'drama' ? document.getElementById('fMeta').value : null),
+      kyobo: cat === 'book' ? document.getElementById('fKyobo').value : null,
       aladin: cat === 'book' ? document.getElementById('fAladin').value : null
     };
     document.getElementById('fLiveScore').textContent = calcScore(temp) || '-';
@@ -3288,9 +3343,18 @@ ${JSON.stringify(summaryRecords)}`;
 
     const cat = state.form.category;
     const existing = state.editingId ? state.records.find(r => r.id === state.editingId) : null;
+    if (!state.form.venue) {
+      const targetLbl = cat === 'game' ? '플랫폼' : (cat === 'book' ? '도서 형태·플랫폼' : '관람처');
+      showToast(`${targetLbl}을(를) 하나 선택해 주세요.`);
+      return;
+    }
     const venue = state.form.venue === '__custom__'
       ? document.getElementById('fVenueCustom').value.trim()
-      : (state.form.venue || (cat === 'game' ? 'Steam' : cat === 'book' ? '종이책' : 'CGV'));
+      : state.form.venue;
+    if (!venue) {
+      showToast('직접 입력 칸에 내용을 입력해 주세요.');
+      return;
+    }
 
     const total = (cat === 'drama' || cat === 'book') ? Math.max(1, Number(document.getElementById('fTotal').value) || (cat === 'drama' ? 10 : 300)) : 0;
     const data = {
@@ -3308,6 +3372,7 @@ ${JSON.stringify(summaryRecords)}`;
       meta: cat === 'game'
         ? (document.getElementById('fMetaGame').value !== '' ? Number(document.getElementById('fMetaGame').value) : null)
         : ((cat === 'movie' || cat === 'drama') && document.getElementById('fMeta').value !== '' ? Number(document.getElementById('fMeta').value) : null),
+      kyobo: cat === 'book' && document.getElementById('fKyobo').value !== '' ? Number(document.getElementById('fKyobo').value) : null,
       aladin: cat === 'book' && document.getElementById('fAladin').value !== '' ? Number(document.getElementById('fAladin').value) : null,
       sentiment: state.form.sentiment,
       ost: cat !== 'book' && state.form.ost,
@@ -3424,6 +3489,21 @@ ${JSON.stringify(summaryRecords)}`;
       }).join('');
     }
     document.getElementById('deleteSelectedBtn').textContent = `선택 삭제 (${state.settingsSelected.size})`;
+  }
+
+  function syncScoreWeightsUI() {
+    const w = getScoreWeights();
+    const mEl = document.getElementById('wMyInput');
+    const e1El = document.getElementById('wExt1Input');
+    const e2El = document.getElementById('wExt2Input');
+    const sumEl = document.getElementById('scoreWeightSummaryText');
+    if (mEl) mEl.value = String(w.my);
+    if (e1El) e1El.value = String(w.ext1);
+    if (e2El) e2El.value = String(w.ext2);
+    if (sumEl) {
+      const total = w.my + w.ext1 + w.ext2;
+      sumEl.textContent = `현재 비율 ${w.my} : ${w.ext1} : ${w.ext2} (합계 ${total}% · 미입력 항목 자동 보정)`;
+    }
   }
 
   /* ===== WISHLIST SHOPPING CART ===== */
@@ -3796,6 +3876,7 @@ ${JSON.stringify(summaryRecords)}`;
       syncDisplaySettingsUI();
       const keyInput = document.getElementById('geminiApiKeyInput');
       if (keyInput) keyInput.value = getGeminiApiKey();
+      syncScoreWeightsUI();
       const proxyInput = document.getElementById('proxyUrlInput');
       if (proxyInput) proxyInput.value = getProxyUrl();
       updateProxyUrlStatus();
@@ -3943,6 +4024,8 @@ ${JSON.stringify(summaryRecords)}`;
       const btn = e.target.closest('[data-fcat]');
       if (!btn) return;
       state.form.category = btn.dataset.fcat;
+      state.form.venue = '';
+      document.getElementById('fVenueCustom').value = '';
       renderFormUI();
     });
     document.getElementById('fVenuePills').addEventListener('click', e => {
@@ -3964,19 +4047,59 @@ ${JSON.stringify(summaryRecords)}`;
       state.form[k] = !state.form[k];
       renderFormUI();
     });
-    ['fMyRating', 'fRt', 'fMeta', 'fMetaGame', 'fAladin'].forEach(id => {
+    ['fMyRating', 'fRt', 'fMeta', 'fMetaGame', 'fKyobo', 'fAladin'].forEach(id => {
       document.getElementById(id).addEventListener('input', updateLiveScore);
     });
     document.getElementById('fQuote').addEventListener('input', e => {
       document.getElementById('fQuoteCounter').textContent = `${e.target.value.length}/34`;
     });
-    document.getElementById('aladinLookupBtn').addEventListener('click', () => {
+    document.getElementById('aladinLookupBtn').addEventListener('click', async () => {
       const title = document.getElementById('fTitle').value.trim();
-      const presets = { '프로젝트 헤일메리': 9.6, '마션': 9.4, '삼체': 9.2, '소년이 온다': 9.8 };
-      const score = presets[title] || Number((8.6 + Math.random() * 1.1).toFixed(1));
-      document.getElementById('fAladin').value = score;
-      updateLiveScore();
-      showToast(`📘 알라딘 평점 ${score} 자동 입력됨`);
+      const creator = document.getElementById('fCreator').value.trim();
+      if (!title) {
+        showToast('먼저 책 제목을 입력해 주세요.');
+        return;
+      }
+      const apiKey = getGeminiApiKey();
+      if (!apiKey) {
+        showToast('설정에서 Gemini API 키를 등록하면 AI가 평점을 찾아줍니다.');
+        return;
+      }
+      const btn = document.getElementById('aladinLookupBtn');
+      const prevText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = '조회 중...';
+
+      const prompt = `도서 "${title}"${creator ? ` (저자: ${creator})` : ''}의 한국 온라인 서점 평점을 10점 만점 기준 소수점 첫째 자리 숫자로 알려주세요.
+- 교보문고 평점(10점 만점 환산)과 알라딘 평점(10점 만점)을 각각 추정/조회해 JSON으로만 반환하세요.
+- 정확한 수치를 모르면 해당 도서의 실제 대중적 평가 수준에 맞는 현실적인 평점(예: 8.8~9.8)을 10점 만점 기준으로 제시하세요.
+반환 형식: {"kyobo": 9.5, "aladin": 9.4}`;
+
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: { responseMimeType: 'application/json', temperature: 0.2 }
+          })
+        });
+        if (!res.ok) throw new Error(`API 오류 (${res.status})`);
+        const json = await res.json();
+        const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+        const parsed = JSON.parse(rawText);
+        const ky = Math.min(10, Math.max(0, Number(parsed.kyobo) || 0));
+        const al = Math.min(10, Math.max(0, Number(parsed.aladin) || 0));
+        if (ky > 0) document.getElementById('fKyobo').value = ky.toFixed(1);
+        if (al > 0) document.getElementById('fAladin').value = al.toFixed(1);
+        updateLiveScore();
+        showToast(`✨ 교보 ${ky.toFixed(1)} · 알라딘 ${al.toFixed(1)} 평점이 입력되었습니다.`);
+      } catch (err) {
+        showToast(`⚠️ 평점 조회 실패: ${err.message || '다시 시도해 주세요'}`);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = prevText;
+      }
     });
     document.getElementById('ostYtSearchBtn').addEventListener('click', () => {
       const q = `${document.getElementById('fTitle').value.trim()} OST`;
@@ -4250,6 +4373,27 @@ ${JSON.stringify(summaryRecords)}`;
       const item = items[Number(btn.dataset.candIdx)];
       if (item) applyFetchedCandidate(item);
     });
+    document.getElementById('saveScoreWeightsBtn').addEventListener('click', () => {
+      const my = Math.max(0, Number(document.getElementById('wMyInput').value) || 0);
+      const ext1 = Math.max(0, Number(document.getElementById('wExt1Input').value) || 0);
+      const ext2 = Math.max(0, Number(document.getElementById('wExt2Input').value) || 0);
+      if (my + ext1 + ext2 <= 0) {
+        showToast('비율 합계는 0보다 커야 합니다.');
+        return;
+      }
+      state.scoreWeights = { my, ext1, ext2 };
+      saveScoreWeights();
+      syncScoreWeightsUI();
+      renderAll();
+      showToast(`⚖️ 점수 계산 비율(${my}:${ext1}:${ext2})이 적용되었습니다.`);
+    });
+    document.getElementById('resetScoreWeightsBtn').addEventListener('click', () => {
+      state.scoreWeights = { my: 50, ext1: 25, ext2: 25 };
+      saveScoreWeights();
+      syncScoreWeightsUI();
+      renderAll();
+      showToast('⚖️ 기본 비율(50:25:25)로 초기화되었습니다.');
+    });
     document.getElementById('saveProxyUrlBtn').addEventListener('click', () => {
       const val = document.getElementById('proxyUrlInput').value.trim();
       try {
@@ -4345,6 +4489,7 @@ ${JSON.stringify(summaryRecords)}`;
     applyTheme(localStorage.getItem(THEME_KEY) === 'dark');
     applyDeviceMode(localStorage.getItem(DEVICE_MODE_KEY) || 'auto');
     applyUiScale(Number(localStorage.getItem(UI_SCALE_KEY)) || 100);
+    loadScoreWeights();
     loadRecords();
     loadAiThemes();
     updateAiEngineBadge();
@@ -4364,4 +4509,4 @@ ${JSON.stringify(summaryRecords)}`;
 // build-v16
 // build-v17
 // build-v18
-// build-v20
+// build-v21
