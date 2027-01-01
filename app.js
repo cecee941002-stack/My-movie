@@ -16,6 +16,9 @@
   const SCORE_WEIGHTS_STORAGE = 'hobby_archive_score_weights_v1';
   const STATS_DATE_BASIS_KEY = 'hobby_archive_stats_date_basis_v1';
   const CREATOR_PHOTO_CACHE_KEY = 'hobby_archive_creator_photos_v1';
+  const FRIENDS_STORAGE_KEY = 'hobby_archive_friends_v1';
+  const SHARE_DISABLED_KEY = 'hobby_archive_share_disabled_v1';
+  const MY_FRIEND_CODE_KEY = 'hobby_archive_my_code_v1';
 
   const CATEGORIES = [
     { id: 'all', label: '전체' },
@@ -683,7 +686,12 @@
     pinnedThemes: [],
     isAnalyzingAi: false,
     activeThemeDetail: null,
-    themeModalTab: 'recorded'
+    themeModalTab: 'recorded',
+    myFriendCode: 'ARC-7429',
+    shareDisabled: false,
+    friendsData: { requests: [], friends: [] },
+    activeFriendId: null,
+    friendBinderPage: 1
   };
 
   /* ===== HELPERS ===== */
@@ -3927,6 +3935,396 @@ ${JSON.stringify(summaryRecords)}`;
     if (state.tab === 'taste') renderTasteBoard();
   }
 
+  /* ===== FRIENDS SHARING & PROFILE POPUP (FRONTEND PREVIEW) ===== */
+  const SAMPLE_FRIENDS_DATA = {
+    requests: [
+      {
+        id: 'fr_req_jihoon',
+        name: '지훈',
+        code: 'ARC-3091',
+        tagline: 'SF와 하드보일드 액션을 즐기는 중!',
+        shareDisabled: false,
+        counts: { movie: 16, drama: 7, game: 9, book: 5, tickets: 8 },
+        awards: [
+          { cat: 'movie', catLabel: '영화 대상', title: '듄: 파트 2', creator: '드니 빌뇌브', score: 97, poster: '' },
+          { cat: 'drama', catLabel: '드라마 대상', title: '세브란스: 단절', creator: '벤 스틸러', score: 95, poster: '' },
+          { cat: 'game', catLabel: '게임 대상', title: '엘든 링', creator: '프롬소프트웨어', score: 96, poster: '' }
+        ],
+        completedChallengeIds: ['dune-trilogy', 'villeneuve-sf', 'openworld-master'],
+        wishlistPicks: [
+          { cat: 'movie', title: '시카리오: 암살자의 도시', creator: '드니 빌뇌브', score: 93, venue: '넷플릭스' },
+          { cat: 'game', title: '아우터 와일즈', creator: '모비우스 디지털', score: 95, venue: 'Steam' }
+        ]
+      }
+    ],
+    friends: [
+      {
+        id: 'fr_sujin',
+        name: '수진',
+        code: 'ARC-8812',
+        tagline: '스릴러와 인생 드라마를 깊게 파는 중!',
+        shareDisabled: false,
+        counts: { movie: 21, drama: 12, game: 4, book: 9, tickets: 14 },
+        awards: [
+          { cat: 'movie', catLabel: '영화 대상', title: '기생충', creator: '봉준호', score: 98, poster: '' },
+          { cat: 'drama', catLabel: '드라마 대상', title: '나의 아저씨', creator: '김원석', score: 99, poster: '' },
+          { cat: 'book', catLabel: '책 대상', title: '소년이 온다', creator: '한강', score: 97, poster: '' }
+        ],
+        completedChallengeIds: ['bong-class-trilogy', 'villeneuve-sf', 'nolan-timespace', 'hidden-34-untranslatable'],
+        wishlistPicks: [
+          { cat: 'movie', title: '헤어질 결심', creator: '박찬욱', score: 97, venue: '넷플릭스' },
+          { cat: 'drama', title: '나의 아저씨', creator: '김원석', score: 99, venue: '티빙' },
+          { cat: 'book', title: '소년이 온다', creator: '한강', score: 97, venue: '종이책' }
+        ]
+      },
+      {
+        id: 'fr_hyunwoo',
+        name: '현우',
+        code: 'ARC-5104',
+        tagline: '오픈월드 RPG와 SF 소설에 빠진 탐험가!',
+        shareDisabled: false,
+        counts: { movie: 14, drama: 6, game: 19, book: 11, tickets: 9 },
+        awards: [
+          { cat: 'game', catLabel: '게임 대상', title: '발더스 게이트 3', creator: '라리안 스튜디오', score: 99, poster: '' },
+          { cat: 'movie', catLabel: '영화 대상', title: '인터스텔라', creator: '크리스토퍼 놀란', score: 97, poster: '' },
+          { cat: 'book', catLabel: '책 대상', title: '프로젝트 헤일메리', creator: '앤디 위어', score: 96, poster: '' }
+        ],
+        completedChallengeIds: ['openworld-master', 'zelda-switch', 'andy-weir-trilogy'],
+        wishlistPicks: [
+          { cat: 'game', title: '디스코 엘리시움', creator: 'ZA/UM', score: 97, venue: 'Steam' },
+          { cat: 'book', title: '삼체', creator: '류츠신', score: 94, venue: '종이책' }
+        ]
+      },
+      {
+        id: 'fr_seoyeon',
+        name: '서연',
+        code: 'ARC-2049',
+        tagline: '여운 남는 드라마와 클래식 영화 수집 중!',
+        shareDisabled: false,
+        counts: { movie: 28, drama: 18, game: 2, book: 15, tickets: 21 },
+        awards: [
+          { cat: 'drama', catLabel: '드라마 대상', title: '응답하라 1988', creator: '신원호', score: 100, poster: '' },
+          { cat: 'movie', catLabel: '영화 대상', title: '컨택트', creator: '드니 빌뇌브', score: 96, poster: '' },
+          { cat: 'book', catLabel: '책 대상', title: '네 인생의 이야기', creator: '테드 창', score: 95, poster: '' }
+        ],
+        completedChallengeIds: ['bong-class-trilogy', 'lotr-trilogy', 'spiderverse-trilogy', 'hidden-47-cyberpunk'],
+        wishlistPicks: [
+          { cat: 'movie', title: '패스트 라이브즈', creator: '셀린 송', score: 95, venue: '넷플릭스' },
+          { cat: 'drama', title: '시그널', creator: '김원석', score: 98, venue: '티빙' }
+        ]
+      }
+    ]
+  };
+
+  function loadFriendsState() {
+    try {
+      let code = (localStorage.getItem(MY_FRIEND_CODE_KEY) || '').trim();
+      if (!code) {
+        const rand = Math.floor(1000 + Math.random() * 9000);
+        code = `ARC-${rand}`;
+        localStorage.setItem(MY_FRIEND_CODE_KEY, code);
+      }
+      state.myFriendCode = code;
+      state.shareDisabled = localStorage.getItem(SHARE_DISABLED_KEY) === '1';
+
+      const raw = localStorage.getItem(FRIENDS_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.friends) && Array.isArray(parsed.requests)) {
+          state.friendsData = parsed;
+          return;
+        }
+      }
+    } catch (e) {}
+    state.friendsData = JSON.parse(JSON.stringify(SAMPLE_FRIENDS_DATA));
+    saveFriendsState();
+  }
+
+  function saveFriendsState() {
+    try {
+      localStorage.setItem(FRIENDS_STORAGE_KEY, JSON.stringify(state.friendsData));
+    } catch (e) {}
+  }
+
+  function setShareDisabled(disabled) {
+    state.shareDisabled = !!disabled;
+    try {
+      localStorage.setItem(SHARE_DISABLED_KEY, state.shareDisabled ? '1' : '0');
+    } catch (e) {}
+    syncShareSettingsUI();
+  }
+
+  function syncShareSettingsUI() {
+    const btn = document.getElementById('toggleShareDisabledBtn');
+    if (btn) {
+      btn.classList.toggle('active', state.shareDisabled);
+      btn.setAttribute('aria-checked', state.shareDisabled ? 'true' : 'false');
+    }
+    const pill = document.getElementById('myFriendCodePill');
+    if (pill) pill.textContent = state.myFriendCode;
+    const modalCode = document.getElementById('friendsModalMyCode');
+    if (modalCode) modalCode.textContent = state.myFriendCode;
+    const badge = document.getElementById('friendsShareStateBadge');
+    if (badge) {
+      badge.textContent = state.shareDisabled ? '비공개 (공유 안 함)' : '공유 중';
+      badge.classList.toggle('private', state.shareDisabled);
+    }
+    updateFriendReqBadge();
+  }
+
+  function updateFriendReqBadge() {
+    const badge = document.getElementById('friendReqBadge');
+    if (!badge) return;
+    const cnt = (state.friendsData.requests || []).length;
+    badge.textContent = String(cnt);
+    badge.classList.toggle('hidden', cnt === 0);
+  }
+
+  function renderFriendsModal() {
+    syncShareSettingsUI();
+    const reqs = state.friendsData.requests || [];
+    const friends = state.friendsData.friends || [];
+
+    const reqWrap = document.getElementById('friendRequestsWrap');
+    if (reqs.length) {
+      reqWrap.innerHTML = `
+        <div class="field-label" style="color:#B45309;">📩 받은 친구 요청 (${reqs.length})</div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          ${reqs.map(r => `
+            <div class="friend-req-card">
+              <div style="min-width:0;">
+                <div style="font-size:14px;font-weight:800;">${escapeHtml(r.name)} (${escapeHtml(r.code)})</div>
+                <div style="font-size:11px;color:#92400E;margin-top:2px;">수락 시 서로 시상식 · 수집품 열람 가능</div>
+              </div>
+              <div style="display:flex;gap:6px;flex-shrink:0;">
+                <button type="button" class="friend-req-accept" data-freq-accept="${escapeHtml(r.id)}">수락</button>
+                <button type="button" class="friend-req-reject" data-freq-reject="${escapeHtml(r.id)}">거절</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    } else {
+      reqWrap.innerHTML = '';
+    }
+
+    document.getElementById('friendListHeading').textContent = `✅ 서로 친구 (${friends.length}명)`;
+    const listBody = document.getElementById('friendListBody');
+    if (!friends.length) {
+      listBody.innerHTML = `<div class="empty-state" style="padding:26px 12px;">아직 등록된 친구가 없습니다.<br />위에서 친구 코드를 입력해 신청해 보세요!</div>`;
+      return;
+    }
+
+    listBody.innerHTML = friends.map(f => {
+      const topAward = (f.awards && f.awards[0]) ? f.awards[0].title : '기록 중';
+      const ticketCnt = (f.counts && f.counts.tickets) || (f.completedChallengeIds || []).length;
+      const isBlocked = state.shareDisabled || !!f.shareDisabled;
+      return `
+        <div class="friend-row-card">
+          <div class="friend-avatar">${escapeHtml((f.name || '?').slice(0, 1))}</div>
+          <div style="flex:1;min-width:0;">
+            <div style="font-size:14.5px;font-weight:800;display:flex;align-items:center;gap:6px;">
+              <span>${escapeHtml(f.name)}</span>
+              ${isBlocked ? '<span style="font-size:10px;font-weight:800;color:#DC2626;">🔒 비공개</span>' : ''}
+            </div>
+            <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">수집품 ${ticketCnt}개 · 인생작 ${escapeHtml(topAward)}</div>
+          </div>
+          <button type="button" class="friend-visit-btn ${isBlocked ? 'locked' : ''}" data-friend-visit="${escapeHtml(f.id)}">
+            ${isBlocked ? '🔒 비공개' : '구경하기 ›'}
+          </button>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function openFriendProfileModal(friendId) {
+    const f = (state.friendsData.friends || []).find(item => item.id === friendId);
+    if (!f) return;
+    state.activeFriendId = f.id;
+    state.friendBinderPage = 1;
+
+    document.getElementById('fpAvatar').textContent = (f.name || '?').slice(0, 1);
+    document.getElementById('fpTitle').textContent = `${f.name}님의 아카이브 (구경 중)`;
+    document.getElementById('fpSub').textContent = `${f.name}님의 아카이브 종합 프로필`;
+
+    const body = document.getElementById('friendProfileBody');
+
+    if (state.shareDisabled || f.shareDisabled) {
+      const msg = state.shareDisabled
+        ? "설정에서 '친구랑 공유 안 하기'가 켜져 있어 구경하기가 제한됩니다."
+        : `${f.name}님이 아카이브 공유를 비공개로 설정했습니다.`;
+      const subMsg = state.shareDisabled
+        ? '설정에서 공유 안 하기를 끄면 친구와 서로 시상식·수집품을 구경할 수 있어요.'
+        : '상대방이 공유를 다시 허용하면 구경할 수 있습니다.';
+      body.innerHTML = `
+        <div class="fp-private-box">
+          <div style="font-size:32px;">🔒</div>
+          <div style="font-size:14.5px;font-weight:800;color:var(--text-main);word-break:keep-all;">${escapeHtml(msg)}</div>
+          <div style="font-size:12px;color:var(--text-muted);line-height:1.45;word-break:keep-all;">${escapeHtml(subMsg)}</div>
+        </div>
+      `;
+      openModal('friendProfileModal');
+      return;
+    }
+
+    const c = f.counts || { movie: 0, drama: 0, game: 0, book: 0, tickets: 0 };
+    const pills = [
+      c.movie ? `<span class="fp-hero-pill">🎬 영화 ${c.movie}편</span>` : '',
+      c.drama ? `<span class="fp-hero-pill">📺 드라마 ${c.drama}편</span>` : '',
+      c.game ? `<span class="fp-hero-pill">🎮 게임 ${c.game}편</span>` : '',
+      c.book ? `<span class="fp-hero-pill">📚 도서 ${c.book}편</span>` : '',
+      `<span class="fp-hero-pill">🎟️ 티켓 ${c.tickets || 0}개</span>`
+    ].filter(Boolean).join('');
+
+    const awardsHtml = (f.awards || []).slice(0, 3).map(a => {
+      const [c1, c2] = getPalette({ category: a.cat, title: a.title });
+      return `
+        <div class="fp-award-card">
+          <div class="fp-award-poster" style="background:linear-gradient(150deg, ${c1}, ${c2});">
+            ${a.poster ? `<img class="mini-poster-img" src="${escapeHtml(a.poster)}" alt="" loading="lazy" onerror="this.remove();" /><div class="poster-overlay"></div>` : ''}
+            <span class="fp-award-poster-txt">${escapeHtml(a.title)}</span>
+          </div>
+          <div class="fp-award-title">${escapeHtml(a.title)}</div>
+          <div class="fp-award-sub">${escapeHtml(a.catLabel)} · ${a.score}점</div>
+        </div>
+      `;
+    }).join('');
+
+    body.innerHTML = `
+      <div class="fp-hero-card">
+        <div class="fp-hero-label">💜 ${escapeHtml(f.name)}님의 취향 요약:</div>
+        <div class="fp-hero-quote">‘${escapeHtml(f.tagline || '취향 가득한 아카이브를 채워가는 중!')}’</div>
+        <div class="fp-hero-pills">${pills}</div>
+      </div>
+
+      <div>
+        <div class="field-label" style="font-size:13px;color:var(--text-main);margin-bottom:8px;">🏆 대표 인생작 (MY AWARDS)</div>
+        <div class="fp-awards-grid">${awardsHtml}</div>
+      </div>
+
+      <button type="button" class="fp-action-row" data-fp-open="tickets">
+        <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+          <span style="font-size:17px;">👉</span>
+          <span style="font-size:13px;font-weight:800;color:var(--text-main);">${escapeHtml(f.name)}님의 전체 티켓 수집함 바로가기</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+          <span class="fp-action-pill">보기</span>
+          <span style="color:var(--text-muted);font-weight:800;">›</span>
+        </div>
+      </button>
+
+      <button type="button" class="fp-action-row" data-fp-open="wishlist">
+        <div style="display:flex;align-items:center;gap:9px;min-width:0;">
+          <span style="font-size:17px;">👀</span>
+          <div style="min-width:0;">
+            <div style="font-size:13px;font-weight:800;color:var(--text-main);">${escapeHtml(f.name)}님과 함께 보고 싶은 위시리스트</div>
+            <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">추천 작품을 내 장바구니에 바로 담기</div>
+          </div>
+        </div>
+        <span style="color:var(--text-muted);font-weight:800;flex-shrink:0;">›</span>
+      </button>
+    `;
+
+    openModal('friendProfileModal');
+  }
+
+  function openFriendTicketsSubModal() {
+    const f = (state.friendsData.friends || []).find(item => item.id === state.activeFriendId);
+    if (!f) return;
+
+    const allCh = evaluateStampbookChallenges(false);
+    const completedSet = new Set(f.completedChallengeIds || []);
+    const officialList = allCh.filter(c => !c.isHidden).slice(0, 300);
+    const hiddenList = allCh.filter(c => c.isHidden).slice(0, 50);
+
+    const officialDone = officialList.filter(c => completedSet.has(c.id)).length;
+    const hiddenDone = hiddenList.filter(c => completedSet.has(c.id)).length;
+
+    const curPage = Math.min(7, Math.max(1, Number(state.friendBinderPage) || 1));
+    const isHiddenPage = curPage === 7;
+    const perPage = 50;
+
+    const slotsHtml = Array.from({ length: perPage }, (_, i) => {
+      const num = isHiddenPage ? (i + 1) : ((curPage - 1) * perPage + i + 1);
+      const codeLabel = isHiddenPage ? `H.${String(num).padStart(2, '0')}` : String(num).padStart(3, '0');
+      const ch = isHiddenPage ? hiddenList[num - 1] : officialList[num - 1];
+      if (ch && completedSet.has(ch.id)) {
+        const [c1, c2] = getPalette({ category: 'movie', title: ch.title });
+        return `
+          <button type="button" class="mini-ticket-slot collected ${isHiddenPage ? 'hidden-ticket' : ''}"
+            data-friend-ticket-id="${escapeHtml(ch.id)}"
+            data-friend-ticket-serial="${num}"
+            style="background:linear-gradient(155deg, ${c1}, ${c2});border:1px solid rgba(243,217,139,0.75);color:#FDE047;justify-content:center;"
+            title="[${escapeHtml(ch.badge)}] ${escapeHtml(ch.title)}">
+            <span style="font-size:11px;font-weight:900;">★</span>
+          </button>
+        `;
+      }
+      return `
+        <div class="mini-ticket-slot empty" style="cursor:default;">
+          <span class="mini-ticket-num">${codeLabel}</span>
+          <span class="mini-ticket-perf"></span>
+        </div>
+      `;
+    }).join('');
+
+    const pagerHtml = `
+      <div class="ticket-binder-pager">
+        ${Array.from({ length: 6 }, (_, idx) => {
+          const p = idx + 1;
+          return `<button type="button" class="binder-page-btn ${curPage === p ? 'active' : ''}" data-fb-page="${p}">${p}P</button>`;
+        }).join('')}
+        <button type="button" class="binder-page-btn hidden-tab ${isHiddenPage ? 'active' : ''}" data-fb-page="7">히든</button>
+      </div>
+    `;
+
+    document.getElementById('friendSubTitle').textContent = `🎟️ ${f.name}님의 티켓 수집함`;
+    document.getElementById('friendSubBody').innerHTML = `
+      <div class="trophy-header-bar" style="margin-bottom:0;">
+        <div class="trophy-header-left"><span>🎟️</span><span>공식 ${officialDone}/300 · 히든 ${hiddenDone}/50</span></div>
+        <span class="trophy-header-hint">티켓 터치 시 확대</span>
+      </div>
+      ${pagerHtml}
+      <div class="ticket-binder-sheet">
+        <div class="binder-sheet-meta">
+          <span class="binder-sheet-range">${isHiddenPage ? 'HIDDEN.01 ~ HIDDEN.50' : `NO. ${String((curPage - 1) * perPage + 1).padStart(3, '0')} ~ ${String(curPage * perPage).padStart(3, '0')}`}</span>
+        </div>
+        <div class="ticket-binder-grid">${slotsHtml}</div>
+      </div>
+    `;
+    openModal('friendSubModal');
+  }
+
+  function openFriendWishlistSubModal() {
+    const f = (state.friendsData.friends || []).find(item => item.id === state.activeFriendId);
+    if (!f) return;
+
+    const picks = f.wishlistPicks || [];
+    document.getElementById('friendSubTitle').textContent = `👀 ${f.name}님의 추천 위시리스트`;
+    document.getElementById('friendSubBody').innerHTML = picks.length ? picks.map((item, idx) => {
+      const exists = state.records.some(r => normalizeTitleKey(r.title) === normalizeTitleKey(item.title));
+      const catLabel = CATEGORIES.find(c => c.id === item.cat)?.label || '작품';
+      return `
+        <div class="rec-item">
+          <div style="min-width:0;">
+            <div class="rec-badge-row">
+              <span class="rec-ott" style="background:var(--accent-soft);color:var(--accent-text);border:none;">${catLabel}</span>
+              <span class="rec-match">${item.score}점</span>
+              <span class="rec-ott">${escapeHtml(item.venue || '')}</span>
+            </div>
+            <div style="font-size:14px;font-weight:800;">${escapeHtml(item.title)}</div>
+            <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">${escapeHtml(item.creator || '')} · ${escapeHtml(f.name)}님 인생 추천작</div>
+          </div>
+          <button type="button" class="rec-add-btn ${exists ? 'added' : ''}" data-fp-wish-idx="${idx}" ${exists ? 'disabled' : ''}>
+            ${exists ? '담김 ✓' : '+ 위시리스트'}
+          </button>
+        </div>
+      `;
+    }).join('') : `<div class="empty-state" style="padding:28px 12px;">공유된 추천 작품이 아직 없습니다.</div>`;
+
+    openModal('friendSubModal');
+  }
+
   /* ===== EVENT LISTENERS ===== */
   function bindEvents() {
     document.getElementById('headerTierBadges').addEventListener('click', e => {
@@ -4049,10 +4447,124 @@ ${JSON.stringify(summaryRecords)}`;
       }
       startWishlistRecords(Array.from(state.wishlistSelected));
     });
+    document.getElementById('openFriendsBtn').addEventListener('click', () => {
+      renderFriendsModal();
+      openModal('friendsModal');
+    });
+    document.getElementById('toggleShareDisabledBtn').addEventListener('click', () => {
+      setShareDisabled(!state.shareDisabled);
+      showToast(state.shareDisabled ? '🔒 친구랑 공유 안 하기가 켜졌습니다.' : '🔓 친구 공유가 다시 허용되었습니다.');
+    });
+    document.getElementById('copyMyCodeBtn').addEventListener('click', () => {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(state.myFriendCode).catch(() => {});
+      }
+      showToast(`📋 내 친구 코드(${state.myFriendCode})가 복사되었습니다.`);
+    });
+    document.getElementById('sendFriendReqBtn').addEventListener('click', () => {
+      const inp = document.getElementById('friendCodeInput');
+      const code = (inp.value || '').trim().toUpperCase();
+      if (!code) { showToast('친구 코드를 입력해 주세요.'); return; }
+      if (code === state.myFriendCode) { showToast('본인의 친구 코드는 신청할 수 없습니다.'); return; }
+      if ((state.friendsData.friends || []).length >= 10) { showToast('친구는 최대 10명까지 등록할 수 있습니다.'); return; }
+      if ((state.friendsData.friends || []).some(f => f.code === code)) { showToast('이미 서로 친구로 등록된 코드입니다.'); return; }
+      inp.value = '';
+      showToast(`📨 ${code}님에게 친구 신청을 보냈습니다! (상대방 수락 대기 중)`);
+    });
+    document.getElementById('friendsModal').addEventListener('click', e => {
+      const acc = e.target.closest('[data-freq-accept]');
+      if (acc) {
+        if ((state.friendsData.friends || []).length >= 10) { showToast('친구는 최대 10명까지 등록할 수 있습니다.'); return; }
+        const id = acc.dataset.freqAccept;
+        const req = (state.friendsData.requests || []).find(r => r.id === id);
+        if (req) {
+          state.friendsData.requests = state.friendsData.requests.filter(r => r.id !== id);
+          state.friendsData.friends.unshift(req);
+          saveFriendsState();
+          renderFriendsModal();
+          showToast(`✅ ${req.name}님과 서로 친구가 되었습니다!`);
+        }
+        return;
+      }
+      const rej = e.target.closest('[data-freq-reject]');
+      if (rej) {
+        const id = rej.dataset.freqReject;
+        state.friendsData.requests = (state.friendsData.requests || []).filter(r => r.id !== id);
+        saveFriendsState();
+        renderFriendsModal();
+        showToast('친구 요청을 거절했습니다.');
+        return;
+      }
+      const visit = e.target.closest('[data-friend-visit]');
+      if (visit) {
+        openFriendProfileModal(visit.dataset.friendVisit);
+      }
+    });
+    document.getElementById('friendProfileBody').addEventListener('click', e => {
+      const act = e.target.closest('[data-fp-open]');
+      if (!act) return;
+      if (act.dataset.fpOpen === 'tickets') openFriendTicketsSubModal();
+      if (act.dataset.fpOpen === 'wishlist') openFriendWishlistSubModal();
+    });
+    document.getElementById('friendSubBody').addEventListener('click', e => {
+      const pg = e.target.closest('[data-fb-page]');
+      if (pg) {
+        state.friendBinderPage = Number(pg.dataset.fbPage) || 1;
+        openFriendTicketsSubModal();
+        return;
+      }
+      const tk = e.target.closest('[data-friend-ticket-id]');
+      if (tk) {
+        const ch = evaluateStampbookChallenges(false).find(c => c.id === tk.dataset.friendTicketId);
+        if (ch) openCertModal(ch, Number(tk.dataset.friendTicketSerial) || 1);
+        return;
+      }
+      const wBtn = e.target.closest('[data-fp-wish-idx]');
+      if (wBtn && !wBtn.disabled) {
+        const f = (state.friendsData.friends || []).find(item => item.id === state.activeFriendId);
+        const item = f && f.wishlistPicks && f.wishlistPicks[Number(wBtn.dataset.fpWishIdx)];
+        if (!item) return;
+        const newRec = {
+          id: 'r_' + Date.now(),
+          category: item.cat,
+          status: 'wish',
+          title: item.title,
+          creator: item.creator || '',
+          date: getLocalTodayKey(),
+          venue: item.venue || (item.cat === 'game' ? 'Steam' : (item.cat === 'book' ? '종이책' : '넷플릭스')),
+          myRating: 0,
+          rt: null,
+          meta: null,
+          aladin: null,
+          sentiment: '',
+          ost: false,
+          series: false,
+          perk: false,
+          filmAdapt: false,
+          ostTitle: '',
+          ostUrl: '',
+          review: `${f.name}님 아카이브에서 담은 추천 작품`,
+          quote: '',
+          memo: '',
+          progress: 0,
+          total: item.cat === 'drama' ? 10 : (item.cat === 'book' ? 300 : 0)
+        };
+        newRec.theme = classifyTheme(newRec);
+        state.records.unshift(newRec);
+        saveRecords();
+        updateWishlistBadge();
+        wBtn.textContent = '담김 ✓';
+        wBtn.classList.add('added');
+        wBtn.disabled = true;
+        showToast('🛒 내 위시리스트 장바구니에 담겼습니다!');
+      }
+    });
+
     document.getElementById('openSettingsBtn').addEventListener('click', () => {
       state.settingsSelected.clear();
       state.deleteConfirmId = null;
       syncDisplaySettingsUI();
+      syncShareSettingsUI();
       const keyInput = document.getElementById('geminiApiKeyInput');
       if (keyInput) keyInput.value = getGeminiApiKey();
       syncScoreWeightsUI();
@@ -4681,6 +5193,8 @@ ${JSON.stringify(summaryRecords)}`;
       applyUiScale(Number(localStorage.getItem(UI_SCALE_KEY)) || 100);
       loadScoreWeights();
       loadRecords();
+      loadFriendsState();
+      syncShareSettingsUI();
       loadAiThemes();
       updateAiEngineBadge();
       evaluateStampbookChallenges(false);
@@ -4696,13 +5210,13 @@ ${JSON.stringify(summaryRecords)}`;
   if (document.readyState !== 'loading') bootApp();
 })();
 // cache-sync v7
-// build-v28
-// build-v28
-// build-v28
-// build-v28
-// build-v28
-// build-v28
-// build-v28
-// build-v28
-// build-v28
-// build-v28
+// build-v29
+// build-v29
+// build-v29
+// build-v29
+// build-v29
+// build-v29
+// build-v29
+// build-v29
+// build-v29
+// build-v29
