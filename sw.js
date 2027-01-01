@@ -4,7 +4,7 @@ const STATIC_ASSETS = [
   './index.html',
   './manifest.json',
   './style.css?v=25',
-  './app.js?v=40',
+  './app.js?v=41',
   './series.json',
   './hidden_challenges.json',
   './icon-192.png',
